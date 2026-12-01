@@ -79,8 +79,10 @@ flutter:
     - assets/sound_design/ambience/
     - assets/sound_design/take/
     - assets/sound_design/mix/
-    - assets/sound_design/reverb/
     - assets/sound_design/continuity/
+    - assets/sound_design/distance/
+    - assets/sound_design/compression/
+    - assets/sound_design/reference/
     - assets/tones/
     - assets/pitch/
     - assets/pitch_context/
@@ -92,6 +94,7 @@ flutter:
     - assets/data/exercises.json
     - assets/data/training_context.json
     - assets/data/interval_reference.json
+    - assets/data/sound_design_reference.json
     - assets/musical/chords_min_maj/
     - assets/musical/chords_maj7_min7_dom7/
     - assets/musical/triadas_inversiones/

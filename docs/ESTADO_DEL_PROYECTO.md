@@ -1,10 +1,37 @@
 # Ear Trainer: estado del proyecto
 
-**Última sesión:** 25 de noviembre de 2026 (noche), en el computador de la casa (ffmpeg ya instalado ahí).
+**Última sesión:** 1 de diciembre de 2026, en el estudio (ffmpeg instalado en los dos computadores).
 
-## >>> PARA ARRANCAR MAÑANA <<<
+## >>> PARA ARRANCAR LA PRÓXIMA VEZ <<<
 
-Lee **`docs/PLAN_DISENO_SONORO_Y_DINAMICA.md`, sección 0**. Tiene lo que dijo el profesor al probar, qué grabar y cómo mejorar los ejercicios.
+**Sesión del 1 de diciembre: Diseño sonoro con las grabaciones del profesor.**
+
+- **Grabaciones nuevas** (DJI, salvo la narración de condensador), copiadas en `audio_masters/recordings/`:
+  - La misma narración con condensador de estudio y con DJI cerca, a 30 cm y a 1 m.
+  - Room tone del extractor a 5 cm y a 1 m.
+  - Lluvia sobre tejado, viento sin protector y reloj cerca y a 1 m.
+  - Una voz natural y la misma voz aplastada por el limitador del DJI. **No distorsionó: el DJI la limitó.**
+- **Diseño sonoro ahora tiene 167 ejercicios en 6 prácticas**, tras la primera prueba del profesor. Todos los audios se rehicieron con nombres que no delatan la respuesta.
+
+  | Práctica | Ejercicios | Qué cambió |
+  |---|---|---|
+  | ¿Qué ambiente es? | 25 | Suma la lluvia sobre tejado (y aparece como opción tentadora de las otras lluvias) |
+  | ¿Qué le pasa a esta toma? | 24 | Voz del profesor en frases distintas. Extractor, lluvia y **viento en el micrófono** reales. **Ruido eléctrico grave y agudo** (zumbido, chillido de 3 a 5 kHz y ruido de computador), siempre sobre la voz `voice_narration_01`. Distorsión en tres grados (leve, media y fuerte). Los graves ahora se oyen retumbantes y no opacos: los problemas de EQ conservan la ganancia de la toma limpia |
+  | **¿Cerca o lejos?** (nueva) | 31 | Básico: cerca o lejos (voz y reloj). Intermedio: cerca, 30 cm o 1 m |
+  | ¿Qué ajustarías en esta mezcla? | 21 | La voz cambia entre frases. Guía para ampliarla en `docs/PLAN_DISENO_SONORO_Y_DINAMICA.md`, sección 0.6 |
+  | **¿Natural o comprimida?** (nueva) | 44 | Voz, **piano, guitarra y reloj**, con compresor por código y el limitador real del DJI. Tiene **referencia guiada** (natural, moderada y sobrecomprimida), en el botón "Escuchar la referencia" de la tarjeta |
+  | **¿Se nota el corte?** (rehecha) | 22 | Room tone real. El fondo sigue, cambia de volumen, **desaparece** o aparece otro, o **cambia el micrófono** (condensador → DJI). El texto dice en qué segundo está el corte |
+
+- **Reverberación: retirada.** No tenía un objetivo claro. Puede volver con salas reales ("¿dónde se grabó?").
+- **Piano y guitarra para la compresión:** `tools/render_dynamic_phrases.dart E:/ear_trainer_grabaciones` arma frases con notas fuertes y suaves desde las notas grabadas, y las deja en `audio_masters/recordings/`.
+- **Cambio de micrófono:** las lecturas con condensador y con DJI se alinean solas por su curva de volumen. Revisa al escucharlos que la frase continúe bien en los 4 ejercicios.
+- **Descartado:** "¿Con qué micrófono se grabó?" como pregunta suelta. El condensador y el DJI miden casi igual en ruido, agudos y dinámica; en el corte sí se nota el cambio.
+- **Falta:**
+  - Probar en el Android.
+  - Que el profesor revise las explicaciones de las prácticas nuevas.
+  - La nevera (no llegó).
+
+Antes de esto: **`docs/PLAN_DISENO_SONORO_Y_DINAMICA.md`, sección 0**, con lo que dijo el profesor al probar y qué grabar.
 
 **Resumen de la noche del 25 de noviembre:**
 

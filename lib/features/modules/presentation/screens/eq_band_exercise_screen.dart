@@ -93,18 +93,24 @@ class EqBandExerciseScreen extends StatefulWidget {
     );
   }
 
-  /// Diseño sonoro practice.
+  /// Diseño sonoro practice, at [level] when it has levels.
   factory EqBandExerciseScreen.soundDesign({
     Key? key,
     required SoundDesignDrill drill,
     required Exercise exercise,
+    int? level,
   }) {
+    final ladder = level == null ? null : SoundDesignPractice.ladder(drill);
     return EqBandExerciseScreen(
       key: key,
       exercise: exercise,
-      pickNext: (avoidId, _) =>
-          SoundDesignPractice.pick(drill, avoidId: avoidId),
+      pickNext: (avoidId, level) =>
+          SoundDesignPractice.pick(drill, level: level, avoidId: avoidId),
       routeName: '/module/diseno-sonoro/practica',
+      ladder: ladder,
+      level: ladder == null ? null : level,
+      levelDetail: (level) =>
+          SoundDesignPractice.levelDetail(drill, level) ?? '',
     );
   }
 
@@ -464,10 +470,12 @@ class _ListenView extends StatelessWidget {
               'Puede tener un problema, o estar limpia.',
             _ when exercise.tags['skill'] == 'mix' =>
               'La voz es siempre la misma. Solo cambia el volumen de la música.',
-            _ when exercise.tags['skill'] == 'reverb' =>
-              'El volumen es el mismo. Solo cambia la sala.',
+            _ when exercise.tags['skill'] == 'distance' =>
+              'El volumen está igualado. Solo cambia la distancia del micrófono.',
+            _ when exercise.tags['skill'] == 'compression' =>
+              'El volumen está igualado. Escucha los golpes fuertes y los suaves.',
             _ when exercise.tags['skill'] == 'continuity' =>
-              'La voz es la misma toma partida en dos. Escucha el fondo.',
+              'Escucha el fondo y el timbre de la voz en el corte.',
             _ when withReference =>
               'El nivel general es el mismo. Cambia una sola banda.',
             _ => 'Identifica la frecuencia y el ajuste de este ejemplo.',

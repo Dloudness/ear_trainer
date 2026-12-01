@@ -1,0 +1,65 @@
+{
+  "tracks": [
+    {
+      "drill": "compression",
+      "audio": "assets/sound_design/reference/sd_reference_5fa938.m4a",
+      "seconds": 67.17,
+      "cues": [
+        {
+          "start": 0.0,
+          "end": 6.84,
+          "label": "Voz · natural",
+          "detail": "Tal como se grabó: los golpes fuertes sobresalen y los finales se apagan solos."
+        },
+        {
+          "start": 7.74,
+          "end": 14.58,
+          "label": "Voz · comprimida con moderación",
+          "detail": "Lo normal en una mezcla: la dinámica se empareja un poco y el sonido gana cuerpo, sin perder vida."
+        },
+        {
+          "start": 15.48,
+          "end": 22.32,
+          "label": "Voz · sobrecomprimida",
+          "detail": "Todo queda al mismo nivel: los golpes pierden fuerza, las colas se alargan y el fondo sube en las pausas."
+        },
+        {
+          "start": 23.22,
+          "end": 30.07,
+          "label": "Piano · natural",
+          "detail": "Tal como se grabó: los golpes fuertes sobresalen y los finales se apagan solos."
+        },
+        {
+          "start": 30.97,
+          "end": 37.82,
+          "label": "Piano · comprimida con moderación",
+          "detail": "Lo normal en una mezcla: la dinámica se empareja un poco y el sonido gana cuerpo, sin perder vida."
+        },
+        {
+          "start": 38.72,
+          "end": 45.57,
+          "label": "Piano · sobrecomprimida",
+          "detail": "Todo queda al mismo nivel: los golpes pierden fuerza, las colas se alargan y el fondo sube en las pausas."
+        },
+        {
+          "start": 46.47,
+          "end": 52.47,
+          "label": "Reloj · natural",
+          "detail": "Tal como se grabó: los golpes fuertes sobresalen y los finales se apagan solos."
+        },
+        {
+          "start": 53.37,
+          "end": 59.37,
+          "label": "Reloj · comprimida con moderación",
+          "detail": "Lo normal en una mezcla: la dinámica se empareja un poco y el sonido gana cuerpo, sin perder vida."
+        },
+        {
+          "start": 60.27,
+          "end": 66.27,
+          "label": "Reloj · sobrecomprimida",
+          "detail": "Todo queda al mismo nivel: los golpes pierden fuerza, las colas se alargan y el fondo sube en las pausas."
+        }
+      ]
+    }
+  ]
+}

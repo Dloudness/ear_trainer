@@ -5,39 +5,60 @@ import 'dart:typed_data';
 
 import 'generate_filters.dart' show Wav, lufs, readWav, runSection, writeWav24;
 
-/// Builds Diseño sonoro, level Básico (module disenoSonoro, Premium), from
-/// the material already in the project, all by code:
+/// Builds Diseño sonoro (module disenoSonoro, Premium) from the professor's
+/// recordings (audio_masters/recordings: studio condenser narration, the
+/// same narration with a DJI wireless at three distances, real room tone,
+/// rain on a roof, wind on the microphone, a clock near and far) and the
+/// material already in the project:
 ///
-/// * ¿Qué ambiente es? (drill ambience): 8 s of an ambience. The wrong
-///   options are sounds that resemble it (rain → river, frying).
-/// * ¿Qué le pasa a esta toma? (take): the narration voice with ONE subtle
-///   problem, or clean (about a third). Options come in pairs that are easy
-///   to confuse: hum ↔ boomy voice, air conditioning ↔ background rain,
-///   dull voice ↔ light distortion.
-/// * ¿Qué ajustarías en esta mezcla? (mix): voice and music at -3, -15 or
-///   -26 dB → lower the music, fine, raise the music.
-/// * ¿Cuánta reverberación tiene esta toma? (reverb): dry, a little room or
-///   a lot of room (algorithmic room, by code).
-/// * ¿Se pueden pegar estas dos tomas? (continuity): the voice cut in two
-///   takes; the background under the second take is the same, louder or
-///   softer, or different.
+/// * ¿Qué ambiente es? (ambience): 8 s of a place; the wrong options are
+///   places that sound alike.
+/// * ¿Qué le pasa a esta toma? (take): a narration phrase with ONE problem,
+///   or clean (a quarter). Real noises (extractor, rain on a roof, wind on
+///   the mic) and exact ones by code (hum, boomy and dull EQ at the gain of
+///   the clean take, saturation in three degrees).
+/// * ¿Cerca o lejos? (distance, two levels): the same narration recorded
+///   close, at 30 cm and at 1 m, and the clock close and at 1 m.
+/// * ¿Qué ajustarías en esta mezcla? (mix): voice over music at -3, -15 or
+///   -26 dB → lower the music, fine, raise it.
+/// * ¿Natural o comprimida? (compression): voice, piano, guitar (rendered by
+///   render_dynamic_phrases.dart) and the clock, as recorded or with a heavy
+///   compressor by code; plus the DJI's own limiter, recorded. With a guided
+///   reference (natural, moderate, over-compressed) in
+///   assets/data/sound_design_reference.json.
+/// * ¿Se nota el corte? (continuity): one phrase cut in two takes over real
+///   room tone; the background stays, jumps in level, disappears or another
+///   one appears, or the microphone changes (condenser → DJI, the readings
+///   aligned by their loudness contour). The intro says where the cut is.
 ///
-/// Only one thing changes per exercise. Every file is at -23 LUFS, so
-/// loudness never gives the answer away. Masters go to
-/// audio_masters/sound_design/(drill)/. Then run:
+/// The reverb drill was removed on 1 Dec 2026 (the professor did not find
+/// its purpose); it may come back with real rooms ("¿dónde se grabó?").
+///
+/// Only one thing changes per exercise and the loudness is evened out, so
+/// it never gives the answer away. File names are neutral (they never say
+/// the answer). Masters go to audio_masters/sound_design/(drill)/. Then:
 ///   dart run tools/compress_audio.dart
 const catalogPath = 'assets/data/exercises.json';
 const module = 'disenoSonoro';
 const idPrefix = 'SD_';
 const targetLufs = -23.0;
 const rate = 48000;
+const recordings = 'audio_masters/recordings';
+const referencePath = 'assets/data/sound_design_reference.json';
 
 final _rng = Random(11);
 
 // ── Material ────────────────────────────────────────────────────────────
 
 class Ambience {
-  const Ambience(this.file, this.id, this.label, this.explain, this.lookalikes);
+  const Ambience(
+    this.file,
+    this.id,
+    this.label,
+    this.explain,
+    this.lookalikes, {
+    this.dir = 'audio_masters/ambient',
+  });
   final String file;
   final String id;
   final String label;
@@ -45,7 +66,8 @@ class Ambience {
 
   /// Places that sound similar: the tempting wrong answers.
   final List<String> lookalikes;
-  String get path => 'audio_masters/ambient/$file.wav';
+  final String dir;
+  String get path => '$dir/$file.wav';
 }
 
 const ambiences = [
@@ -60,22 +82,34 @@ const ambiences = [
     'Rain_Street_Neighborhood_01',
     'rain_city',
     'Lluvia en la ciudad',
-    'Es lluvia en la ciudad: miles de gotas pequeñas sobre superficies duras, con la calle de fondo. Un río fluye más parejo y grave; una fritura chisporrotea más agudo y seco.',
-    ['Río o quebrada', 'Fritura en una sartén', 'Viento helado'],
+    'Es lluvia en la ciudad: miles de gotas pequeñas sobre superficies duras, con la calle de fondo. Sobre un tejado el repiqueteo sería más cercano y marcado; un río fluye más parejo y grave; una fritura chisporrotea más agudo y seco.',
+    ['Río o quebrada', 'Fritura en una sartén', 'Lluvia sobre un tejado'],
   ),
   Ambience(
     'ambient_field_cold_rain_01',
     'rain_field',
     'Lluvia en el campo',
-    'Es lluvia en el campo: gotas sobre hojas y tierra, más suaves que sobre la calle. Un río fluye parejo y grave; una fritura chisporrotea más agudo y seco.',
-    ['Río o quebrada', 'Fritura en una sartén', 'Viento helado'],
+    'Es lluvia en el campo: gotas sobre hojas y tierra, más suaves que sobre la calle o un tejado. Un río fluye parejo y grave; una fritura chisporrotea más agudo y seco.',
+    ['Río o quebrada', 'Fritura en una sartén', 'Lluvia sobre un tejado'],
+  ),
+  Ambience(
+    'rec_rain_roof',
+    'rain_roof',
+    'Lluvia sobre un tejado',
+    'Es lluvia sobre un tejado: las gotas golpean una superficie dura y cercana, con un repiqueteo marcado y brillante. Sobre tierra o pasto la lluvia es más suave y apagada; una fritura chisporrotea más agudo y seco, sin el golpe de la gota.',
+    ['Lluvia en el campo', 'Fritura en una sartén', 'Río o quebrada'],
+    dir: recordings,
   ),
   Ambience(
     'ambient_field_birds_01',
     'birds',
     'Campo con pájaros',
     'Es un campo con pájaros: cantos que aparecen y se alejan sobre un fondo abierto y tranquilo. En un parque de ciudad se oirían tráfico y gente lejos.',
-    ['Parque en la ciudad', 'Noche con insectos', 'Jaula de aves en un zoológico'],
+    [
+      'Parque en la ciudad',
+      'Noche con insectos',
+      'Jaula de aves en un zoológico',
+    ],
   ),
   Ambience(
     'Wind_birds_01',
@@ -124,11 +158,27 @@ void main() {
   final report = <String>[];
   final cache = <String, Wav>{};
   Wav load(String path) => cache.putIfAbsent(path, () => loadAt48k(path));
+  Wav rec(String name) => load('$recordings/$name.wav');
 
-  /// Normalizes [channels] to the target, checks the peak and writes the
-  /// master. Returns the app path (.m4a).
-  String write(String dir, String name, List<Float64List> channels) {
-    final gain = pow(10, (targetLufs - lufs(channels, rate)) / 20).toDouble();
+  // Everything under audio_masters/sound_design is generated here.
+  final masters = Directory('audio_masters/sound_design');
+  if (masters.existsSync()) masters.deleteSync(recursive: true);
+
+  final usedNames = <String>{};
+  final written = <String, String>{};
+
+  /// Evens [channels] out to [target] LUFS, checks the peak and writes the
+  /// master under a neutral name. The same [key] is written once. Returns
+  /// the app path (.m4a).
+  String write(
+    String dir,
+    List<Float64List> channels, {
+    String? key,
+    double target = targetLufs,
+  }) {
+    final known = key == null ? null : written[key];
+    if (known != null) return known;
+    final gain = pow(10, (target - lufs(channels, rate)) / 20).toDouble();
     var peak = 0.0;
     for (final c in channels) {
       for (var i = 0; i < c.length; i++) {
@@ -136,15 +186,22 @@ void main() {
         peak = max(peak, c[i].abs());
       }
     }
+    String name;
+    do {
+      name =
+          'sd_${dir}_${_rng.nextInt(1 << 24).toRadixString(16).padLeft(6, '0')}';
+    } while (!usedNames.add(name));
     final peakDb = 20 * log(peak) / ln10;
     report.add('$dir/$name: pico ${peakDb.toStringAsFixed(1)} dBFS');
     if (peakDb > -1) {
-      stderr.writeln('$dir/$name supera -1 dBFS ($peakDb). Baja targetLufs.');
+      stderr.writeln('$dir/$name ($key) supera -1 dBFS ($peakDb).');
       exit(1);
     }
     Directory('audio_masters/sound_design/$dir').createSync(recursive: true);
     writeWav24('audio_masters/sound_design/$dir/$name.wav', channels, rate);
-    return 'assets/sound_design/$dir/$name.m4a';
+    final path = 'assets/sound_design/$dir/$name.m4a';
+    if (key != null) written[key] = path;
+    return path;
   }
 
   Map<String, dynamic> exercise({
@@ -160,6 +217,7 @@ void main() {
     int? maxOptions,
     bool ordered = false,
     String? material,
+    int level = 1,
   }) => {
     'id': id,
     'module': module,
@@ -170,18 +228,27 @@ void main() {
     'options': options,
     'maxOptions': ?maxOptions,
     'correct': correct,
-    'difficulty': 'beginner',
+    'difficulty': level == 1 ? 'beginner' : 'intermediate',
     'explanation': explanation,
     'tip': tip,
     'tags': {
       'drill': drill,
       'skill': drill,
-      'level': '1',
+      'level': '$level',
       if (ordered) 'ordered': 'true',
       'material': ?material,
     },
     'access': 'premium',
   };
+
+  // Voices: the old narration and the professor's condenser narration cut
+  // into phrases, so the same sentence is not heard every time.
+  final condenser = phrases(rec('rec_voice_condenser'));
+  final voices = <(String, List<Float64List>)>[
+    ('voice_narration_01', copy(load(voicePath).channels)),
+    for (final (k, p) in condenser.indexed) ('condenser_${k + 1}', p),
+  ];
+  report.add('Frases de la narración con condensador: ${condenser.length}');
 
   // 1 · ¿Qué ambiente es? ─────────────────────────────────────────────────
   const clip = 8.0;
@@ -194,10 +261,11 @@ void main() {
       final start = count == 1
           ? (seconds - clip) / 2
           : (seconds - clip) * (i + 0.5) / count;
-      final name = 'sd_ambience_${ambience.file.toLowerCase()}_${pad(i + 1)}';
       final audio = safeClip(wav, start, clip);
       if (audio == null) {
-        report.add('ambience/$name: omitido, sus golpes pasan de -1 dBFS');
+        report.add(
+          'ambience/${ambience.file} $i: omitido, sus golpes pasan de -1 dBFS',
+        );
         continue;
       }
       n++;
@@ -205,7 +273,7 @@ void main() {
         exercise(
           id: 'SD_AMB_${pad(n)}',
           drill: 'ambience',
-          path: write('ambience', name, audio),
+          path: write('ambience', audio),
           intro: 'Cierra los ojos. Escucha el lugar.',
           question: '¿Qué ambiente es?',
           options: [
@@ -225,90 +293,179 @@ void main() {
   }
 
   // 2 · ¿Qué le pasa a esta toma? ─────────────────────────────────────────
-  final voice = load(voicePath);
-  final voiceLen = voice.channels[0].length;
-  final voiceLufs = lufs(voice.channels, rate);
-
-  List<Float64List> under(List<Float64List> noise, double lu) {
-    final scale =
-        pow(10, (voiceLufs - lu - lufs(noise, rate)) / 20).toDouble();
-    return [
-      for (var c = 0; c < 2; c++)
-        Float64List.fromList([
-          for (var i = 0; i < voiceLen; i++)
-            voice.channels[c][i] + noise[c][i] * scale,
-        ]),
-    ];
+  /// [noise] (a random stretch of it) [lu] LU under [voice].
+  List<Float64List> under(List<Float64List> voice, Wav noise, double lu) {
+    final len = voice[0].length;
+    final total = noise.channels[0].length / rate;
+    final bed = cut(
+      noise,
+      _rng.nextDouble() * max(0, total - len / rate),
+      len / rate,
+    );
+    final scale = pow(
+      10,
+      (lufs(voice, rate) - lu - lufs(bed, rate)) / 20,
+    ).toDouble();
+    return mixInto(voice, bed, scale);
   }
 
-  List<Float64List> each(List<double> Function(Float64List) f) => [
-    for (final c in voice.channels) Float64List.fromList(f(c)),
-  ];
+  List<Float64List> each(
+    List<Float64List> voice,
+    List<double> Function(Float64List) f,
+  ) => [for (final c in voice) Float64List.fromList(f(c))];
 
   const takeLabels = {
-    'hum': 'Zumbido eléctrico',
+    'hum': 'Ruido eléctrico (zumbido o chillido de equipos)',
     'boomy': 'Voz retumbante: le sobran graves',
-    'air': 'Ruido de aire acondicionado',
+    'air': 'Ruido de ventilación (extractor o aire acondicionado)',
     'rain': 'Lluvia de fondo',
+    'wind': 'Viento golpeando el micrófono',
     'dull': 'Voz apagada: le faltan agudos',
     'distorted': 'Voz saturada (distorsión)',
     'clean': 'Nada, la toma está limpia',
   };
+  // The option each problem is easiest to confuse with.
   const twins = {
     'hum': 'boomy',
     'boomy': 'hum',
     'air': 'rain',
     'rain': 'air',
+    'wind': 'boomy',
     'dull': 'distorted',
     'distorted': 'dull',
   };
   const takeExplain = {
     'hum':
         'Hay un zumbido grave y constante de 60 Hz, el de la red eléctrica: un tono fijo que no cambia con la voz. Suele venir de cables, luces o una mala tierra. La voz retumbante también suena grave, pero solo cuando la persona habla.',
+    'hum_buzz':
+        'Hay un zumbido eléctrico áspero: 60 Hz con muchos armónicos, como el de un dimmer o una mala tierra. Es un sonido fijo que no cambia con la voz y se nota en las pausas. La voz retumbante también suena grave, pero solo cuando la persona habla.',
+    'hum_whine':
+        'Hay un chillido eléctrico agudo, de unos 3 kHz: el que hacen fuentes de poder, cargadores o computadores bajo carga (bobinas que vibran). Es un tono fijo que no sigue a la voz y se nota en las pausas. El ruido de ventilación es un soplido ancho, sin tono.',
+    'hum_computer':
+        'Hay ruido eléctrico de computador: un chillido agudo con chasquidos y ráfagas que cambian con la actividad del equipo, repartido en muchas frecuencias. Se cuela por cables mal blindados o tierras compartidas. La ventilación sería un soplido parejo, sin tono ni chasquidos.',
     'boomy':
-        'A la voz le sobran graves (alrededor de 200 Hz): suena embarrada y retumba, como si el micrófono estuviera muy cerca o en una sala pequeña. A diferencia del zumbido, el exceso desaparece cuando la persona calla.',
+        'A la voz le sobran graves (entre 100 y 150 Hz): cada sílaba retumba en el pecho, como si el micrófono estuviera pegado a la boca o en una sala pequeña. Los agudos siguen ahí: no es una voz apagada. A diferencia del zumbido, el exceso desaparece cuando la persona calla.',
     'air':
-        'Hay un ruido continuo de aire acondicionado: un soplido parejo con un leve tono de motor. Se nota en las pausas. La lluvia tendría gotas, pequeños golpes irregulares.',
+        'Hay un ruido continuo de ventilación (un extractor real): un soplido parejo, con el tono del motor. Se nota sobre todo en las pausas. La lluvia tendría gotas, pequeños golpes irregulares.',
     'rain':
-        'Hay lluvia de fondo: un ruido ancho hecho de miles de gotas pequeñas e irregulares. El aire acondicionado sería un soplido parejo, sin gotas.',
+        'Hay lluvia de fondo: un ruido ancho hecho de muchas gotas irregulares. La ventilación sería un soplido parejo, sin gotas.',
+    'wind':
+        'El viento golpea el micrófono: ráfagas graves e irregulares que retumban y aparecen y desaparecen, incluso en medio de las palabras. Se evita con un protector peludo. Una voz retumbante también suena grave, pero solo cuando la persona habla y sin ráfagas.',
     'dull':
         'A la voz le faltan agudos: suena apagada, como detrás de una tela o con el micrófono mal orientado. No hay distorsión: el sonido es limpio, solo opaco.',
     'distorted':
-        'La voz está saturada: en las sílabas fuertes aparece una aspereza, el sonido "se rompe". Pasa cuando la ganancia de entrada está muy alta. Una voz apagada pierde brillo, pero no se rompe.',
+        'La voz está saturada: en las sílabas fuertes aparece una aspereza, el sonido "se rompe". Puede ser leve (solo se rompen los picos más fuertes) o tan fuerte que toda la voz suena áspera. Pasa cuando la ganancia de entrada está muy alta. Una voz apagada pierde brillo, pero no se rompe.',
     'clean':
         'La toma está limpia: no hay ruidos debajo y la voz tiene sus graves y agudos naturales. Saber reconocer una toma buena es tan importante como detectar un problema.',
   };
 
-  final takes = <(String, String, List<Float64List>)>[
-    ('hum', 'soft', under(hum(voiceLen, buzz: false), 24)),
-    ('hum', 'buzz', under(hum(voiceLen, buzz: true), 26)),
-    ('boomy', '180', each((c) => peaking(c, 180, 1.0, 9))),
-    ('boomy', '250', each((c) => peaking(c, 250, 1.0, 8))),
-    ('air', 'a', under(airConditioner(voiceLen, seed: 1), 24)),
-    ('air', 'b', under(airConditioner(voiceLen, seed: 2), 22)),
-    (
-      'rain',
-      'a',
-      under(cut(load(ambiences[1].path), 40, voiceLen / rate), 22),
-    ),
-    (
-      'rain',
-      'b',
-      under(cut(load(ambiences[2].path), 2, voiceLen / rate), 22),
-    ),
-    ('dull', '2500', each((c) => lowpass(lowpass(c, 2500), 2500))),
-    ('dull', 'shelf', each((c) => highShelf(c, 3000, -14))),
-    ('distorted', 'light', each((c) => saturate(c, 5))),
-    ('distorted', 'strong', each((c) => saturate(c, 10))),
-  ];
-  final pairs = [
-    ['hum', 'boomy'],
-    ['air', 'rain'],
-    ['dull', 'distorted'],
-  ];
+  // (problem, variant, how to make it). Noises sit 20-30 LU under the
+  // voice. The electrical noises go on the old narration
+  // (voice_narration_01): low hum and buzz, and high whine and computer
+  // noise, whose tempting twin is ventilation, not a boomy voice.
+  double lu(double low, double high) => low + _rng.nextDouble() * (high - low);
+  final problems =
+      <(String, String, List<Float64List> Function(List<Float64List>))>[
+        (
+          'hum',
+          'hum',
+          (v) => mixInto(
+            v,
+            hum(v[0].length, buzz: false),
+            levelFor(v, hum(v[0].length, buzz: false), lu(22, 26)),
+          ),
+        ),
+        (
+          'hum',
+          'hum_buzz',
+          (v) => mixInto(
+            v,
+            hum(v[0].length, buzz: true),
+            levelFor(v, hum(v[0].length, buzz: true), lu(24, 27)),
+          ),
+        ),
+        (
+          'hum',
+          'hum_whine',
+          (v) {
+            final noise = whine(v[0].length, 3150);
+            return mixInto(v, noise, levelFor(v, noise, lu(20, 22)));
+          },
+        ),
+        (
+          'hum',
+          'hum_whine',
+          (v) {
+            final noise = whine(v[0].length, 4700);
+            return mixInto(v, noise, levelFor(v, noise, lu(21, 23)));
+          },
+        ),
+        (
+          'hum',
+          'hum_computer',
+          (v) {
+            final noise = computerNoise(v[0].length, seed: 3);
+            return mixInto(v, noise, levelFor(v, noise, lu(18, 20)));
+          },
+        ),
+        (
+          'hum',
+          'hum_computer',
+          (v) {
+            final noise = computerNoise(v[0].length, seed: 8);
+            return mixInto(v, noise, levelFor(v, noise, lu(19, 21)));
+          },
+        ),
+        ('boomy', 'boomy', (v) => each(v, (c) => peaking(c, 110, 2.0, 12))),
+        ('boomy', 'boomy', (v) => each(v, (c) => peaking(c, 140, 2.0, 12))),
+        (
+          'air',
+          'air',
+          (v) => under(v, rec('rec_roomtone_extractor_1m'), lu(18, 22)),
+        ),
+        (
+          'air',
+          'air',
+          (v) => under(v, rec('rec_roomtone_extractor_5cm'), lu(20, 24)),
+        ),
+        ('rain', 'rain', (v) => under(v, rec('rec_rain_roof'), lu(18, 22))),
+        ('rain', 'rain', (v) => under(v, load(ambiences[1].path), lu(20, 23))),
+        ('wind', 'wind', (v) => under(v, rec('rec_wind_mic'), lu(14, 18))),
+        ('wind', 'wind', (v) => under(v, rec('rec_wind_mic'), lu(16, 20))),
+        (
+          'dull',
+          'dull',
+          (v) => each(v, (c) => lowpass(lowpass(c, 2500), 2500)),
+        ),
+        ('dull', 'dull', (v) => each(v, (c) => highShelf(c, 3000, -14))),
+        // Three degrees: subtle (only the loudest peaks), medium and strong.
+        ('distorted', 'distorted', (v) => each(v, (c) => saturate(c, 2.5))),
+        ('distorted', 'distorted', (v) => each(v, (c) => saturate(c, 6))),
+        ('distorted', 'distorted', (v) => each(v, (c) => hardClip(c, 0.15))),
+      ];
+  final kinds = twins.keys.toList();
   var takeIndex = 0;
-  void takeExercise(String correct, String path, List<String> shown) {
+  void takeExercise(
+    String correct,
+    String path,
+    String material, {
+    String? variant,
+  }) {
     takeIndex++;
+    final twin =
+        const {'hum_whine': 'air', 'hum_computer': 'air'}[variant] ??
+        twins[correct];
+    final others = kinds
+        .where((id) => id != correct && id != twin && twins[id] != correct)
+        .toList();
+    final shown = correct == 'clean'
+        ? () {
+            final a = kinds[_rng.nextInt(kinds.length)];
+            final b = twins[a]!;
+            final rest = kinds.where((k) => k != a && k != b).toList();
+            return [a, b, rest[_rng.nextInt(rest.length)], 'clean'];
+          }()
+        : [correct, twin!, others[_rng.nextInt(others.length)], 'clean'];
     exercises.add(
       exercise(
         id: 'SD_TAKE_${pad(takeIndex)}',
@@ -320,41 +477,161 @@ void main() {
           for (final id in shown) {'id': id, 'label': takeLabels[id]!},
         ],
         correct: correct,
-        explanation: takeExplain[correct]!,
+        explanation: takeExplain[variant ?? correct]!,
         tip:
             'Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.',
-        material: 'voice_narration_01',
+        material: material,
       ),
     );
   }
 
-  for (final (kind, variant, audio) in takes) {
-    final path = write('take', 'sd_take_${kind}_$variant', faded(audio, 0.05));
-    final others = pairs
-        .expand((p) => p)
-        .where((id) => id != kind && id != twins[kind])
-        .toList();
-    takeExercise(kind, path, [
+  for (final (k, (kind, variant, make)) in problems.indexed) {
+    final (material, voice) = kind == 'hum'
+        ? voices.first
+        : voices[k % voices.length];
+    final out = make(copy(voice));
+    // An EQ problem keeps the gain of the clean take: the bands it does not
+    // touch stay exactly as in the clean take. Evening out the loudness
+    // would lower the highs of a boomy voice (it would sound dull) and
+    // raise the lows of a dull one (it would sound boomy).
+    final eqOnly = kind == 'boomy' || kind == 'dull';
+    final target = eqOnly
+        ? targetLufs + lufs(out, rate) - lufs(voice, rate)
+        : targetLufs;
+    takeExercise(
       kind,
-      twins[kind]!,
-      others[_rng.nextInt(others.length)],
-      'clean',
-    ]);
+      write('take', faded(out, 0.05), target: target),
+      material,
+      variant: variant,
+    );
   }
-  final cleanPath = write('take', 'sd_take_clean', faded(each((c) => c), 0.05));
-  for (var i = 0; i < 6; i++) {
-    final pair = pairs[i % 3];
-    final others = pairs[(i + 1 + i ~/ 3) % 3];
-    takeExercise('clean', cleanPath, [
-      ...pair,
-      others[i ~/ 3],
+  // One clean take per phrase: about a quarter of the takes.
+  for (var k = 0; k < voices.length; k++) {
+    final (material, voice) = voices[k];
+    takeExercise(
       'clean',
-    ]);
+      write('take', faded(copy(voice), 0.05), key: 'clean_$material'),
+      material,
+    );
   }
 
-  // 3 · ¿Qué ajustarías en esta mezcla? ───────────────────────────────────
+  // 3 · ¿Cerca o lejos? ───────────────────────────────────────────────────
+  // Same narration recorded at three distances with the DJI. Even at the
+  // same loudness the distance shows in the room and the background.
+  const distanceLabels = {
+    'near': 'Cerca: a pocos centímetros',
+    'mid': 'A unos 30 cm',
+    'far': 'Lejos: a un metro',
+  };
+  const voiceExplain = {
+    'near':
+        'El micrófono está muy cerca: la voz suena presente e íntima, con graves llenos (efecto de proximidad) y casi nada de la sala. El fondo queda muy por debajo de la voz.',
+    'mid':
+        'El micrófono está a unos 30 cm: la voz sigue clara, pero ya se oye algo de la sala al final de las palabras y el fondo sube un poco. Tiene menos graves que de cerca.',
+    'far':
+        'El micrófono está a un metro: se oye la sala (reflexiones que siguen a cada palabra), la voz pierde graves y presencia, y en las pausas el ruido de fondo está más alto. El volumen está igualado: la distancia se reconoce por el sonido, no por el nivel.',
+  };
+  const clockExplain = {
+    'near':
+        'El reloj está cerca del micrófono: cada tic es nítido y seco, con todo su ataque y sus detalles agudos.',
+    'far':
+        'El reloj está a un metro: cada tic llega más blando, con menos detalle agudo y con la sala sonando detrás. El volumen está igualado: la distancia se reconoce por el sonido, no por el nivel.',
+  };
+  // A clock is peakier than a voice: this drill sits 3 dB lower so no peak
+  // reaches -1 dBFS (no limiter).
+  const distanceLufs = -26.0;
+  final distanceVoices = {
+    'near': phrases(rec('rec_voice_dji_close')),
+    'mid': phrases(rec('rec_voice_dji_30cm')),
+    'far': phrases(rec('rec_voice_dji_1m')),
+  };
+  final clocks = {
+    'near': clockClips(rec('rec_ticktock_close'), 6),
+    'far': clockClips(rec('rec_ticktock_1m'), 6),
+  };
+  for (final MapEntry(:key, :value) in distanceVoices.entries) {
+    report.add('Frases DJI $key: ${value.length}');
+  }
+  var distanceIndex = 0;
+  void distanceExercise({
+    required int level,
+    required String correct,
+    required String path,
+    required bool clock,
+    required String material,
+  }) {
+    distanceIndex++;
+    final ids = level == 1 ? ['near', 'far'] : ['near', 'mid', 'far'];
+    exercises.add(
+      exercise(
+        id: 'SD_DIST_${pad(distanceIndex)}',
+        drill: 'distance',
+        path: path,
+        intro: clock
+            ? 'Un reloj grabado en la misma sala. Escucha cada tic.'
+            : 'Una narración grabada en una sala. Escucha la voz y lo que queda detrás.',
+        question: clock
+            ? '¿A qué distancia está el micrófono del reloj?'
+            : '¿A qué distancia está el micrófono de la voz?',
+        options: [
+          for (final id in ids)
+            {
+              'id': id,
+              'label': level == 1 && id == 'far'
+                  ? 'Lejos: a un metro o más'
+                  : distanceLabels[id]!,
+            },
+        ],
+        correct: correct,
+        explanation: clock ? clockExplain[correct]! : voiceExplain[correct]!,
+        tip:
+            'Escucha la cola de cada sonido y las pausas: cuanto más lejos, más sala y más fondo, y menos graves y detalle.',
+        ordered: true,
+        material: material,
+        level: level,
+      ),
+    );
+  }
+
+  for (final level in [1, 2]) {
+    for (final distance in ['near', 'mid', 'far']) {
+      if (level == 1 && distance == 'mid') continue;
+      for (final (k, phrase) in distanceVoices[distance]!.indexed) {
+        distanceExercise(
+          level: level,
+          correct: distance,
+          path: write(
+            'distance',
+            faded(copy(phrase), 0.05),
+            key: 'voice_${distance}_$k',
+            target: distanceLufs,
+          ),
+          clock: false,
+          material:
+              'rec_voice_dji_${const {'near': 'close', 'mid': '30cm', 'far': '1m'}[distance]}_${k + 1}',
+        );
+      }
+    }
+  }
+  for (final distance in ['near', 'far']) {
+    for (final (k, clip) in clocks[distance]!.indexed) {
+      distanceExercise(
+        level: 1,
+        correct: distance,
+        path: write(
+          'distance',
+          faded(copy(clip), 0.05),
+          key: 'clock_${distance}_$k',
+          target: distanceLufs,
+        ),
+        clock: true,
+        material: 'rec_ticktock_$distance',
+      );
+    }
+  }
+
+  // 4 · ¿Qué ajustarías en esta mezcla? ───────────────────────────────────
   const lead = 1.0, tail = 1.5;
-  final mixLen = voiceLen + ((lead + tail) * rate).round();
   const balance = [
     ('lower', 'Bajar la música', -3.0),
     ('fine', 'Está bien así', -15.0),
@@ -369,17 +646,22 @@ void main() {
         'La música está 26 dB por debajo de la voz: casi desaparece y la escena pierde emoción. En cine y TV suele ir entre 12 y 18 dB por debajo del diálogo. Había que subirla unos 10 dB.',
   };
   var mixIndex = 0;
+  final longest = voices.map((v) => v.$2[0].length).reduce(max) / rate;
   for (final piece in musicPieces) {
     final music = load('audio_masters/music/$piece.wav');
     final seconds = music.channels[0].length / rate;
-    final need = mixLen / rate;
+    final need = longest + lead + tail;
     final starts = seconds - need >= 5 ? [0.0, seconds - need] : [0.0];
-    for (final (s, start) in starts.indexed) {
-      final bed = faded(cut(music, start, need), 0.4);
-      final bedLufs = lufs(bed, rate);
+    for (final start in starts) {
       for (final (id, _, relative) in balance) {
-        final scale =
-            pow(10, (voiceLufs + relative - bedLufs) / 20).toDouble();
+        final (material, voice) = voices[mixIndex % voices.length];
+        final voiceLen = voice[0].length;
+        final mixLen = voiceLen + ((lead + tail) * rate).round();
+        final bed = faded(cut(music, start, mixLen / rate), 0.4);
+        final scale = pow(
+          10,
+          (lufs(voice, rate) + relative - lufs(bed, rate)) / 20,
+        ).toDouble();
         final offset = (lead * rate).round();
         final mix = [
           for (var c = 0; c < 2; c++)
@@ -387,7 +669,7 @@ void main() {
               for (var i = 0; i < mixLen; i++)
                 bed[c][i] * scale +
                     (i >= offset && i - offset < voiceLen
-                        ? voice.channels[c][i - offset]
+                        ? voice[c][i - offset]
                         : 0.0),
             ]),
         ];
@@ -396,7 +678,7 @@ void main() {
           exercise(
             id: 'SD_MIX_${pad(mixIndex)}',
             drill: 'mix',
-            path: write('mix', 'sd_mix_${piece}_${pad(s + 1)}_$id', mix),
+            path: write('mix', mix),
             intro: 'Diálogo con música de fondo. Escúchalo como editor.',
             question: '¿Qué ajustarías en esta mezcla?',
             options: [
@@ -408,132 +690,308 @@ void main() {
             tip:
                 'La voz manda: si tienes que esforzarte para entender una palabra, la música está muy alta. Si la música no se siente, no está aportando.',
             ordered: true,
-            material: piece,
+            material: '$piece+$material',
           ),
         );
       }
     }
   }
 
-  // 4 · ¿Cuánta reverberación tiene esta toma? ───────────────────────────
-  const reverbLabels = [
-    ('dry', 'Seca: casi sin sala'),
-    ('some', 'Un poco de sala'),
-    ('lots', 'Mucha sala: se pierde la claridad'),
+  // 5 · ¿Natural o comprimida? ────────────────────────────────────────────
+  // A clock and a piano are peakier than a voice: this drill (and its
+  // reference) sits at -26 LUFS so no peak reaches -1 dBFS (no limiter).
+  const compressionLufs = -26.0;
+  // Voice, piano, guitar and the clock, so the voice is not the only cue.
+  const compressionLabels = [
+    ('natural', 'Natural: conserva su dinámica'),
+    ('compressed', 'Comprimida: la dinámica está aplastada'),
   ];
-  const reverbExplain = {
-    'dry':
-        'La toma está seca: se oye la fuente casi sin reflexiones de la sala, como en un estudio tratado o con el micrófono muy cerca.',
-    'some':
-        'La toma tiene un poco de sala: una cola corta (alrededor de medio segundo) que da sensación de espacio sin tapar las palabras.',
-    'lots':
-        'La toma tiene mucha sala: una cola larga (casi dos segundos) que se monta sobre las sílabas siguientes y resta claridad. En rodaje se resuelve acercando el micrófono o tratando el lugar.',
+  const compressionText = {
+    // kind: (intro, natural, compressed)
+    'voice': (
+      'Una toma de voz. Escucha la diferencia entre sílabas fuertes y suaves.',
+      'La voz está natural: las sílabas fuertes y las suaves conservan su diferencia, y las pausas quedan en silencio relativo. Así suena una toma bien grabada antes de mezclar.',
+      'La voz está comprimida de más: las sílabas suaves suben y las fuertes bajan, todo queda al mismo nivel y el fondo sube en las pausas. Se siente apretada, sin respiración.',
+    ),
+    'instrument': (
+      'Una frase de instrumento. Escucha los acentos y cómo se apagan las notas.',
+      'Está natural: los acentos sobresalen sobre las notas suaves y cada nota se apaga con su caída natural.',
+      'Está comprimida de más: los acentos pierden golpe, las notas suaves suben al nivel de las fuertes y las colas se alargan, como si las notas no terminaran de apagarse.',
+    ),
+    'clock': (
+      'Un reloj en una sala. Escucha cada tic y lo que pasa entre uno y otro.',
+      'Está natural: cada tic golpea y se apaga rápido, y entre tic y tic la sala queda en silencio relativo.',
+      'Está comprimido de más: el tic pierde golpe y entre tic y tic suben la sala y el ruido de fondo. El silencio entre golpes desaparece.',
+    ),
   };
-  // (id, reverb time in s, wet level in LU against the dry sound, bright)
-  const rooms = [
-    ('dry', 0.0, 0.0, true),
-    ('dry', 0.25, -22.0, false),
-    ('some', 0.5, -10.0, true),
-    ('some', 0.6, -9.0, false),
-    ('lots', 1.8, -2.0, true),
-    ('lots', 2.0, -1.0, false),
-  ];
-  final reverbSources = [
-    ('voice', voice),
-    ('office_door', load('audio_masters/foley/foley_office_door_open_.wav')),
-    ('old_door', load('audio_masters/foley/Open_door_old.wav')),
-  ];
-  var reverbIndex = 0;
-  for (final (source, wav) in reverbSources) {
-    for (final (k, (id, rt, wet, bright)) in rooms.indexed) {
-      final dry = padTail(wav.channels, 2.4);
-      final out = rt == 0 ? dry : addRoom(dry, rt, wet, bright: bright);
-      reverbIndex++;
-      exercises.add(
-        exercise(
-          id: 'SD_REV_${pad(reverbIndex)}',
-          drill: 'reverb',
-          path: write(
-            'reverb',
-            'sd_reverb_${source}_${id}_${pad(k + 1)}',
-            faded(out, 0.05),
-          ),
-          intro: 'Escucha la toma y el espacio donde suena.',
-          question: '¿Cuánta reverberación tiene esta toma?',
-          options: [
-            for (final (oid, label) in reverbLabels) {'id': oid, 'label': label},
-          ],
-          correct: id,
-          explanation: reverbExplain[id]!,
-          tip:
-              'Escucha el final de cada palabra o golpe: ¿se corta en seco o queda una cola sonando en la sala?',
-          ordered: true,
-          material: source,
-        ),
-      );
-    }
+  const limitedExplain =
+      'Esta toma la aplastó el limitador del micrófono inalámbrico, que actúa solo para evitar la saturación cuando la ganancia está muy alta: la voz pierde dinámica y el fondo sube entre frases. No se rompe, pero ya no se puede "descomprimir".';
+  var compressionIndex = 0;
+  void compressionExercise(
+    String correct,
+    String path,
+    String material,
+    String kind, {
+    String? explain,
+  }) {
+    compressionIndex++;
+    final (intro, natural, squeezed) = compressionText[kind]!;
+    exercises.add(
+      exercise(
+        id: 'SD_COMP_${pad(compressionIndex)}',
+        drill: 'compression',
+        path: path,
+        intro: intro,
+        question: '¿Está natural o comprimida?',
+        options: [
+          for (final (oid, label) in compressionLabels)
+            {'id': oid, 'label': label},
+        ],
+        correct: correct,
+        explanation: explain ?? (correct == 'natural' ? natural : squeezed),
+        tip:
+            'No te guíes por el volumen, que está igualado: escucha si los golpes fuertes sobresalen y si el fondo sube cuando el sonido se apaga.',
+        ordered: true,
+        material: material,
+      ),
+    );
   }
 
-  // 5 · ¿Se pueden pegar estas dos tomas? ────────────────────────────────
-  final split = quietestPoint(voice.channels[0], 0.35, 0.65);
+  // Only material with a clearly natural dynamic (loud moments at least
+  // 5.5 dB over the median) and only when the compressor takes away at
+  // least 2.5 dB of it, so the answer is objective. The old narration is
+  // left out: it already comes processed.
+  final dynamicSources = <(String, String, List<Float64List>)>[
+    for (final (k, p) in condenser.indexed) ('voice', 'condenser_${k + 1}', p),
+    for (final (k, p) in distanceVoices['near']!.indexed)
+      ('voice', 'rec_voice_dji_close_${k + 1}', p),
+    for (final (k, p) in distanceVoices['mid']!.indexed)
+      ('voice', 'rec_voice_dji_30cm_${k + 1}', p),
+    for (var k = 1; k <= 3; k++)
+      ('instrument', 'rec_piano_dyn_$k', rec('rec_piano_dyn_$k').channels),
+    for (var k = 1; k <= 2; k++)
+      ('instrument', 'rec_guitar_dyn_$k', rec('rec_guitar_dyn_$k').channels),
+    for (final (k, clip) in clocks['near']!.indexed)
+      ('clock', 'rec_ticktock_close_${k + 1}', clip),
+  ];
+  for (final (kind, material, source) in dynamicSources) {
+    final squeezed = compress(copy(source));
+    final before = spread(source), after = spread(squeezed);
+    if (before < 5.5 || before - after < 2.5) {
+      report.add(
+        'compresión: $material omitida (${before.toStringAsFixed(1)} → '
+        '${after.toStringAsFixed(1)} dB)',
+      );
+      continue;
+    }
+    compressionExercise(
+      'natural',
+      write('compression', faded(copy(source), 0.05), target: compressionLufs),
+      material,
+      kind,
+    );
+    compressionExercise(
+      'compressed',
+      write('compression', faded(squeezed, 0.05), target: compressionLufs),
+      material,
+      kind,
+    );
+  }
+  // The DJI's own limiter, recorded: the same take, natural and limited.
+  // A pair goes in only where the limiter took at least 2.5 dB away.
+  final djiNatural = phrases(rec('rec_voice_dji_natural'));
+  final djiLimited = phrases(rec('rec_voice_dji_limited'));
+  for (var k = 0; k < min(djiNatural.length, djiLimited.length); k++) {
+    final before = spread(djiNatural[k]), after = spread(djiLimited[k]);
+    if (before < 5.5 || before - after < 2.5) {
+      report.add(
+        'limitador DJI: frase ${k + 1} omitida (${before.toStringAsFixed(1)} '
+        '→ ${after.toStringAsFixed(1)} dB)',
+      );
+      continue;
+    }
+    compressionExercise(
+      'natural',
+      write('compression', faded(djiNatural[k], 0.05), target: compressionLufs),
+      'rec_voice_dji_natural_${k + 1}',
+      'voice',
+    );
+    compressionExercise(
+      'compressed',
+      write('compression', faded(djiLimited[k], 0.05), target: compressionLufs),
+      'rec_voice_dji_limited_${k + 1}',
+      'voice',
+      explain: limitedExplain,
+    );
+  }
+
+  // Guided reference: the same sound natural, moderately compressed (what
+  // a normal mix does) and over-compressed, each at the same loudness.
+  final guideSources = [
+    ('Voz', condenser.first),
+    ('Piano', rec('rec_piano_dyn_1').channels),
+    ('Reloj', clocks['near']!.first),
+  ];
+  const guideSteps = [
+    (
+      'natural',
+      'natural',
+      'Tal como se grabó: los golpes fuertes sobresalen y los finales se apagan solos.',
+    ),
+    (
+      'moderate',
+      'comprimida con moderación',
+      'Lo normal en una mezcla: la dinámica se empareja un poco y el sonido gana cuerpo, sin perder vida.',
+    ),
+    (
+      'heavy',
+      'sobrecomprimida',
+      'Todo queda al mismo nivel: los golpes pierden fuerza, las colas se alargan y el fondo sube en las pausas.',
+    ),
+  ];
+  final guide = <List<double>>[[], []];
+  final cues = <Map<String, dynamic>>[];
+  for (final (name, source) in guideSources) {
+    for (final (step, label, detail) in guideSteps) {
+      final audio = switch (step) {
+        'moderate' => compress(copy(source), ratio: 3, depth: 9),
+        'heavy' => compress(copy(source)),
+        _ => copy(source),
+      };
+      final gain = pow(
+        10,
+        (compressionLufs - lufs(audio, rate)) / 20,
+      ).toDouble();
+      final start = guide[0].length / rate;
+      for (var c = 0; c < 2; c++) {
+        guide[c].addAll([for (final v in faded(audio, 0.05)[c]) v * gain]);
+        guide[c].addAll(List<double>.filled((0.9 * rate).round(), 0));
+      }
+      cues.add({
+        'start': double.parse(start.toStringAsFixed(2)),
+        'end': double.parse(
+          (start + audio[0].length / rate).toStringAsFixed(2),
+        ),
+        'label': '$name · $label',
+        'detail': detail,
+      });
+    }
+  }
+  final guidePath = write('reference', [
+    for (final c in guide) Float64List.fromList(c),
+  ], target: compressionLufs);
+  File(referencePath).writeAsStringSync(
+    '${const JsonEncoder.withIndent('  ').convert({
+      'tracks': [
+        {'drill': 'compression', 'audio': guidePath, 'seconds': double.parse((guide[0].length / rate).toStringAsFixed(2)), 'cues': cues},
+      ],
+    })}\n',
+  );
+
+  // 6 · ¿Se nota el corte? ────────────────────────────────────────────────
   const gap = 0.35; // seconds of room tone before the second take speaks
-  final backgrounds = <(String, List<Float64List> Function(int, int))>[
-    ('air', (len, seed) => airConditioner(len, seed: seed)),
-    (
-      'rain',
-      (len, seed) => cut(load(ambiences[1].path), 20.0 + 30 * seed, len / rate),
-    ),
-    (
-      'cafe',
-      (len, seed) =>
-          cut(load(ambiences[0].path), 10.0 + 25 * seed, len / rate),
-    ),
+  final backgrounds = <(String, Wav, Wav)>[
+    // (name, background, the other noise that may appear)
+    ('extractor', rec('rec_roomtone_extractor_1m'), load(ambiences[0].path)),
+    ('rain', rec('rec_rain_roof'), rec('rec_roomtone_extractor_1m')),
+    ('cafe', load(ambiences[0].path), rec('rec_roomtone_extractor_1m')),
   ];
   const continuityLabels = [
-    ('yes', 'Sí, el fondo es continuo'),
-    ('level', 'No: el fondo cambia de volumen'),
-    ('other', 'No: aparece otro ruido de fondo'),
+    ('same', 'No: el fondo sigue igual'),
+    ('level', 'Sí: el fondo cambia de volumen o desaparece'),
+    ('other', 'Sí: aparece otro ruido de fondo'),
+    ('mic', 'Sí: cambia el micrófono (el timbre de la voz)'),
   ];
   const continuityExplain = {
-    'yes':
-        'Se pueden pegar: el fondo de las dos tomas tiene el mismo tipo de ruido y el mismo nivel, así que el corte no se nota.',
+    'same':
+        'El corte no se nota: el fondo de las dos tomas tiene el mismo tipo de ruido y el mismo nivel, y la voz suena igual. Así se pueden pegar.',
     'level':
-        'No se pueden pegar así: el ruido de fondo de la segunda toma está 6 dB más alto o más bajo, y en el corte se oye un salto. Se corrige igualando el fondo o rellenando con room tone.',
+        'El corte se nota: el ruido de fondo de la segunda toma está 6 dB más alto o más bajo, y en el corte se oye un salto. Se corrige igualando el fondo o rellenando con room tone, el "silencio" del lugar grabado aparte.',
+    'gone':
+        'El corte se nota: en la segunda toma el fondo desaparece de golpe y la voz queda "en el vacío". Pasa al pegar una toma de otro lugar o una grabada después. Se corrige rellenando con room tone de la locación.',
     'other':
-        'No se pueden pegar así: en la segunda toma aparece otro ruido de fondo (por ejemplo, un aire acondicionado o un motor que se encendió). Por eso se graba room tone en cada locación.',
+        'El corte se nota: en la segunda toma aparece otro ruido de fondo (por ejemplo, un extractor que se encendió). Por eso se graba room tone en cada locación: para tapar los cortes con el fondo correcto.',
+    'mic':
+        'El corte se nota: la frase sigue, pero la segunda parte se grabó con otro micrófono (un condensador de estudio y un inalámbrico DJI). El fondo es el mismo; cambia el timbre de la voz: su cuerpo, su brillo y cuánto de la sala se oye. En edición, las tomas que se pegan deben venir del mismo micrófono.',
   };
-  var contIndex = 0;
-  for (final (bgName, makeBg) in backgrounds) {
-    final changes = <(String, String)>[
-      ('yes', 'same1'),
-      ('yes', 'same2'),
+  void continuityExercise({
+    required String correct,
+    required List<Float64List> edit,
+    required double cutSeconds,
+    required String material,
+    String? explain,
+  }) {
+    final n = exercises.where((e) => e['tags']['drill'] == 'continuity');
+    exercises.add(
+      exercise(
+        id: 'SD_CONT_${pad(n.length + 1)}',
+        drill: 'continuity',
+        path: write('continuity', faded(edit, 0.05)),
+        intro:
+            'Una frase partida en dos tomas y pegada en la edición. El corte está cerca del segundo ${cutSeconds.round()}: escucha justo ahí.',
+        question: '¿Se nota el corte entre las dos tomas?',
+        options: [
+          for (final (oid, label) in continuityLabels)
+            {'id': oid, 'label': label},
+        ],
+        correct: correct,
+        explanation: continuityExplain[explain ?? correct]!,
+        tip:
+            'Escucha el ruido que queda detrás y el timbre de la voz, antes y después del corte. ¿Sigue todo igual?',
+        ordered: true,
+        material: material,
+      ),
+    );
+  }
+
+  final longPhrases = voices.where((v) => v.$2[0].length > 5 * rate).toList();
+  for (final (bgIndex, (bgName, bgWav, extraWav)) in backgrounds.indexed) {
+    for (final (changeIndex, (correct, change)) in const [
+      ('same', 'same1'),
+      ('same', 'same2'),
       ('level', 'up'),
       ('level', 'down'),
+      ('level', 'gone'),
       ('other', 'added'),
-    ];
-    for (final (correct, change) in changes) {
+    ].indexed) {
+      // The phrase rotates with the background, so a phrase never gives
+      // the answer away.
+      final (material, voice) =
+          longPhrases[(changeIndex + 2 * bgIndex) % longPhrases.length];
+      final split = quietestPoint(voice[0], 0.35, 0.65);
       final first = [
-        for (final c in voice.channels) Float64List.sublistView(c, 0, split),
+        for (final c in voice)
+          Float64List.fromList(Float64List.sublistView(c, 0, split)),
       ];
       final second = [
-        for (final c in voice.channels)
+        for (final c in voice)
           Float64List.fromList([
             ...List<double>.filled((gap * rate).round(), 0),
             ...Float64List.sublistView(c, split),
           ]),
       ];
-      final bgA = makeBg(first[0].length, 1);
-      var bgB = makeBg(second[0].length, change == 'same2' ? 3 : 2);
+      final total = bgWav.channels[0].length / rate;
+      Wav at(double s) => Wav(rate, cut(bgWav, s, total - s));
+      final bgA = cut(
+        bgWav,
+        _rng.nextDouble() *
+            (total / 2 - first[0].length / rate).clamp(0, total),
+        first[0].length / rate,
+      );
+      var bgB = cut(
+        at(change == 'same2' ? total * 0.5 : total * 0.25),
+        0,
+        second[0].length / rate,
+      );
       // Same level for both takes: 24 LU under the voice.
-      final bgLevel = voiceLufs - 24;
+      final bgLevel = lufs(voice, rate) - 24;
       final scaleA = pow(10, (bgLevel - lufs(bgA, rate)) / 20).toDouble();
       var scaleB = pow(10, (bgLevel - lufs(bgB, rate)) / 20).toDouble();
       if (change == 'up') scaleB *= pow(10, 6 / 20);
       if (change == 'down') scaleB *= pow(10, -6 / 20);
+      if (change == 'gone') scaleB = 0;
       if (change == 'added') {
-        final extra = bgName == 'air'
-            ? cut(load(ambiences[0].path), 50, bgB[0].length / rate)
-            : airConditioner(bgB[0].length, seed: 7);
+        final extra = cut(extraWav, 3, bgB[0].length / rate);
         final e = pow(10, (bgLevel - 2 - lufs(extra, rate)) / 20).toDouble();
         bgB = [
           for (var c = 0; c < 2; c++)
@@ -544,33 +1002,84 @@ void main() {
         ];
         scaleB = 1;
       }
-      final takeA = mixInto(first, bgA, scaleA);
-      final takeB = mixInto(second, bgB, scaleB);
-      final edit = splice(takeA, takeB);
-      contIndex++;
-      exercises.add(
-        exercise(
-          id: 'SD_CONT_${pad(contIndex)}',
-          drill: 'continuity',
-          path: write(
-            'continuity',
-            'sd_continuity_${bgName}_$change',
-            faded(edit, 0.05),
-          ),
-          intro:
-              'Dos tomas de la misma escena, pegadas en la edición. Escucha el fondo justo en el corte.',
-          question: '¿Se pueden pegar estas dos tomas?',
-          options: [
-            for (final (oid, label) in continuityLabels)
-              {'id': oid, 'label': label},
-          ],
-          correct: correct,
-          explanation: continuityExplain[correct]!,
-          tip:
-              'No escuches la voz: escucha el ruido que queda detrás, antes y después del corte. ¿Sigue igual?',
-          ordered: true,
-          material: 'voice_narration_01',
-        ),
+      continuityExercise(
+        correct: correct,
+        edit: splice(mixInto(first, bgA, scaleA), mixInto(second, bgB, scaleB)),
+        cutSeconds: first[0].length / rate,
+        material: '$bgName+$material',
+        explain: change == 'gone' ? 'gone' : null,
+      );
+    }
+  }
+
+  // Microphone change: the narration with the condenser, and from a pause
+  // on, the same narration with the DJI (aligned by its loudness contour),
+  // over one continuous background. Only the microphone changes.
+  final condenserWav = rec('rec_voice_condenser');
+  final micPairs = <(String, Wav)>[
+    ('rec_voice_dji_close', rec('rec_voice_dji_close')),
+    ('rec_voice_dji_30cm', rec('rec_voice_dji_30cm')),
+  ];
+  var micCount = 0;
+  for (final (micName, djiWav) in micPairs) {
+    final bc = pauseBounds(condenserWav.channels[0]);
+    final bd = pauseBounds(djiWav.channels[0]);
+    final map = alignContours(condenserWav.channels[0], djiWav.channels[0]);
+    int? snap(int sample) {
+      final target = map(sample);
+      var best = -1;
+      for (final b in bd) {
+        if (best < 0 || (b - target).abs() < (best - target).abs()) best = b;
+      }
+      return (best - target).abs() <= 0.5 * rate ? best : null;
+    }
+
+    for (var i = 1; i + 1 < bc.length && micCount < 6; i += 2) {
+      final a = bc[i - 1], cutC = bc[i], endC = bc[i + 1];
+      final cutD = snap(cutC), endD = snap(endC);
+      if (cutD == null || endD == null || endD <= cutD) continue;
+      final firstLen = (cutC - a) / rate, secondLen = (endD - cutD) / rate;
+      final ratio = secondLen / ((endC - cutC) / rate);
+      if (firstLen < 1.5 || secondLen < 1.5 || firstLen + secondLen > 9.5) {
+        continue;
+      }
+      if (ratio < 0.8 || ratio > 1.25) {
+        report.add(
+          'micrófono: corte ${i + 1} con $micName descartado '
+          '(duraciones no coinciden: ${ratio.toStringAsFixed(2)})',
+        );
+        continue;
+      }
+      List<Float64List> part(Wav w, int from, int to) => [
+        for (final c in w.channels)
+          Float64List.fromList(Float64List.sublistView(c, from, to)),
+      ];
+      final first = part(condenserWav, a, cutC);
+      var second = part(djiWav, cutD, endD);
+      // Same loudness on both sides: only the timbre changes.
+      final k = pow(10, (lufs(first, rate) - lufs(second, rate)) / 20);
+      second = [
+        for (final c in second)
+          Float64List.fromList([for (final v in c) v * k]),
+      ];
+      final voiceEdit = splice(first, second);
+      final bg = cut(
+        rec('rec_roomtone_extractor_1m'),
+        _rng.nextDouble() * 10,
+        voiceEdit[0].length / rate,
+      );
+      micCount++;
+      report.add(
+        'micrófono: condensador ${(a / rate).toStringAsFixed(1)}-'
+        '${(cutC / rate).toStringAsFixed(1)} s + $micName '
+        '${(cutD / rate).toStringAsFixed(1)}-${(endD / rate).toStringAsFixed(1)} s '
+        '(escuchar que la frase siga)',
+      );
+      continuityExercise(
+        correct: 'mic',
+        edit: mixInto(voiceEdit, bg, levelFor(first, bg, 24)),
+        cutSeconds: firstLen,
+        material: 'condenser+$micName',
       );
     }
   }
@@ -584,24 +1093,259 @@ void main() {
   File(catalogPath).writeAsStringSync(
     '${const JsonEncoder.withIndent('  ').convert(catalog)}\n',
   );
-  final worst = report
-      .where((line) => line.contains('pico '))
+  final peaks = report.where((line) => line.contains('pico ')).toList();
+  final worst = peaks
       .map((line) => double.parse(line.split('pico ')[1].split(' ')[0]))
       .reduce(max);
   stdout.writeln(
-    '${exercises.length} ejercicios de Diseño sonoro, '
-    '${report.where((l) => l.contains('pico ')).length} audios. '
+    '${exercises.length} ejercicios de Diseño sonoro, ${peaks.length} audios. '
     'Pico máximo: ${worst.toStringAsFixed(1)} dBFS.',
   );
-  for (final drill in ['ambience', 'take', 'mix', 'reverb', 'continuity']) {
-    final count = exercises
-        .where((e) => (e['tags'] as Map)['drill'] == drill)
-        .length;
-    stdout.writeln('  $drill: $count');
+  for (final drill in [
+    'ambience',
+    'take',
+    'distance',
+    'mix',
+    'compression',
+    'continuity',
+  ]) {
+    final list = exercises.where((e) => (e['tags'] as Map)['drill'] == drill);
+    final byLevel = <String, int>{};
+    for (final e in list) {
+      final level = (e['tags'] as Map)['level'] as String;
+      byLevel[level] = (byLevel[level] ?? 0) + 1;
+    }
+    stdout.writeln('  $drill: ${list.length} $byLevel');
   }
-  for (final line in report.where((l) => l.contains('omitido'))) {
+  for (final line in report.where((l) => !l.contains('pico '))) {
     stdout.writeln('  $line');
   }
+}
+
+// ── Recordings ──────────────────────────────────────────────────────────
+
+/// Deep copy, so processing one exercise never touches the source.
+List<Float64List> copy(List<Float64List> channels) => [
+  for (final c in channels) Float64List.fromList(c),
+];
+
+/// 20 ms frame levels of [x], in dB.
+List<double> frameLevels(Float64List x) {
+  final frame = (0.02 * rate).round();
+  return [
+    for (var i = 0; i + frame <= x.length; i += frame)
+      () {
+        var e = 0.0;
+        for (var j = i; j < i + frame; j++) {
+          e += x[j] * x[j];
+        }
+        return 10 * log(e / frame + 1e-20) / ln10;
+      }(),
+  ];
+}
+
+/// Where a narration can be cut: just before the first word, the middle of
+/// every pause of at least 0.25 s, and just after the last word (sample
+/// indices). A pause is 30 dB under the loud syllables.
+List<int> pauseBounds(Float64List x) {
+  final frame = (0.02 * rate).round();
+  final db = frameLevels(x);
+  final sorted = [...db]..sort();
+  final threshold = sorted[(sorted.length * 0.95).floor()] - 30;
+  final minRun = (0.25 / 0.02).round();
+  final voiced = [
+    for (var i = 0; i < db.length; i++)
+      if (db[i] > threshold) i,
+  ];
+  if (voiced.isEmpty) return [];
+  final firstVoice = voiced.first * frame;
+  final lastVoice = (voiced.last + 1) * frame;
+  final bounds = <int>[max(0, firstVoice - (0.3 * rate).round())];
+  var run = 0;
+  for (var i = 0; i < db.length; i++) {
+    if (db[i] <= threshold) {
+      run++;
+    } else {
+      if (run >= minRun && (i - run) * frame > firstVoice) {
+        bounds.add((i - run ~/ 2) * frame);
+      }
+      run = 0;
+    }
+  }
+  bounds.add(min(x.length, lastVoice + (0.4 * rate).round()));
+  return bounds;
+}
+
+/// Aligns two readings of the same text by their loudness contours (DTW on
+/// 20 ms levels, each relative to its loud syllables and floored 40 dB
+/// under them). Returns a function from a sample of [a] to the matching
+/// sample of [b].
+int Function(int) alignContours(Float64List a, Float64List b) {
+  List<double> contour(Float64List x) {
+    final db = frameLevels(x);
+    final sorted = [...db]..sort();
+    final top = sorted[(sorted.length * 0.95).floor()];
+    return [for (final v in db) max(-40.0, v - top)];
+  }
+
+  final ca = contour(a), cb = contour(b);
+  final n = ca.length, m = cb.length;
+  final cost = Float64List((n + 1) * (m + 1))
+    ..fillRange(0, (n + 1) * (m + 1), double.infinity);
+  final step = Uint8List((n + 1) * (m + 1));
+  cost[0] = 0;
+  for (var i = 1; i <= n; i++) {
+    for (var j = 1; j <= m; j++) {
+      final d = (ca[i - 1] - cb[j - 1]).abs();
+      final diag = cost[(i - 1) * (m + 1) + j - 1];
+      final up = cost[(i - 1) * (m + 1) + j];
+      final left = cost[i * (m + 1) + j - 1];
+      var best = diag, s = 0;
+      if (up < best) {
+        best = up;
+        s = 1;
+      }
+      if (left < best) {
+        best = left;
+        s = 2;
+      }
+      cost[i * (m + 1) + j] = d + best;
+      step[i * (m + 1) + j] = s;
+    }
+  }
+  final match = List<int>.filled(n, 0);
+  var i = n, j = m;
+  while (i > 0 && j > 0) {
+    match[i - 1] = j - 1;
+    switch (step[i * (m + 1) + j]) {
+      case 0:
+        i--;
+        j--;
+      case 1:
+        i--;
+      default:
+        j--;
+    }
+  }
+  final frame = (0.02 * rate).round();
+  return (sample) => match[(sample ~/ frame).clamp(0, n - 1)] * frame;
+}
+
+/// A narration cut at its pauses into pieces of [minS] to [maxS] seconds.
+/// Each cut falls in the middle of a pause, so every piece starts and ends
+/// with a little of the room. A stretch with no pause longer than [maxS]
+/// is split at its quietest moment.
+List<List<Float64List>> phrases(
+  Wav wav, {
+  double minS = 4.0,
+  double maxS = 8.5,
+}) {
+  final x = wav.channels[0];
+  final bounds = pauseBounds(x);
+  if (bounds.isEmpty) return [];
+  // Splits a stretch longer than maxS at its quietest moment.
+  final fine = <int>[bounds.first];
+  for (var k = 1; k < bounds.length; k++) {
+    void split(int a, int b) {
+      if ((b - a) / rate <= maxS) {
+        fine.add(b);
+        return;
+      }
+      final mid = a + quietestPoint(Float64List.sublistView(x, a, b), 0.3, 0.7);
+      split(a, mid);
+      split(mid, b);
+    }
+
+    split(fine.last, bounds[k]);
+  }
+  final out = <List<Float64List>>[];
+  var i = 0;
+  while (i < fine.length - 1) {
+    var j = i + 1;
+    while (j + 1 < fine.length && (fine[j + 1] - fine[i]) / rate <= maxS) {
+      j++;
+    }
+    if ((fine[j] - fine[i]) / rate >= minS) {
+      out.add([
+        for (final c in wav.channels)
+          Float64List.fromList(Float64List.sublistView(c, fine[i], fine[j])),
+      ]);
+    }
+    i = j;
+  }
+  return out;
+}
+
+/// Clips of [seconds] from a steady recording (the clock), back to back,
+/// skipping the first and last second.
+List<List<Float64List>> clockClips(Wav wav, double seconds) {
+  final total = wav.channels[0].length / rate;
+  return [
+    for (var s = 1.0; s + seconds <= total - 1; s += seconds)
+      cut(wav, s, seconds),
+  ];
+}
+
+/// Gain that puts [noise] [lu] LU under [voice].
+double levelFor(List<Float64List> voice, List<Float64List> noise, double lu) =>
+    pow(10, (lufs(voice, rate) - lu - lufs(noise, rate)) / 20).toDouble();
+
+/// A heavy, obvious vocal compressor: peak detector (attack 3 ms, release
+/// 120 ms), ratio 8:1, threshold 16 dB under the loud syllables. The level
+/// is evened out afterwards, like make-up gain.
+List<Float64List> compress(
+  List<Float64List> channels, {
+  double ratio = 8,
+  double depth = 16,
+}) {
+  final x = channels[0];
+  final length = x.length;
+  final att = exp(-1 / (0.003 * rate));
+  final rel = exp(-1 / (0.120 * rate));
+  final env = Float64List(length);
+  var e = 0.0;
+  for (var i = 0; i < length; i++) {
+    final v = x[i].abs();
+    e = v > e ? att * e + (1 - att) * v : rel * e + (1 - rel) * v;
+    env[i] = e;
+  }
+  final sorted = [for (final v in env) v]..sort();
+  final loud = 20 * log(sorted[(length * 0.98).floor()] + 1e-12) / ln10;
+  final threshold = loud - depth;
+  return [
+    for (final c in channels)
+      Float64List.fromList([
+        for (var i = 0; i < length; i++)
+          () {
+            final level = 20 * log(env[i] + 1e-12) / ln10;
+            final over = level - threshold;
+            final reduction = over > 0 ? over * (1 - 1 / ratio) : 0.0;
+            return c[i] * pow(10, -reduction / 20);
+          }(),
+      ]),
+  ];
+}
+
+/// How far the loud syllables stand over the median, in dB: the 95th minus
+/// the 50th percentile of the 100 ms RMS while there is voice. A natural
+/// voice gives 8-11 dB; a squeezed one, 3-5 dB.
+double spread(List<Float64List> channels) {
+  final x = channels[0];
+  final win = (0.1 * rate).round();
+  final levels = <double>[
+    for (var i = 0; i + win <= x.length; i += win)
+      () {
+        var e = 0.0;
+        for (var j = i; j < i + win; j++) {
+          e += x[j] * x[j];
+        }
+        return 10 * log(e / win + 1e-20) / ln10;
+      }(),
+  ]..sort();
+  // Leave out the pauses: windows more than 35 dB under the loudest.
+  final voiced = levels.where((l) => l > levels.last - 35).toList();
+  return voiced[(voiced.length * 0.95).floor().clamp(0, voiced.length - 1)] -
+      voiced[voiced.length ~/ 2];
 }
 
 // ── Helpers ─────────────────────────────────────────────────────────────
@@ -699,6 +1443,51 @@ List<Float64List> hum(int length, {required bool buzz}) {
   return [x, Float64List.fromList(x)];
 }
 
+/// Coil whine: a high tone at [freq] with its octave, drifting a little,
+/// like a power supply or a charger under load.
+List<Float64List> whine(int length, double freq) {
+  final x = Float64List(length);
+  var phase = 0.0;
+  for (var i = 0; i < length; i++) {
+    final t = i / rate;
+    final f = freq + 12 * sin(2 * pi * 0.25 * t);
+    phase += 2 * pi * f / rate;
+    x[i] = sin(phase) + 0.25 * sin(2 * phase) + 0.1 * sin(3 * phase);
+  }
+  return [x, Float64List.fromList(x)];
+}
+
+/// Computer noise through the audio line: bursts of hiss between 2 and
+/// 9 kHz that follow the activity, clicks, a steady 5.2 kHz whine and a
+/// faint 120 Hz: energy spread over the whole spectrum.
+List<Float64List> computerNoise(int length, {required int seed}) {
+  final rng = Random(seed);
+  final hiss = Float64List(length);
+  for (var i = 0; i < length; i++) {
+    hiss[i] = rng.nextDouble() * 2 - 1;
+  }
+  final band = lowpass(highpass(highpass(hiss, 2000), 2000), 9000);
+  final x = Float64List(length);
+  var gate = 0.0, target = 0.0, next = 0;
+  for (var i = 0; i < length; i++) {
+    if (i >= next) {
+      target = rng.nextDouble() < 0.45 ? 0.3 + 0.7 * rng.nextDouble() : 0.05;
+      next = i + ((0.01 + 0.08 * rng.nextDouble()) * rate).round();
+    }
+    gate += (target - gate) * 0.01;
+    final t = i / rate;
+    final click = rng.nextDouble() < 0.0004
+        ? (rng.nextDouble() * 2 - 1) * 4
+        : 0;
+    x[i] =
+        band[i] * gate +
+        click +
+        0.08 * sin(2 * pi * 5200 * t) +
+        0.05 * sin(2 * pi * 120 * t);
+  }
+  return [x, Float64List.fromList(x)];
+}
+
 /// Air conditioning: pink noise darkened above ~1.5 kHz, a slow airflow
 /// sway and a faint motor tone at 120 Hz.
 List<Float64List> airConditioner(int length, {required int seed}) {
@@ -713,7 +1502,8 @@ List<Float64List> airConditioner(int length, {required int seed}) {
       b2 = 0.57000 * b2 + w * 1.0526913;
       final t = i / rate;
       final sway = 1 + 0.08 * sin(2 * pi * 0.3 * t + seed);
-      x[i] = (b0 + b1 + b2 + w * 0.1848) * sway +
+      x[i] =
+          (b0 + b1 + b2 + w * 0.1848) * sway +
           0.02 * sin(2 * pi * 120 * t) +
           0.008 * sin(2 * pi * 240 * t);
     }
@@ -721,6 +1511,16 @@ List<Float64List> airConditioner(int length, {required int seed}) {
   }
 
   return [Float64List.fromList(channel()), Float64List.fromList(channel())];
+}
+
+/// Hard clipping at [fraction] of the peak: strong, obvious distortion.
+List<double> hardClip(Float64List x, double fraction) {
+  var peak = 0.0;
+  for (final v in x) {
+    peak = max(peak, v.abs());
+  }
+  final limit = peak * fraction;
+  return [for (final v in x) v.clamp(-limit, limit).toDouble()];
 }
 
 /// Soft saturation (tanh) with [drive]; the level is evened out later.
@@ -754,6 +1554,21 @@ List<double> peaking(Float64List x, double f, double q, double gainDb) {
   ]);
 }
 
+Float64List highpass(List<double> input, double f) {
+  final x = input is Float64List ? input : Float64List.fromList(input);
+  final w = 2 * pi * f / rate;
+  final alpha = sin(w) / (2 * sqrt1_2);
+  final c = cos(w);
+  final d0 = 1 + alpha;
+  return runSection(x, [
+    (1 + c) / 2 / d0,
+    -(1 + c) / d0,
+    (1 + c) / 2 / d0,
+    -2 * c / d0,
+    (1 - alpha) / d0,
+  ]);
+}
+
 Float64List lowpass(List<double> input, double f) {
   final x = input is Float64List ? input : Float64List.fromList(input);
   final w = 2 * pi * f / rate;
@@ -782,87 +1597,6 @@ List<double> highShelf(Float64List x, double f, double gainDb) {
   final d1 = 2 * ((a - 1) - (a + 1) * c);
   final d2 = (a + 1) - (a - 1) * c - r;
   return runSection(x, [b0 / d0, b1 / d0, b2 / d0, d1 / d0, d2 / d0]);
-}
-
-/// [channels] followed by [seconds] of silence, so a reverb tail fits.
-List<Float64List> padTail(List<Float64List> channels, double seconds) => [
-  for (final c in channels)
-    Float64List.fromList([
-      ...c,
-      ...List<double>.filled((seconds * rate).round(), 0),
-    ]),
-];
-
-/// Adds an algorithmic room (Freeverb-style: early reflections, eight
-/// parallel combs and four allpasses per side) with reverb time [rt]
-/// seconds, its level [wetLu] LU against the dry sound. [bright] keeps more
-/// highs in the tail.
-List<Float64List> addRoom(
-  List<Float64List> dry,
-  double rt,
-  double wetLu, {
-  required bool bright,
-}) {
-  const combs = [1116, 1188, 1277, 1356, 1422, 1491, 1557, 1617];
-  const allpasses = [556, 441, 341, 225];
-  const spread = 23;
-  final scale = rate / 44100;
-  final damp = bright ? 0.2 : 0.5;
-  final length = dry[0].length;
-  final mono = Float64List(length);
-  for (var i = 0; i < length; i++) {
-    mono[i] = (dry[0][i] + dry[1][i]) / 2;
-  }
-  // Pre-delay 15 ms and two early reflections.
-  final pre = (0.015 * rate).round();
-  final input = Float64List(length);
-  for (var i = 0; i < length; i++) {
-    input[i] = (i >= pre ? mono[i - pre] : 0) +
-        (i >= pre * 2 ? 0.5 * mono[i - pre * 2] : 0) +
-        (i >= pre * 3 ? 0.3 * mono[i - pre * 3] : 0);
-  }
-  List<Float64List> wet = [];
-  for (var side = 0; side < 2; side++) {
-    final out = Float64List(length);
-    for (final base in combs) {
-      final d = ((base + side * spread) * scale).round();
-      final g = pow(10, -3 * d / (rt * rate)).toDouble();
-      final buf = Float64List(d);
-      var idx = 0;
-      var store = 0.0;
-      for (var i = 0; i < length; i++) {
-        final y = buf[idx];
-        store = y * (1 - damp) + store * damp;
-        buf[idx] = input[i] + store * g;
-        idx = (idx + 1) % d;
-        out[i] += y;
-      }
-    }
-    var signal = out;
-    for (final base in allpasses) {
-      final d = ((base + side * spread) * scale).round();
-      final buf = Float64List(d);
-      var idx = 0;
-      final next = Float64List(length);
-      for (var i = 0; i < length; i++) {
-        final b = buf[idx];
-        final v = signal[i];
-        next[i] = -v + b;
-        buf[idx] = v + b * 0.5;
-        idx = (idx + 1) % d;
-      }
-      signal = next;
-    }
-    wet.add(signal);
-  }
-  final k =
-      pow(10, (lufs(dry, rate) + wetLu - lufs(wet, rate)) / 20).toDouble();
-  return [
-    for (var c = 0; c < 2; c++)
-      Float64List.fromList([
-        for (var i = 0; i < length; i++) dry[c][i] + wet[c][i] * k,
-      ]),
-  ];
 }
 
 /// Sample index of the quietest 120 ms between [from] and [to] (fractions

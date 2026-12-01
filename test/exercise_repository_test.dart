@@ -59,7 +59,7 @@ void main() {
     }
   });
 
-  test('sound design: five Básico practices, all Premium', () {
+  test('sound design: six practices, all Premium', () {
     final all = ExerciseRepository.instance.byModule(
       SoundDesignPractice.module,
     );
@@ -67,37 +67,109 @@ void main() {
       for (final drill in SoundDesignDrill.values)
         drill: all.where((e) => e.tags['drill'] == drill.name).toList(),
     };
-    expect(byDrill[SoundDesignDrill.ambience], hasLength(23));
-    expect(byDrill[SoundDesignDrill.take], hasLength(18));
+    expect(byDrill[SoundDesignDrill.ambience], hasLength(25));
+    expect(byDrill[SoundDesignDrill.take], hasLength(24));
+    expect(byDrill[SoundDesignDrill.distance], hasLength(31));
     expect(byDrill[SoundDesignDrill.mix], hasLength(21));
-    expect(byDrill[SoundDesignDrill.reverb], hasLength(18));
-    expect(byDrill[SoundDesignDrill.continuity], hasLength(15));
+    expect(byDrill[SoundDesignDrill.compression], hasLength(44));
+    expect(byDrill[SoundDesignDrill.continuity], hasLength(22));
     for (final exercise in all) {
       expect(exercise.id, startsWith('SD_'));
       expect(exercise.access, 'premium', reason: exercise.id);
-      expect(exercise.tags['level'], '1', reason: exercise.id);
       expect(
         exercise.options.map((o) => o.id),
         contains(exercise.correct),
         reason: exercise.id,
       );
+      // The file name never gives the answer away.
+      expect(
+        exercise.audio.path.split('/').last,
+        matches(RegExp(r'^sd_[a-z]+_[0-9a-f]{6}\.m4a$')),
+        reason: exercise.id,
+      );
+      if (exercise.tags['drill'] != 'distance') {
+        expect(exercise.tags['level'], '1', reason: exercise.id);
+      }
     }
+    // ¿Cerca o lejos?: Básico asks near or far; Intermedio adds 30 cm.
+    final distance = byDrill[SoundDesignDrill.distance]!;
+    for (final exercise in distance) {
+      final ids = exercise.options.map((o) => o.id).toList();
+      expect(
+        ids,
+        exercise.tags['level'] == '1'
+            ? ['near', 'far']
+            : ['near', 'mid', 'far'],
+        reason: exercise.id,
+      );
+    }
+    expect(SoundDesignPractice.ladder(SoundDesignDrill.distance)?.maxLevel, 2);
+    // Natural and compressed come in pairs.
+    final compression = byDrill[SoundDesignDrill.compression]!;
+    expect(
+      compression.where((e) => e.correct == 'natural').length,
+      compression.where((e) => e.correct == 'compressed').length,
+    );
+    // Not only voices: piano, guitar and the clock are compressed too.
+    expect(
+      compression.map((e) => e.tags['material']!.split('_')[1]).toSet(),
+      containsAll(['piano', 'guitar', 'ticktock']),
+    );
+    // The cut: four kinds of answer, among them a change of microphone.
+    final cuts = byDrill[SoundDesignDrill.continuity]!;
+    for (final exercise in cuts) {
+      expect(exercise.options.map((o) => o.id), [
+        'same',
+        'level',
+        'other',
+        'mic',
+      ]);
+    }
+    expect(cuts.where((e) => e.correct == 'mic'), isNotEmpty);
+    // The compression reference exists and has its cues.
+    final reference =
+        jsonDecode(
+              File(
+                'assets/data/sound_design_reference.json',
+              ).readAsStringSync(),
+            )
+            as Map<String, dynamic>;
+    final track = (reference['tracks'] as List).single as Map<String, dynamic>;
+    expect(track['drill'], 'compression');
+    expect(File(track['audio'] as String).existsSync(), isTrue);
+    expect(track['cues'] as List, hasLength(9));
     // Each music level appears once per piece and fragment.
     final mix = byDrill[SoundDesignDrill.mix]!;
     for (final level in ['lower', 'fine', 'raise']) {
       expect(mix.where((e) => e.correct == level), hasLength(7));
     }
-    // About a third of the takes are clean; each problem is shown next to
+    // About a quarter of the takes are clean; each problem is shown next to
     // the one it is easiest to confuse with, plus "clean".
     final takes = byDrill[SoundDesignDrill.take]!;
-    expect(takes.where((e) => e.correct == 'clean'), hasLength(6));
-    const twins = {'hum': 'boomy', 'air': 'rain', 'dull': 'distorted'};
+    expect(takes.where((e) => e.correct == 'clean'), hasLength(5));
+    // Electrical noise: a low hum is shown next to a boomy voice; a high
+    // whine or computer noise, next to ventilation.
+    final electrical = takes.where((e) => e.correct == 'hum').toList();
+    expect(electrical, hasLength(6));
+    for (final exercise in electrical) {
+      expect(exercise.tags['material'], 'voice_narration_01');
+      final ids = exercise.options.map((o) => o.id);
+      expect(ids.contains('boomy') || ids.contains('air'), isTrue);
+    }
+    const twins = {
+      'boomy': 'hum',
+      'air': 'rain',
+      'rain': 'air',
+      'dull': 'distorted',
+      'distorted': 'dull',
+      'wind': 'boomy',
+    };
     for (final exercise in takes) {
       final ids = exercise.options.map((o) => o.id).toSet();
       expect(ids, hasLength(4), reason: exercise.id);
       expect(ids, contains('clean'), reason: exercise.id);
       for (final MapEntry(:key, :value) in twins.entries) {
-        if (exercise.correct == key || exercise.correct == value) {
+        if (exercise.correct == key) {
           expect(ids, containsAll([key, value]), reason: exercise.id);
         }
       }
@@ -111,7 +183,7 @@ void main() {
     MockSession.hasPremium = false;
     expect(SoundDesignPractice.of(SoundDesignDrill.ambience), isEmpty);
     MockSession.hasPremium = true;
-    expect(SoundDesignPractice.pick(SoundDesignDrill.reverb), isNotNull);
+    expect(SoundDesignPractice.pick(SoundDesignDrill.compression), isNotNull);
     MockSession.hasPremium = false;
   });
 

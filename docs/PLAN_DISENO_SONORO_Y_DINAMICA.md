@@ -95,6 +95,29 @@ Carpeta de entrega: `Documentos\ear_trainer_grabaciones\`, con una subcarpeta po
 2. Decidir el rediseño de continuidad: ¿se queda en Básico, pasa a Intermedio o se reemplaza?
 3. Si ya hay grabaciones (aunque sean solo la nevera y 2 o 3 voces), armar el generador por combinaciones con ellas.
 
+> **Actualización del 1 de diciembre:** la reverberación salió de la app, la continuidad se rehízo con room tone real y cambio de micrófono, y hay dos prácticas nuevas (¿Cerca o lejos? y ¿Natural o comprimida?). El estado está en `docs/ESTADO_DEL_PROYECTO.md`.
+
+### 0.6 Guía para ampliar "¿Qué ajustarías en esta mezcla?"
+
+Al profesor le gusta esta práctica y quiere más ejercicios. El problema es el material: hoy hay solo 4 piezas de música, todas masterizadas.
+
+**Qué grabar o conseguir:**
+- De 10 a 15 piezas de música de cine **sin máster ni limitador**, de 30 a 60 s: tensión, drama, acción, suspenso, piano emotivo, ambiente o pads. Es el bloque 7 de la sección 0.3.
+- Más voces y frases: otras personas, hombres y mujeres. Cada voz nueva multiplica los ejercicios.
+- Efectos con golpe claro (puertas, pasos, golpes, vidrio) y ambientes largos, que ya empezaron a llegar.
+
+**Ejercicios nuevos posibles, siempre con una sola variable:**
+
+| Idea | Pregunta | Nivel |
+|---|---|---|
+| Voz contra ambiente | ¿El ambiente tapa el diálogo, acompaña o casi no se oye? | Básico |
+| Voz contra efectos | ¿El golpe (puerta, pasos) está muy fuerte, bien o perdido? | Básico |
+| Ducking | ¿La música baja cuando entra la voz, o se queda igual? | Intermedio |
+| Rangos más finos | Música a -9, -15 o -21 dB frente a la voz | Intermedio |
+| ¿Cuántos dB? | ¿Cuánto subirías o bajarías la música: 3, 6 o 10 dB? | Profesional |
+
+Todo se arma por código con `tools/generate_sound_design.dart`, igual que hoy: la voz a -23 LUFS y el otro elemento a una distancia exacta en dB. La referencia de cine y TV, entre 12 y 18 dB por debajo del diálogo, sirve para las explicaciones.
+
 ---
 
 ## 1. Decisiones de hoy

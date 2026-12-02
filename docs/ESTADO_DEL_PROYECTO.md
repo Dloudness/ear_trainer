@@ -23,7 +23,7 @@
 - **Pendiente:**
   - Niveles de "¿Qué le pasa a esta toma?": Básico audible en el celular; ruido eléctrico y distorsión más bajos en Intermedio y Profesional.
   - Calentamiento vocal para cantantes, en una sección de herramientas.
-  - Grabaciones de ambientes y ruidos (sección 0.3 del plan de Diseño sonoro).
+  - Grabaciones de ambientes y ruidos (lista completa en la sección 0.7 de `docs/PLAN_DISENO_SONORO_Y_DINAMICA.md`, con cómo integrarlas).
 
 **Sesión del 1 de diciembre: Diseño sonoro con las grabaciones del profesor.**
 

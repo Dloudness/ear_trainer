@@ -118,6 +118,69 @@ Al profesor le gusta esta práctica y quiere más ejercicios. El problema es el 
 
 Todo se arma por código con `tools/generate_sound_design.dart`, igual que hoy: la voz a -23 LUFS y el otro elemento a una distancia exacta en dB. La referencia de cine y TV, entre 12 y 18 dB por debajo del diálogo, sirve para las explicaciones.
 
+### 0.7 Audios para nutrir los ejercicios (lista del 2 de diciembre)
+
+Esta lista reemplaza y amplía la sección 0.3. La idea: **más material distinto** para que los ejercicios no se repitan ni se memoricen, y que **las opciones tentadoras también existan como audio**. Si "río" aparece como respuesta falsa de la lluvia, también debe aparecer como respuesta correcta en otro ejercicio.
+
+**Formato para todo:**
+- WAV, **sin procesar**: sin compresor, EQ, limitador ni reducción de ruido. 48 kHz si se puede; con los DJI, lo que den.
+- De 1 a 2 minutos por ambiente y de 60 a 90 s por ruido, en estéreo si se puede.
+- **Sin voces cercanas que se entiendan y sin música de fondo.**
+- Si viene de un banco de sonidos, con licencia que permita usarlo dentro de la app: Freesound CC0 o CC-BY, Pixabay o Sonniss. **No sirven** BBC Sound Effects ni los samples de Splice sueltos.
+- Junto a cada carpeta, un archivo de texto corto que diga qué es cada audio, dónde se grabó y con qué micrófono.
+
+#### A. Ambientes → "¿Qué ambiente es?"
+
+| Grupo | Lugares |
+|---|---|
+| Ciudad | Calle con tráfico cerca, tráfico lejano, parque de ciudad, mercado o plaza, terminal o estación de bus, centro comercial |
+| Interiores | Oficina con teclados, aula de clase, cocina con fritura, restaurante, iglesia vacía |
+| Naturaleza | Campo de día con pájaros (sin viento), bosque, río o quebrada, mar con oleaje, playa con gaviotas |
+| Lluvia (**sin viento al inicio**: por eso salió "Lluvia en el campo") | Sobre hojas o campo, sobre una ventana, sobre una carpa o un paraguas |
+
+Ya hay: cafetería, lluvia en la ciudad, lluvia sobre tejado, campo con pájaros, bosque con viento, dos de noche con insectos y viento helado.
+
+#### B. Ruidos de rodaje → "¿Qué le pasa a esta toma?"
+
+El micrófono a 1-2 m, como en un rodaje, y sin voces. Ya está el **extractor**.
+- **Nevera**, con el arranque o el apagado del motor.
+- **Aire acondicionado** o ventilador.
+- **Lavadora.**
+- **Murmullo de gente lejos.**
+- **Interferencia de celular:** un celular cerca del cable o de la grabadora mientras recibe una llamada o un mensaje; es el "tit-tit-tit".
+- **Zumbido real** de un dimmer o de una lámpara fluorescente.
+- **Roce de ropa** en el micrófono de solapa.
+- **Plosivas:** frases con muchas P y B, muy cerca del micrófono.
+
+#### C. Voces → toma, mezcla, cerca o lejos, compresión y corte
+- **Más frases distintas:** de 5 a 10 por voz, limpias, con el condensador. Es lo que más multiplica la variedad.
+- **Más personas:** hombres y mujeres, distintas edades. Cada voz nueva multiplica los ejercicios.
+- Las dos narraciones que ya existen sirven y se siguen usando.
+
+#### D. Música → "¿Qué ajustarías en esta mezcla?"
+- De 10 a 15 piezas de cine **sin máster ni limitador**, de 30 a 60 s: tensión, drama, acción, suspenso, piano emotivo, ambiente o pads.
+- Hoy hay solo 4 piezas de cuerdas y vientos, y están masterizadas.
+
+#### E. Room tone → "¿Se nota el corte?"
+- 30 s de "silencio" de 3 o 4 lugares más, con el mismo micrófono y la misma ganancia que la voz de ese lugar.
+
+#### F. Piano → "¿Natural o comprimida?"
+- Una **melodía corta y simple, de 8 a 10 s**, con **notas fuertes y suaves mezcladas** para que la compresión se note.
+- Tocada en piano real, sin pedal largo y sin procesar.
+- Referencia de lo que hay que tocar: la frase que hoy arma `tools/render_dynamic_phrases.dart`. Por ahora no se cambia: suena algo digital y se reemplazará con la grabación.
+
+#### G. Salas → la reverberación, que podría volver como "¿Dónde se grabó?"
+- La **misma frase grabada a la vez** a 30 cm, a 1 m y a 3 m, en 4 o 5 espacios: baño, sala, pasillo o escalera, salón grande o auditorio, y exterior.
+- Más **un aplauso o un globo** en cada espacio: sirve como respuesta al impulso de la sala.
+
+**Cómo integrarlos (en cualquiera de los dos computadores):**
+1. Copia las grabaciones a `audio_masters/recordings/`, en una subcarpeta por bloque (`ambientes`, `ruidos`, `voces`, `musica`, `room_tone`, `piano`, `salas`), con nombres en minúscula, sin tildes ni espacios.
+2. Pídele a Claude: "Lee la sección 0.7 del plan de Diseño sonoro e integra las grabaciones nuevas de `audio_masters/recordings`".
+3. Claude las agrega a `tools/generate_sound_design.dart`, que vuelve a armar los ejercicios. Después hay que correr `dart run tools/compress_audio.dart`.
+4. Revisa con `git status` que solo cambien los audios nuevos (ver la advertencia de `compress_audio` en `CLAUDE.md`), prueba en el celular y sube a GitHub.
+
+**Acceso:** lo nuevo entra como Premium, salvo que se decida otra cosa. Hoy son gratis 10 ambientes, el Básico de "¿Cerca o lejos?" y 5 mezclas.
+
 ---
 
 ## 1. Decisiones de hoy

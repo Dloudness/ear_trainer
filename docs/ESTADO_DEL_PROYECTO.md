@@ -1,8 +1,29 @@
 # Ear Trainer: estado del proyecto
 
-**Última sesión:** 1 de diciembre de 2026, en el estudio (ffmpeg instalado en los dos computadores).
+**Última sesión:** 2 de diciembre de 2026, en el computador de la casa (ffmpeg instalado en los dos computadores).
 
 ## >>> PARA ARRANCAR LA PRÓXIMA VEZ <<<
+
+**Sesión del 1 y 2 de diciembre (casa): dónde escuchar, Diseño sonoro con parte gratis y la web.**
+
+- **"¿Dónde vas a escuchar?":** se pregunta al inicio (onboarding u Home), una sola vez, con el aviso "ANTES DE EMPEZAR". Se cambia desde la etiqueta "Escuchando en" de cada sección.
+  - Con altavoz del celular se omiten los ejercicios de graves profundos (por debajo de 250 Hz). Son solo unos 77 de 1.351.
+  - Con altavoz aparece la invitación a usar audífonos o abrir la app en el computador.
+- **Diseño sonoro deja de ser Premium entero:**
+  - Gratis: 10 de "¿Qué ambiente es?", el Básico de "¿Cerca o lejos?" y 5 de "¿Qué ajustarías en esta mezcla?".
+  - El resto es Premium, con candado por práctica.
+  - Se quitó "Lluvia en el campo" (empezaba con viento).
+- **Nombre:** **Lupa Sonora**, provisional. El dueño aún lo está pensando; el dominio lupasonora.com está libre.
+  - Ya está en el título de la web y en el nombre al instalarla en el celular.
+  - Falta cambiar "EAR TRAINER" dentro de la app.
+- **Web en Hostinger:** `web/.htaccess` (tipos de archivo, HTTPS y versiones nuevas sin recargar).
+  - Compilar con `flutter build web --release` y subir la carpeta `build/web`.
+  - Plan: la app en `app.lupasonora.com` y, más adelante, la portada en `lupasonora.com`.
+  - Antes de comprar el dominio se puede probar con el dominio temporal que da Hostinger.
+- **Pendiente:**
+  - Niveles de "¿Qué le pasa a esta toma?": Básico audible en el celular; ruido eléctrico y distorsión más bajos en Intermedio y Profesional.
+  - Calentamiento vocal para cantantes, en una sección de herramientas.
+  - Grabaciones de ambientes y ruidos (sección 0.3 del plan de Diseño sonoro).
 
 **Sesión del 1 de diciembre: Diseño sonoro con las grabaciones del profesor.**
 

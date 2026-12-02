@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/audio/listening_prompt.dart';
 import '../../../../core/navigation/app_navigator.dart';
 import '../../../../core/session/mock_session.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -72,6 +73,8 @@ class _ModuleScreenLayoutState extends State<ModuleScreenLayout>
                           color: AppColors.textMuted,
                         ),
                       ),
+                      const SizedBox(height: 10),
+                      const ListeningDeviceChip(),
                       if (widget.header != null) ...[
                         const SizedBox(height: 8),
                         widget.header!,

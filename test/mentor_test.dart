@@ -24,18 +24,12 @@ void main() {
     expect(advice.focus, SkillArea.equalization);
     expect(advice.headline, 'Empecemos por la base');
     expect(advice.praise, isEmpty);
-    expect(
-      advice.reports.map((r) => r.status).toSet(),
-      {'Sin empezar'},
-    );
+    expect(advice.reports.map((r) => r.status).toSet(), {'Sin empezar'});
   });
 
   test('it recommends reinforcing the weakest area', () {
     final advice = MentorAdvice.build(
-      records: [
-        ...answers('EQ_', 9, 1),
-        ...answers('PCTX_', 2, 4),
-      ],
+      records: [...answers('EQ_', 9, 1), ...answers('PCTX_', 2, 4)],
       now: now,
     );
     expect(advice.focus, SkillArea.tuning);
@@ -53,16 +47,14 @@ void main() {
   });
 
   test('when everything goes well it suggests an untried area', () {
-    final advice = MentorAdvice.build(
-      records: answers('EQ_', 5, 0),
-      now: now,
-    );
+    final advice = MentorAdvice.build(records: answers('EQ_', 5, 0), now: now);
     expect(advice.headline, 'Vas por buen camino');
     expect(advice.focus, isNot(SkillArea.equalization));
   });
 
   test('it never suggests a Premium area the listener cannot open', () {
-    // Everything tried and going well except Acordes (Premium, locked).
+    // Everything tried and going well except Acordes (Premium, locked) and
+    // Diseño sonoro (not tried yet).
     final advice = MentorAdvice.build(
       records: [
         ...answers('EQ_', 5, 0),
@@ -73,10 +65,12 @@ void main() {
       now: now,
     );
     expect(SkillArea.chords.locked, isTrue);
-    expect(SkillArea.soundDesign.locked, isTrue);
+    // Diseño sonoro is no longer Premium as a whole: part of it is free.
+    expect(SkillArea.soundDesign.locked, isFalse);
     expect(advice.focus, isNot(SkillArea.chords));
-    expect(advice.focus, isNot(SkillArea.soundDesign));
-    expect(advice.headline, 'Vas muy bien');
+    // Diseño sonoro is open (part free) and not tried: it is suggested.
+    expect(advice.focus, SkillArea.soundDesign);
+    expect(advice.headline, 'Vas por buen camino');
   });
 
   test('only the latest ten answers count', () {

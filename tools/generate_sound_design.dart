@@ -85,13 +85,8 @@ const ambiences = [
     'Es lluvia en la ciudad: miles de gotas pequeñas sobre superficies duras, con la calle de fondo. Sobre un tejado el repiqueteo sería más cercano y marcado; un río fluye más parejo y grave; una fritura chisporrotea más agudo y seco.',
     ['Río o quebrada', 'Fritura en una sartén', 'Lluvia sobre un tejado'],
   ),
-  Ambience(
-    'ambient_field_cold_rain_01',
-    'rain_field',
-    'Lluvia en el campo',
-    'Es lluvia en el campo: gotas sobre hojas y tierra, más suaves que sobre la calle o un tejado. Un río fluye parejo y grave; una fritura chisporrotea más agudo y seco.',
-    ['Río o quebrada', 'Fritura en una sartén', 'Lluvia sobre un tejado'],
-  ),
+  // ambient_field_cold_rain_01 ("Lluvia en el campo") is out: it opens with
+  // an icy wind before the rain, so the answer was not coherent.
   Ambience(
     'rec_rain_roof',
     'rain_roof',
@@ -218,6 +213,8 @@ void main() {
     bool ordered = false,
     String? material,
     int level = 1,
+    String? playback,
+    String access = 'premium',
   }) => {
     'id': id,
     'module': module,
@@ -237,8 +234,9 @@ void main() {
       'level': '$level',
       if (ordered) 'ordered': 'true',
       'material': ?material,
+      'playback': ?playback,
     },
-    'access': 'premium',
+    'access': access,
   };
 
   // Voices: the old narration and the professor's condenser narration cut
@@ -287,6 +285,11 @@ void main() {
           tip:
               'Busca el detalle que delata el lugar: loza, motores, gotas sobre una superficie, el pulso de un insecto.',
           material: ambience.file,
+          // Free to try: the first clip of each place (two of the city and
+          // roof rain). The rest is Premium.
+          access: i == 0 || (i == 1 && ambience.id.startsWith('rain'))
+              ? 'free'
+              : 'premium',
         ),
       );
     }
@@ -478,6 +481,8 @@ void main() {
         ],
         correct: correct,
         explanation: takeExplain[variant ?? correct]!,
+        // A phone speaker cannot play a 60 Hz hum or a boomy 110-140 Hz.
+        playback: variant == 'hum' || correct == 'boomy' ? 'full' : null,
         tip:
             'Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.',
         material: material,
@@ -566,6 +571,8 @@ void main() {
       exercise(
         id: 'SD_DIST_${pad(distanceIndex)}',
         drill: 'distance',
+        // Básico (near or far) is free; Intermedio is Premium.
+        access: level == 1 ? 'free' : 'premium',
         path: path,
         intro: clock
             ? 'Un reloj grabado en la misma sala. Escucha cada tic.'
@@ -691,6 +698,8 @@ void main() {
                 'La voz manda: si tienes que esforzarte para entender una palabra, la música está muy alta. Si la música no se siente, no está aportando.',
             ordered: true,
             material: '$piece+$material',
+            // The first five (lower, fine and raise) are free to try.
+            access: mixIndex <= 5 ? 'free' : 'premium',
           ),
         );
       }

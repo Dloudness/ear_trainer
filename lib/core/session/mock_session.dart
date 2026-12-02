@@ -185,6 +185,15 @@ class MockSession {
     await _progressRepository.save(_progress);
   }
 
+  /// Where the listener plays the exercises ('phone', 'headphones' or
+  /// 'monitors'); null until asked. See ListeningDevice.
+  static String? get listeningDevice => _progress.listeningDevice;
+
+  static Future<void> setListeningDevice(String device) async {
+    _progress = _progress.copyWith(listeningDevice: device);
+    await _progressRepository.save(_progress);
+  }
+
   /// Whether the listening introduction [id] (e.g. 'pink') was shown.
   static bool hasSeenIntro(String id) => _progress.seenIntros.contains(id);
 

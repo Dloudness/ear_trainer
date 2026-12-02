@@ -69,6 +69,7 @@ class ProgressSnapshot {
     this.seenIntros = const {},
     this.userName,
     this.userEmail,
+    this.listeningDevice,
   });
 
   final List<CompletedExerciseRecord> exercises;
@@ -102,6 +103,10 @@ class ProgressSnapshot {
   final String? userName;
   final String? userEmail;
 
+  /// Where the listener plays the exercises: phone, headphones or monitors
+  /// (null until asked).
+  final String? listeningDevice;
+
   ProgressSnapshot copyWith({
     List<CompletedExerciseRecord>? exercises,
     int? xp,
@@ -123,6 +128,7 @@ class ProgressSnapshot {
     Set<String>? seenIntros,
     String? userName,
     String? userEmail,
+    String? listeningDevice,
   }) {
     return ProgressSnapshot(
       exercises: exercises ?? this.exercises,
@@ -145,6 +151,7 @@ class ProgressSnapshot {
       seenIntros: seenIntros ?? this.seenIntros,
       userName: userName ?? this.userName,
       userEmail: userEmail ?? this.userEmail,
+      listeningDevice: listeningDevice ?? this.listeningDevice,
     );
   }
 }
@@ -173,6 +180,7 @@ class ProgressRepository {
   static const _kSeenIntros = 'progress.seenIntros';
   static const _kUserName = 'progress.userName';
   static const _kUserEmail = 'progress.userEmail';
+  static const _kListeningDevice = 'progress.listeningDevice';
 
   Future<ProgressSnapshot> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -227,6 +235,7 @@ class ProgressRepository {
       seenIntros: {...?prefs.getStringList(_kSeenIntros)},
       userName: prefs.getString(_kUserName),
       userEmail: prefs.getString(_kUserEmail),
+      listeningDevice: prefs.getString(_kListeningDevice),
     );
   }
 
@@ -258,6 +267,9 @@ class ProgressRepository {
     await prefs.setBool(_kSeenToneContext, snapshot.seenToneContext);
     await prefs.setBool(_kSeenTuningContext, snapshot.seenTuningContext);
     await prefs.setStringList(_kSeenIntros, snapshot.seenIntros.toList());
+    if (snapshot.listeningDevice != null) {
+      await prefs.setString(_kListeningDevice, snapshot.listeningDevice!);
+    }
     for (final entry in snapshot.levels.entries) {
       await prefs.setInt('$_kLevelPrefix${entry.key}', entry.value);
     }

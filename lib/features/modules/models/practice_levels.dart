@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../core/audio/listening_device.dart';
 import '../../../core/session/mock_session.dart';
 import '../../exercises/models/exercise.dart';
 
@@ -120,6 +121,10 @@ abstract final class NoRepeatPicker {
     Random? random,
   }) {
     if (list.isEmpty) return null;
+    // On a phone speaker, skip what it cannot play (deep lows), unless
+    // nothing else is left.
+    final audible = list.where(ListeningDevice.allows).toList();
+    if (audible.isNotEmpty) list = audible;
     final rng = random ?? Random();
     final seen = _seen.putIfAbsent(key, () => <String>{});
     var fresh = [

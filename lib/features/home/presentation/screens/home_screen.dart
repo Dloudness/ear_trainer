@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/audio/listening_prompt.dart';
 import '../../../../core/auth/account_prompt.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/session/mock_session.dart';
@@ -21,6 +22,17 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Accounts that open straight on the home are asked here once.
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      await ensureListeningDevice(context);
+      if (mounted) setState(() {});
+    });
+  }
+
   Future<void> _go(String route) async {
     await Navigator.pushNamed(context, route);
     if (mounted) setState(() {});

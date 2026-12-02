@@ -1,0 +1,33 @@
+# Lupa Sonora (Flutter web) en Hostinger.
+# Flutter copia este archivo a build/web en cada compilación.
+
+# Que el navegador reconozca el motor de Flutter, los audios y los videos.
+AddType application/wasm .wasm
+AddType audio/mp4 .m4a
+AddType video/mp4 .mp4
+AddType application/manifest+json .webmanifest
+
+# Siempre por HTTPS (activa antes el SSL gratuito en Hostinger).
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+<IfModule mod_headers.c>
+  # Todo se revisa contra el servidor en cada visita: si no cambió, el
+  # navegador usa lo que ya tiene (respuesta corta 304); si cambió, baja lo
+  # nuevo. Así una versión nueva llega sin tener que recargar a mano.
+  Header set Cache-Control "no-cache"
+
+  # El motor de Flutter y las fuentes cambian de nombre con cada versión de
+  # Flutter: se pueden guardar un mes.
+  <FilesMatch "\.(wasm|otf|ttf|woff2?)$">
+    Header set Cache-Control "public, max-age=2592000, immutable"
+  </FilesMatch>
+</IfModule>
+
+# Comprimir lo que es texto (el programa y el catálogo de ejercicios).
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json application/manifest+json image/svg+xml
+</IfModule>

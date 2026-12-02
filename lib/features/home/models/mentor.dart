@@ -42,7 +42,7 @@ enum SkillArea {
     LevelLadder.tuning,
   ),
 
-  /// Sound for film, video and podcast. Premium.
+  /// Sound for film, video and podcast. Part free, the rest Premium.
   soundDesign(
     'Diseño sonoro',
     ['SD_'],
@@ -50,7 +50,6 @@ enum SkillArea {
     CategoryGlyph.video,
     [Color(0xFFFED7AA), Color(0xFFEA580C)],
     null,
-    premium: true,
   );
 
   const SkillArea(

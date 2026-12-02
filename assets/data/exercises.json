@@ -58657,7 +58657,7 @@
         "level": "1",
         "material": "ambient_coffe_shop"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "SD_AMB_02",
@@ -58821,7 +58821,7 @@
         "level": "1",
         "material": "Rain_Street_Neighborhood_01"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "SD_AMB_06",
@@ -58862,7 +58862,7 @@
         "level": "1",
         "material": "Rain_Street_Neighborhood_01"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "SD_AMB_07",
@@ -58947,47 +58947,6 @@
       "access": "premium"
     },
     {
-      "id": "SD_AMB_09",
-      "module": "disenoSonoro",
-      "type": "sd_choice",
-      "audio": {
-        "source": "asset",
-        "path": "assets/sound_design/ambience/sd_ambience_91ec6e.m4a"
-      },
-      "intro": "Cierra los ojos. Escucha el lugar.",
-      "question": "¿Qué ambiente es?",
-      "options": [
-        {
-          "id": "rain_field",
-          "label": "Lluvia en el campo"
-        },
-        {
-          "id": "alt0",
-          "label": "Río o quebrada"
-        },
-        {
-          "id": "alt1",
-          "label": "Fritura en una sartén"
-        },
-        {
-          "id": "alt2",
-          "label": "Lluvia sobre un tejado"
-        }
-      ],
-      "maxOptions": 3,
-      "correct": "rain_field",
-      "difficulty": "beginner",
-      "explanation": "Es lluvia en el campo: gotas sobre hojas y tierra, más suaves que sobre la calle o un tejado. Un río fluye parejo y grave; una fritura chisporrotea más agudo y seco.",
-      "tip": "Busca el detalle que delata el lugar: loza, motores, gotas sobre una superficie, el pulso de un insecto.",
-      "tags": {
-        "drill": "ambience",
-        "skill": "ambience",
-        "level": "1",
-        "material": "ambient_field_cold_rain_01"
-      },
-      "access": "premium"
-    },
-    {
       "id": "SD_AMB_10",
       "module": "disenoSonoro",
       "type": "sd_choice",
@@ -59026,7 +58985,7 @@
         "level": "1",
         "material": "rec_rain_roof"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "SD_AMB_11",
@@ -59067,7 +59026,7 @@
         "level": "1",
         "material": "rec_rain_roof"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "SD_AMB_12",
@@ -59108,7 +59067,7 @@
         "level": "1",
         "material": "ambient_field_birds_01"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "SD_AMB_13",
@@ -59149,7 +59108,7 @@
         "level": "1",
         "material": "Wind_birds_01"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "SD_AMB_14",
@@ -59272,7 +59231,7 @@
         "level": "1",
         "material": "ambient_insects_nigth_01"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "SD_AMB_17",
@@ -59436,7 +59395,7 @@
         "level": "1",
         "material": "ambient_insects_nigth_02"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "SD_AMB_21",
@@ -59600,7 +59559,7 @@
         "level": "1",
         "material": "wind_snow_cold_01"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "SD_AMB_25",
@@ -59679,7 +59638,8 @@
         "drill": "take",
         "skill": "take",
         "level": "1",
-        "material": "voice_narration_01"
+        "material": "voice_narration_01",
+        "playback": "full"
       },
       "access": "premium"
     },
@@ -59919,7 +59879,8 @@
         "drill": "take",
         "skill": "take",
         "level": "1",
-        "material": "condenser_1"
+        "material": "condenser_1",
+        "playback": "full"
       },
       "access": "premium"
     },
@@ -59959,7 +59920,8 @@
         "drill": "take",
         "skill": "take",
         "level": "1",
-        "material": "condenser_2"
+        "material": "condenser_2",
+        "playback": "full"
       },
       "access": "premium"
     },
@@ -60634,7 +60596,7 @@
         "ordered": "true",
         "material": "rec_voice_dji_close_1"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "SD_DIST_02",
@@ -60667,7 +60629,7 @@
         "ordered": "true",
         "material": "rec_voice_dji_close_2"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "SD_DIST_03",
@@ -60700,7 +60662,7 @@
         "ordered": "true",
         "material": "rec_voice_dji_close_3"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "SD_DIST_04",
@@ -60733,7 +60695,7 @@
         "ordered": "true",
         "material": "rec_voice_dji_close_4"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "SD_DIST_05",
@@ -60766,7 +60728,7 @@
         "ordered": "true",
         "material": "rec_voice_dji_close_5"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "SD_DIST_06",
@@ -60799,7 +60761,7 @@
         "ordered": "true",
         "material": "rec_voice_dji_1m_1"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "SD_DIST_07",
@@ -60832,7 +60794,7 @@
         "ordered": "true",
         "material": "rec_voice_dji_1m_2"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "SD_DIST_08",
@@ -60865,7 +60827,7 @@
         "ordered": "true",
         "material": "rec_voice_dji_1m_3"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "SD_DIST_09",
@@ -60898,7 +60860,7 @@
         "ordered": "true",
         "material": "rec_voice_dji_1m_4"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "SD_DIST_10",
@@ -60931,7 +60893,7 @@
         "ordered": "true",
         "material": "rec_voice_dji_1m_5"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "SD_DIST_11",
@@ -61519,7 +61481,7 @@
         "ordered": "true",
         "material": "rec_ticktock_near"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "SD_DIST_27",
@@ -61552,7 +61514,7 @@
         "ordered": "true",
         "material": "rec_ticktock_near"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "SD_DIST_28",
@@ -61585,7 +61547,7 @@
         "ordered": "true",
         "material": "rec_ticktock_near"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "SD_DIST_29",
@@ -61618,7 +61580,7 @@
         "ordered": "true",
         "material": "rec_ticktock_near"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "SD_DIST_30",
@@ -61651,7 +61613,7 @@
         "ordered": "true",
         "material": "rec_ticktock_far"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "SD_DIST_31",
@@ -61684,7 +61646,7 @@
         "ordered": "true",
         "material": "rec_ticktock_far"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "SD_MIX_01",
@@ -61721,7 +61683,7 @@
         "ordered": "true",
         "material": "music_epic_strings_01+voice_narration_01"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "SD_MIX_02",
@@ -61758,7 +61720,7 @@
         "ordered": "true",
         "material": "music_epic_strings_01+condenser_1"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "SD_MIX_03",
@@ -61795,7 +61757,7 @@
         "ordered": "true",
         "material": "music_epic_strings_01+condenser_2"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "SD_MIX_04",
@@ -61832,7 +61794,7 @@
         "ordered": "true",
         "material": "music_epic_strings_01+condenser_3"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "SD_MIX_05",
@@ -61869,7 +61831,7 @@
         "ordered": "true",
         "material": "music_epic_strings_01+condenser_4"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "SD_MIX_06",

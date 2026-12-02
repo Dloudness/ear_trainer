@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/auth/account_prompt.dart';
+import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_motion.dart';
@@ -12,8 +13,9 @@ import '../widgets/module_screen_layout.dart';
 import 'eq_band_exercise_screen.dart';
 import 'sound_reference_screen.dart';
 
-/// Diseño sonoro (Premium): one card per practice; the ones with levels
-/// show the level selector.
+/// Diseño sonoro: one card per practice; the ones with levels show the
+/// level selector. Premium-only practices carry a discreet amber lock and
+/// open the plans.
 class SoundDesignScreen extends StatefulWidget {
   const SoundDesignScreen({super.key});
 
@@ -32,6 +34,11 @@ class _SoundDesignScreenState extends State<SoundDesignScreen> {
   };
 
   Future<void> _open(SoundDesignDrill drill) async {
+    if (SoundDesignPractice.isLocked(drill)) {
+      await Navigator.pushNamed(context, AppRoutes.plans);
+      if (mounted) setState(() {});
+      return;
+    }
     if (!await ensureCanPractice(context) || !mounted) return;
     final level = _levels[drill];
     final exercise = SoundDesignPractice.pick(drill, level: level);
@@ -65,19 +72,27 @@ class _SoundDesignScreenState extends State<SoundDesignScreen> {
       subtitle: 'Sonido para cine, video y podcast.',
       children: [
         for (final drill in SoundDesignDrill.values)
-          if (SoundDesignPractice.of(drill).isNotEmpty)
+          if (SoundDesignPractice.all(drill).isNotEmpty)
             GlassPanel(
               accent: SoundDesignScreen.accent,
               padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    SoundDesignPractice.title(drill),
-                    style: AppTypography.cardTitle.copyWith(
-                      fontSize: 16,
-                      height: 1.25,
-                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          SoundDesignPractice.title(drill),
+                          style: AppTypography.cardTitle.copyWith(
+                            fontSize: 16,
+                            height: 1.25,
+                          ),
+                        ),
+                      ),
+                      if (SoundDesignPractice.isLocked(drill))
+                        const _PremiumLock(),
+                    ],
                   ),
                   const SizedBox(height: 6),
                   Text(
@@ -98,6 +113,26 @@ class _SoundDesignScreenState extends State<SoundDesignScreen> {
                       ),
                       onSelect: (level) =>
                           setState(() => _levels[drill] = level),
+                    ),
+                  ],
+                  if (SoundDesignPractice.hasMoreInPremium(drill)) ...[
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.lock_rounded,
+                          size: 12,
+                          color: AppColors.amber,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          'Más ejercicios en Premium',
+                          style: AppTypography.caption.copyWith(
+                            fontSize: 11.5,
+                            color: AppColors.amber,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                   const SizedBox(height: 10),
@@ -137,6 +172,38 @@ class _SoundDesignScreenState extends State<SoundDesignScreen> {
             style: AppTypography.caption.copyWith(color: AppColors.amber),
           ),
       ],
+    );
+  }
+}
+
+/// Discreet amber "Premium" lock, as on the home.
+class _PremiumLock extends StatelessWidget {
+  const _PremiumLock();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(999),
+        color: AppColors.amber.withValues(alpha: 0.14),
+        border: Border.all(color: AppColors.amber.withValues(alpha: 0.5)),
+      ),
+      child: const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.lock_rounded, size: 11, color: AppColors.amber),
+          SizedBox(width: 4),
+          Text(
+            'Premium',
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w600,
+              color: AppColors.amber,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:ear_trainer/core/audio/listening_device.dart';
 import 'package:ear_trainer/core/session/mock_session.dart';
 import 'package:ear_trainer/features/demo/models/demo_experience_args.dart';
 import 'package:ear_trainer/features/demo/models/exercise_demo_mapper.dart';
@@ -59,7 +60,7 @@ void main() {
     }
   });
 
-  test('sound design: six practices, all Premium', () {
+  test('sound design: six practices, part free and the rest Premium', () {
     final all = ExerciseRepository.instance.byModule(
       SoundDesignPractice.module,
     );
@@ -67,7 +68,7 @@ void main() {
       for (final drill in SoundDesignDrill.values)
         drill: all.where((e) => e.tags['drill'] == drill.name).toList(),
     };
-    expect(byDrill[SoundDesignDrill.ambience], hasLength(25));
+    expect(byDrill[SoundDesignDrill.ambience], hasLength(24));
     expect(byDrill[SoundDesignDrill.take], hasLength(24));
     expect(byDrill[SoundDesignDrill.distance], hasLength(31));
     expect(byDrill[SoundDesignDrill.mix], hasLength(21));
@@ -75,7 +76,7 @@ void main() {
     expect(byDrill[SoundDesignDrill.continuity], hasLength(22));
     for (final exercise in all) {
       expect(exercise.id, startsWith('SD_'));
-      expect(exercise.access, 'premium', reason: exercise.id);
+      expect(exercise.access, isIn(['free', 'premium']), reason: exercise.id);
       expect(
         exercise.options.map((o) => o.id),
         contains(exercise.correct),
@@ -91,6 +92,26 @@ void main() {
         expect(exercise.tags['level'], '1', reason: exercise.id);
       }
     }
+    // Free to try: 10 ambiences, Básico of Cerca o lejos and 5 mixes. The
+    // toma, compression and the cut are Premium.
+    int free(SoundDesignDrill d) =>
+        byDrill[d]!.where((e) => e.access == 'free').length;
+    expect(free(SoundDesignDrill.ambience), 10);
+    expect(free(SoundDesignDrill.distance), 16);
+    expect(
+      byDrill[SoundDesignDrill.distance]!
+          .where((e) => e.access == 'free')
+          .every((e) => e.tags['level'] == '1'),
+      isTrue,
+    );
+    expect(free(SoundDesignDrill.mix), 5);
+    expect(free(SoundDesignDrill.take), 0);
+    expect(free(SoundDesignDrill.compression), 0);
+    expect(free(SoundDesignDrill.continuity), 0);
+    expect(
+      byDrill[SoundDesignDrill.ambience]!.map((e) => e.tags['material']),
+      isNot(contains('ambient_field_cold_rain_01')),
+    );
     // ¿Cerca o lejos?: Básico asks near or far; Intermedio adds 30 cm.
     final distance = byDrill[SoundDesignDrill.distance]!;
     for (final exercise in distance) {
@@ -181,11 +202,58 @@ void main() {
     }
 
     MockSession.hasPremium = false;
-    expect(SoundDesignPractice.of(SoundDesignDrill.ambience), isEmpty);
+    // Without Premium: the free part opens, the Premium-only practices are
+    // locked and the rest say there is more in Premium.
+    expect(SoundDesignPractice.of(SoundDesignDrill.ambience), hasLength(10));
+    expect(SoundDesignPractice.isLocked(SoundDesignDrill.take), isTrue);
+    expect(SoundDesignPractice.isLocked(SoundDesignDrill.ambience), isFalse);
+    expect(SoundDesignPractice.hasMoreInPremium(SoundDesignDrill.mix), isTrue);
     MockSession.hasPremium = true;
     expect(SoundDesignPractice.pick(SoundDesignDrill.compression), isNotNull);
     MockSession.hasPremium = false;
   });
+
+  test(
+    'a phone speaker skips the deep lows, headphones get everything',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      await MockSession.load();
+      final all = [
+        for (final module in [
+          'ecualizacionFrecuencias',
+          'entrenamientoMusical',
+          'disenoSonoro',
+        ])
+          ...ExerciseRepository.instance.byModule(module),
+      ];
+      final lows = all.where(ListeningDevice.needsFullRange).toList();
+      expect(lows, isNotEmpty);
+      // Pure tones of 63 and 125 Hz need full range; 1 kHz does not.
+      for (final e in all.where((e) => e.type == 'tone_frequency')) {
+        final f = double.parse(e.tags['frequency']!);
+        expect(ListeningDevice.needsFullRange(e), f < 250, reason: e.id);
+      }
+      // Intervals, chords and tuning work on any speaker.
+      expect(lows.where((e) => e.module == 'entrenamientoMusical'), isEmpty);
+      // The take with a 60 Hz hum or a boomy voice is marked.
+      expect(lows.where((e) => e.tags['drill'] == 'take'), hasLength(3));
+
+      await MockSession.setListeningDevice('phone');
+      NoRepeatPicker.reset();
+      for (var i = 0; i < 40; i++) {
+        final e = TonePractice.pick(ToneDrill.frequency, level: 1)!;
+        expect(ListeningDevice.needsFullRange(e), isFalse, reason: e.id);
+      }
+      await MockSession.setListeningDevice('headphones');
+      NoRepeatPicker.reset();
+      final heard = {
+        for (var i = 0; i < 60; i++)
+          TonePractice.pick(ToneDrill.frequency, level: 1)!.tags['frequency'],
+      };
+      expect(heard, contains('63'));
+      NoRepeatPicker.reset();
+    },
+  );
 
   test('filters: three levels, answers in the options, one variable', () {
     final all = EqPractice.of(EqSource.filter);
@@ -486,7 +554,10 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    SharedPreferences.setMockInitialValues({'progress.seenEqContext': true});
+    SharedPreferences.setMockInitialValues({
+      'progress.seenEqContext': true,
+      'progress.listeningDevice': 'headphones',
+    });
     await MockSession.load();
 
     await tester.pumpWidget(
@@ -830,6 +901,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
+    await MockSession.setListeningDevice('headphones');
     await tester.pumpWidget(const MaterialApp(home: MusicalTrainingScreen()));
     await tester.pump();
 

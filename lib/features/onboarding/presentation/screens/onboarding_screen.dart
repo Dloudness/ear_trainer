@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/audio/listening_prompt.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/session/mock_session.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -41,6 +42,9 @@ class _Area {
     required this.profiles,
     this.option,
     this.route,
+    // No area is Premium as a whole today (Diseño sonoro opened part of
+    // its exercises); kept for one that might be.
+    // ignore: unused_element_parameter
     this.premium = false,
   });
 
@@ -85,7 +89,6 @@ const _areas = [
     glyph: CategoryGlyph.video,
     colors: [Color(0xFFFED7AA), Color(0xFFEA580C)],
     profiles: {_Profile.audiovisual, _Profile.producer},
-    premium: true,
   ),
   // Escucha real is retired: it has no objective exercises. Dinámica is
   // out until it has exercises (its route and demo stay in the code).
@@ -100,6 +103,15 @@ class OnboardingScreen extends StatefulWidget {
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
   _Profile _profile = _Profile.all;
+
+  @override
+  void initState() {
+    super.initState();
+    // First thing at the start: where will the exercises be heard.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ensureListeningDevice(context);
+    });
+  }
 
   Future<void> _open(_Area area) async {
     if (area.locked) {

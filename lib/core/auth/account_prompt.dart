@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../audio/listening_prompt.dart';
 import '../router/app_routes.dart';
 import '../session/mock_session.dart';
 import '../theme/app_colors.dart';
@@ -24,7 +25,12 @@ Future<bool> promptRegister(BuildContext context) async {
 /// So this returns false and the caller must not open another exercise nor
 /// pop. Returns true only when no gate applies.
 Future<bool> ensureCanPractice(BuildContext context) async {
-  if (!MockSession.reachedFreeLimit) return true;
+  if (!MockSession.reachedFreeLimit) {
+    // The first practice asks where it will be heard (phone, headphones
+    // or monitors), so a phone speaker only gets what it can play.
+    await ensureListeningDevice(context);
+    return true;
+  }
   await showDialog<bool>(
     context: context,
     barrierDismissible: false,

@@ -59,6 +59,11 @@ class LevelLadder {
     names: ['Básico', 'Intermedio'],
   );
 
+  static const soundTake = LevelLadder(
+    id: 'sd_take',
+    names: ['Básico', 'Intermedio', 'Profesional'],
+  );
+
   static const tones = LevelLadder(
     id: 'tone_frequency',
     names: ['Octavas', 'Tercios'],

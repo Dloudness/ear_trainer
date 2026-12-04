@@ -1,8 +1,17 @@
 # Ear Trainer: estado del proyecto
 
-**Última sesión:** 2 de diciembre de 2026, en el computador de la casa (ffmpeg instalado en los dos computadores).
+**Última sesión:** 4 de diciembre de 2026, en el estudio (ffmpeg instalado en los dos computadores).
 
 ## >>> PARA ARRANCAR LA PRÓXIMA VEZ <<<
+
+**Sesión del 4 de diciembre (estudio): niveles de "¿Qué le pasa a esta toma?".**
+
+- Ahora tiene **tres niveles** (Básico, Intermedio, Profesional) y 64 ejercicios (20, 23 y 21). Diseño sonoro queda en 206.
+  - **Básico:** problemas evidentes que se oyen en el altavoz del celular. Sin zumbido de 60 Hz, el retumbe va a 180-220 Hz, los ruidos quedan a 8-15 dB bajo la voz y la saturación es fuerte.
+  - **Intermedio:** lo que había (ruidos a 14-27 dB bajo la voz, saturación media).
+  - **Profesional:** ruidos a 21-32 dB bajo la voz, graves y agudos con solo 7-8 dB de cambio, saturación leve.
+- Se desbloquea como las demás: 5 de las últimas 6. Toda la práctica sigue siendo Premium.
+- **Falta:** que el dueño escuche los tres niveles, sobre todo que el Profesional no quede inaudible y que el Básico se oiga en su celular.
 
 **Sesión del 1 y 2 de diciembre (casa): dónde escuchar, Diseño sonoro con parte gratis y la web.**
 
@@ -23,7 +32,6 @@
   - **Para volver a publicar** tras un cambio: `flutter build web --release`, empaquetar `build/web` y pedirle a Claude que lo suba con el conector de Hostinger (la cuenta ya quedó conectada en el computador de la casa; en el del estudio hay que instalar Node y conectar una vez).
   - La pestaña del navegador todavía dice "Ear Trainer" (título dentro de la app, `lib/app.dart`): cambiarlo junto con los demás textos cuando el nombre sea definitivo.
 - **Pendiente:**
-  - Niveles de "¿Qué le pasa a esta toma?": Básico audible en el celular; ruido eléctrico y distorsión más bajos en Intermedio y Profesional.
   - Calentamiento vocal para cantantes, en una sección de herramientas.
   - Grabaciones de ambientes y ruidos (lista completa en la sección 0.7 de `docs/PLAN_DISENO_SONORO_Y_DINAMICA.md`, con cómo integrarlas).
 

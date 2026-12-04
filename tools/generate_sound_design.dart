@@ -225,7 +225,7 @@ void main() {
     'options': options,
     'maxOptions': ?maxOptions,
     'correct': correct,
-    'difficulty': level == 1 ? 'beginner' : 'intermediate',
+    'difficulty': const {1: 'beginner', 2: 'intermediate'}[level] ?? 'advanced',
     'explanation': explanation,
     'tip': tip,
     'tags': {
@@ -354,6 +354,8 @@ void main() {
         'Hay lluvia de fondo: un ruido ancho hecho de muchas gotas irregulares. La ventilación sería un soplido parejo, sin gotas.',
     'wind':
         'El viento golpea el micrófono: ráfagas graves e irregulares que retumban y aparecen y desaparecen, incluso en medio de las palabras. Se evita con un protector peludo. Una voz retumbante también suena grave, pero solo cuando la persona habla y sin ráfagas.',
+    'boomy_upper':
+        'A la voz le sobran graves (alrededor de 200 Hz): suena retumbante y encajonada, como dentro de una caja o con el micrófono muy pegado a la boca. Los agudos siguen ahí: no es una voz apagada. A diferencia de un ruido, el exceso desaparece cuando la persona calla.',
     'dull':
         'A la voz le faltan agudos: suena apagada, como detrás de una tela o con el micrófono mal orientado. No hay distorsión: el sonido es limpio, solo opaco.',
     'distorted':
@@ -362,96 +364,112 @@ void main() {
         'La toma está limpia: no hay ruidos debajo y la voz tiene sus graves y agudos naturales. Saber reconocer una toma buena es tan importante como detectar un problema.',
   };
 
-  // (problem, variant, how to make it). Noises sit 20-30 LU under the
-  // voice. The electrical noises go on the old narration
-  // (voice_narration_01): low hum and buzz, and high whine and computer
-  // noise, whose tempting twin is ventilation, not a boomy voice.
+  // (problem, variant, how to make it), per level:
+  // * Básico: obvious and audible on a phone speaker. No 60 Hz hum, and the
+  //   boomy voice sits around 200 Hz, where a phone still plays.
+  // * Intermedio: noises 18-27 LU under the voice, as on a real set.
+  // * Profesional: noises about 6 dB lower, gentle EQ, light distortion.
+  // The electrical noises go on the old narration (voice_narration_01): low
+  // hum and buzz, and high whine and computer noise, whose tempting twin is
+  // ventilation, not a boomy voice.
   double lu(double low, double high) => low + _rng.nextDouble() * (high - low);
-  final problems =
-      <(String, String, List<Float64List> Function(List<Float64List>))>[
-        (
-          'hum',
-          'hum',
-          (v) => mixInto(
-            v,
-            hum(v[0].length, buzz: false),
-            levelFor(v, hum(v[0].length, buzz: false), lu(22, 26)),
-          ),
-        ),
-        (
-          'hum',
-          'hum_buzz',
-          (v) => mixInto(
-            v,
-            hum(v[0].length, buzz: true),
-            levelFor(v, hum(v[0].length, buzz: true), lu(24, 27)),
-          ),
-        ),
-        (
-          'hum',
-          'hum_whine',
-          (v) {
-            final noise = whine(v[0].length, 3150);
-            return mixInto(v, noise, levelFor(v, noise, lu(20, 22)));
-          },
-        ),
-        (
-          'hum',
-          'hum_whine',
-          (v) {
-            final noise = whine(v[0].length, 4700);
-            return mixInto(v, noise, levelFor(v, noise, lu(21, 23)));
-          },
-        ),
-        (
-          'hum',
-          'hum_computer',
-          (v) {
-            final noise = computerNoise(v[0].length, seed: 3);
-            return mixInto(v, noise, levelFor(v, noise, lu(18, 20)));
-          },
-        ),
-        (
-          'hum',
-          'hum_computer',
-          (v) {
-            final noise = computerNoise(v[0].length, seed: 8);
-            return mixInto(v, noise, levelFor(v, noise, lu(19, 21)));
-          },
-        ),
-        ('boomy', 'boomy', (v) => each(v, (c) => peaking(c, 110, 2.0, 12))),
-        ('boomy', 'boomy', (v) => each(v, (c) => peaking(c, 140, 2.0, 12))),
-        (
-          'air',
-          'air',
-          (v) => under(v, rec('rec_roomtone_extractor_1m'), lu(18, 22)),
-        ),
-        (
-          'air',
-          'air',
-          (v) => under(v, rec('rec_roomtone_extractor_5cm'), lu(20, 24)),
-        ),
-        ('rain', 'rain', (v) => under(v, rec('rec_rain_roof'), lu(18, 22))),
-        ('rain', 'rain', (v) => under(v, load(ambiences[1].path), lu(20, 23))),
-        ('wind', 'wind', (v) => under(v, rec('rec_wind_mic'), lu(14, 18))),
-        ('wind', 'wind', (v) => under(v, rec('rec_wind_mic'), lu(16, 20))),
-        (
-          'dull',
-          'dull',
-          (v) => each(v, (c) => lowpass(lowpass(c, 2500), 2500)),
-        ),
-        ('dull', 'dull', (v) => each(v, (c) => highShelf(c, 3000, -14))),
-        // Three degrees: subtle (only the loudest peaks), medium and strong.
-        ('distorted', 'distorted', (v) => each(v, (c) => saturate(c, 2.5))),
-        ('distorted', 'distorted', (v) => each(v, (c) => saturate(c, 6))),
-        ('distorted', 'distorted', (v) => each(v, (c) => hardClip(c, 0.15))),
-      ];
+  List<Float64List> Function(List<Float64List>) electric(
+    List<Float64List> Function(int length) make,
+    double low,
+    double high,
+  ) => (v) {
+    final noise = make(v[0].length);
+    return mixInto(v, noise, levelFor(v, noise, lu(low, high)));
+  };
+  List<Float64List> Function(List<Float64List>) bed(
+    Wav noise,
+    double low,
+    double high,
+  ) =>
+      (v) => under(v, noise, lu(low, high));
+  List<Float64List> Function(List<Float64List>) eq(
+    List<double> Function(Float64List) f,
+  ) =>
+      (v) => each(v, f);
+  List<Float64List> Function(int) humOf(bool buzz) =>
+      (n) => hum(n, buzz: buzz);
+  List<Float64List> Function(int) whineOf(double f) =>
+      (n) => whine(n, f);
+  List<Float64List> Function(int) computerOf(int seed) =>
+      (n) => computerNoise(n, seed: seed);
+  final extractor1m = rec('rec_roomtone_extractor_1m');
+  final extractor5cm = rec('rec_roomtone_extractor_5cm');
+  final rainRoof = rec('rec_rain_roof');
+  final rainCity = load(ambiences[1].path);
+  final windMic = rec('rec_wind_mic');
+  final problemsByLevel =
+      <
+        int,
+        List<(String, String, List<Float64List> Function(List<Float64List>))>
+      >{
+        1: [
+          ('hum', 'hum_buzz', electric(humOf(true), 12, 14)),
+          ('hum', 'hum_whine', electric(whineOf(3150), 13, 15)),
+          ('hum', 'hum_computer', electric(computerOf(3), 11, 13)),
+          ('boomy', 'boomy_upper', eq((c) => peaking(c, 180, 1.0, 12))),
+          ('boomy', 'boomy_upper', eq((c) => peaking(c, 220, 1.0, 12))),
+          ('air', 'air', bed(extractor1m, 11, 13)),
+          ('air', 'air', bed(extractor5cm, 12, 14)),
+          ('rain', 'rain', bed(rainRoof, 10, 12)),
+          ('rain', 'rain', bed(rainCity, 11, 13)),
+          ('wind', 'wind', bed(windMic, 8, 10)),
+          ('wind', 'wind', bed(windMic, 9, 11)),
+          ('dull', 'dull', eq((c) => lowpass(lowpass(c, 1500), 1500))),
+          ('dull', 'dull', eq((c) => highShelf(c, 2000, -20))),
+          ('distorted', 'distorted', eq((c) => saturate(c, 10))),
+          ('distorted', 'distorted', eq((c) => hardClip(c, 0.08))),
+        ],
+        2: [
+          ('hum', 'hum', electric(humOf(false), 22, 26)),
+          ('hum', 'hum_buzz', electric(humOf(true), 24, 27)),
+          ('hum', 'hum_whine', electric(whineOf(3150), 20, 22)),
+          ('hum', 'hum_whine', electric(whineOf(4700), 21, 23)),
+          ('hum', 'hum_computer', electric(computerOf(3), 18, 20)),
+          ('hum', 'hum_computer', electric(computerOf(8), 19, 21)),
+          ('boomy', 'boomy', eq((c) => peaking(c, 110, 2.0, 12))),
+          ('boomy', 'boomy', eq((c) => peaking(c, 140, 2.0, 12))),
+          ('air', 'air', bed(extractor1m, 18, 22)),
+          ('air', 'air', bed(extractor5cm, 20, 24)),
+          ('rain', 'rain', bed(rainRoof, 18, 22)),
+          ('rain', 'rain', bed(rainCity, 20, 23)),
+          ('wind', 'wind', bed(windMic, 14, 18)),
+          ('wind', 'wind', bed(windMic, 16, 20)),
+          ('dull', 'dull', eq((c) => lowpass(lowpass(c, 2500), 2500))),
+          ('dull', 'dull', eq((c) => highShelf(c, 3000, -14))),
+          ('distorted', 'distorted', eq((c) => saturate(c, 4))),
+          ('distorted', 'distorted', eq((c) => saturate(c, 6))),
+        ],
+        3: [
+          ('hum', 'hum', electric(humOf(false), 28, 31)),
+          ('hum', 'hum_buzz', electric(humOf(true), 30, 32)),
+          ('hum', 'hum_whine', electric(whineOf(4700), 26, 28)),
+          ('hum', 'hum_computer', electric(computerOf(8), 24, 26)),
+          ('boomy', 'boomy', eq((c) => peaking(c, 120, 2.0, 7))),
+          ('boomy', 'boomy', eq((c) => peaking(c, 150, 2.0, 7))),
+          ('air', 'air', bed(extractor1m, 25, 28)),
+          ('air', 'air', bed(extractor5cm, 26, 29)),
+          ('rain', 'rain', bed(rainRoof, 25, 28)),
+          ('rain', 'rain', bed(rainCity, 26, 29)),
+          ('wind', 'wind', bed(windMic, 21, 24)),
+          ('wind', 'wind', bed(windMic, 22, 25)),
+          ('dull', 'dull', eq((c) => lowpass(c, 5000))),
+          ('dull', 'dull', eq((c) => highShelf(c, 4000, -8))),
+          ('distorted', 'distorted', eq((c) => saturate(c, 2))),
+          ('distorted', 'distorted', eq((c) => saturate(c, 2.5))),
+        ],
+      };
   final kinds = twins.keys.toList();
   var takeIndex = 0;
   void takeExercise(
     String correct,
     String path,
     String material, {
+    required int level,
     String? variant,
   }) {
     takeIndex++;
@@ -482,42 +500,47 @@ void main() {
         correct: correct,
         explanation: takeExplain[variant ?? correct]!,
         // A phone speaker cannot play a 60 Hz hum or a boomy 110-140 Hz.
-        playback: variant == 'hum' || correct == 'boomy' ? 'full' : null,
+        playback: variant == 'hum' || variant == 'boomy' ? 'full' : null,
         tip:
             'Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.',
         material: material,
+        level: level,
       ),
     );
   }
 
-  for (final (k, (kind, variant, make)) in problems.indexed) {
-    final (material, voice) = kind == 'hum'
-        ? voices.first
-        : voices[k % voices.length];
-    final out = make(copy(voice));
-    // An EQ problem keeps the gain of the clean take: the bands it does not
-    // touch stay exactly as in the clean take. Evening out the loudness
-    // would lower the highs of a boomy voice (it would sound dull) and
-    // raise the lows of a dull one (it would sound boomy).
-    final eqOnly = kind == 'boomy' || kind == 'dull';
-    final target = eqOnly
-        ? targetLufs + lufs(out, rate) - lufs(voice, rate)
-        : targetLufs;
-    takeExercise(
-      kind,
-      write('take', faded(out, 0.05), target: target),
-      material,
-      variant: variant,
-    );
-  }
-  // One clean take per phrase: about a quarter of the takes.
-  for (var k = 0; k < voices.length; k++) {
-    final (material, voice) = voices[k];
-    takeExercise(
-      'clean',
-      write('take', faded(copy(voice), 0.05), key: 'clean_$material'),
-      material,
-    );
+  for (final MapEntry(key: level, value: problems) in problemsByLevel.entries) {
+    for (final (k, (kind, variant, make)) in problems.indexed) {
+      final (material, voice) = kind == 'hum'
+          ? voices.first
+          : voices[k % voices.length];
+      final out = make(copy(voice));
+      // An EQ problem keeps the gain of the clean take: the bands it does
+      // not touch stay exactly as in the clean take. Evening out the
+      // loudness would lower the highs of a boomy voice (it would sound
+      // dull) and raise the lows of a dull one (it would sound boomy).
+      final eqOnly = kind == 'boomy' || kind == 'dull';
+      final target = eqOnly
+          ? targetLufs + lufs(out, rate) - lufs(voice, rate)
+          : targetLufs;
+      takeExercise(
+        kind,
+        write('take', faded(out, 0.05), target: target),
+        material,
+        level: level,
+        variant: variant,
+      );
+    }
+    // One clean take per phrase in every level: about a quarter of them.
+    for (var k = 0; k < voices.length; k++) {
+      final (material, voice) = voices[k];
+      takeExercise(
+        'clean',
+        write('take', faded(copy(voice), 0.05), key: 'clean_$material'),
+        material,
+        level: level,
+      );
+    }
   }
 
   // 3 · ¿Cerca o lejos? ───────────────────────────────────────────────────

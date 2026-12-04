@@ -26,7 +26,7 @@ abstract final class SoundDesignPractice {
     SoundDesignDrill.ambience =>
       'Escucha un lugar y reconócelo entre otros que suenan parecido.',
     SoundDesignDrill.take =>
-      'Una toma de diálogo con un problema sutil, o limpia. Escúchala como sonidista.',
+      'Una toma de diálogo con un problema, o limpia. Escúchala como sonidista.',
     SoundDesignDrill.distance =>
       'Una voz o un reloj grabados a distintas distancias del micrófono, con el volumen igualado.',
     SoundDesignDrill.mix =>
@@ -49,18 +49,30 @@ abstract final class SoundDesignPractice {
   };
 
   /// Levels of [drill], if it has them.
-  static LevelLadder? ladder(SoundDesignDrill drill) =>
-      drill == SoundDesignDrill.distance ? LevelLadder.soundDistance : null;
+  static LevelLadder? ladder(SoundDesignDrill drill) => switch (drill) {
+    SoundDesignDrill.distance => LevelLadder.soundDistance,
+    SoundDesignDrill.take => LevelLadder.soundTake,
+    _ => null,
+  };
 
   /// What [level] of [drill] asks.
-  static String? levelDetail(SoundDesignDrill drill, int level) =>
-      switch (drill) {
-        SoundDesignDrill.distance =>
-          level == 1
-              ? 'Cerca o lejos: pocos centímetros contra un metro.'
-              : 'Tres distancias: cerca, a 30 cm y a un metro.',
-        _ => null,
-      };
+  static String? levelDetail(
+    SoundDesignDrill drill,
+    int level,
+  ) => switch (drill) {
+    SoundDesignDrill.distance =>
+      level == 1
+          ? 'Cerca o lejos: pocos centímetros contra un metro.'
+          : 'Tres distancias: cerca, a 30 cm y a un metro.',
+    SoundDesignDrill.take => switch (level) {
+      1 =>
+        'Problemas evidentes, que se oyen incluso en el altavoz del celular.',
+      2 => 'Problemas moderados, como en un rodaje real. Mejor con audífonos.',
+      _ =>
+        'Problemas sutiles: ruidos muy bajos, ecualización leve y distorsión apenas audible. Con audífonos.',
+    },
+    _ => null,
+  };
 
   /// Exercises of [drill] the listener can open; with [level], only that
   /// level.

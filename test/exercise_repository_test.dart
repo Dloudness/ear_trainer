@@ -69,7 +69,7 @@ void main() {
         drill: all.where((e) => e.tags['drill'] == drill.name).toList(),
     };
     expect(byDrill[SoundDesignDrill.ambience], hasLength(24));
-    expect(byDrill[SoundDesignDrill.take], hasLength(24));
+    expect(byDrill[SoundDesignDrill.take], hasLength(64));
     expect(byDrill[SoundDesignDrill.distance], hasLength(31));
     expect(byDrill[SoundDesignDrill.mix], hasLength(21));
     expect(byDrill[SoundDesignDrill.compression], hasLength(44));
@@ -88,7 +88,10 @@ void main() {
         matches(RegExp(r'^sd_[a-z]+_[0-9a-f]{6}\.m4a$')),
         reason: exercise.id,
       );
-      if (exercise.tags['drill'] != 'distance') {
+      if (SoundDesignPractice.ladder(
+            SoundDesignDrill.values.byName(exercise.tags['drill']!),
+          ) ==
+          null) {
         expect(exercise.tags['level'], '1', reason: exercise.id);
       }
     }
@@ -167,11 +170,24 @@ void main() {
     // About a quarter of the takes are clean; each problem is shown next to
     // the one it is easiest to confuse with, plus "clean".
     final takes = byDrill[SoundDesignDrill.take]!;
-    expect(takes.where((e) => e.correct == 'clean'), hasLength(5));
+    expect(takes.where((e) => e.correct == 'clean'), hasLength(15));
+    // Three levels: Básico plays on a phone speaker, the others go lower.
+    expect(SoundDesignPractice.ladder(SoundDesignDrill.take)?.maxLevel, 3);
+    for (final (level, count) in [(1, 20), (2, 23), (3, 21)]) {
+      final inLevel = takes.where((e) => e.tags['level'] == '$level');
+      expect(inLevel, hasLength(count), reason: 'nivel $level');
+      expect(inLevel.where((e) => e.correct == 'clean'), hasLength(5));
+    }
+    expect(
+      takes.where(
+        (e) => e.tags['level'] == '1' && ListeningDevice.needsFullRange(e),
+      ),
+      isEmpty,
+    );
     // Electrical noise: a low hum is shown next to a boomy voice; a high
     // whine or computer noise, next to ventilation.
     final electrical = takes.where((e) => e.correct == 'hum').toList();
-    expect(electrical, hasLength(6));
+    expect(electrical, hasLength(13));
     for (final exercise in electrical) {
       expect(exercise.tags['material'], 'voice_narration_01');
       final ids = exercise.options.map((o) => o.id);
@@ -235,8 +251,9 @@ void main() {
       }
       // Intervals, chords and tuning work on any speaker.
       expect(lows.where((e) => e.module == 'entrenamientoMusical'), isEmpty);
-      // The take with a 60 Hz hum or a boomy voice is marked.
-      expect(lows.where((e) => e.tags['drill'] == 'take'), hasLength(3));
+      // The takes with a 60 Hz hum or a 110-150 Hz boomy voice are marked
+      // (Intermedio and Profesional).
+      expect(lows.where((e) => e.tags['drill'] == 'take'), hasLength(6));
 
       await MockSession.setListeningDevice('phone');
       NoRepeatPicker.reset();

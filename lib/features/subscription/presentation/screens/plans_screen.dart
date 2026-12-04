@@ -26,23 +26,27 @@ class Plan {
 }
 
 abstract final class Plans {
-  /// Fill in the prices here once they are decided.
+  /// Prices in Colombian pesos (decided on 4 Dec 2026). The annual plan
+  /// is about 6.6 months of the monthly one, like similar apps (4-10).
   static const all = [
     Plan(
       id: 'annual',
       name: 'Anual',
-      detail: 'Un pago al año. El mejor precio por mes.',
+      detail: r'Un pago al año: equivale a $8.250 al mes y ahorras 45 %.',
+      price: '\$99.000\nal año',
       badge: 'Mejor precio',
     ),
     Plan(
       id: 'monthly',
       name: 'Mensual',
       detail: 'Pagas mes a mes y cancelas cuando quieras.',
+      price: '\$15.000\nal mes',
     ),
     Plan(
       id: 'student',
       name: 'Estudiante',
       detail: 'Precio especial con tu correo institucional.',
+      price: '\$8.000\nal mes',
     ),
   ];
 

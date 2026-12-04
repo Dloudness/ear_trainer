@@ -215,10 +215,9 @@ Abre PowerShell en la carpeta del proyecto y ejecuta, en este orden:
    - Paneo.
    - Saturación.
 4. **Nombre de la app.** Propuestas: Loudness Ear, Loudness EarLab, EarLab, Oído Pro, Escucha Activa, Sonic Mentor, TrueEar. Falta revisar qué dominios están libres.
-5. **Precios en la app** (aún no se muestran):
-   - Estudiantes: 8.000 COP al mes.
-   - Público general en Colombia: 15.000 a 16.000 COP.
-   - Internacional: en USD.
+5. **Precios** (decididos el 4 de diciembre y ya visibles en la pantalla de planes):
+   - Mensual: 15.000 COP. Estudiante: 8.000 COP al mes. Anual: 99.000 COP (equivale a 8.250 al mes).
+   - Falta: cobrar de verdad (pasarela de pago), precio internacional en USD y cómo se verifica el correo de estudiante.
 6. **Carpeta `eq_band`** (168 MB en `audio_masters/`, ningún ejercicio la usa). Decidir si se borra.
 
 ### Material para traer del estudio

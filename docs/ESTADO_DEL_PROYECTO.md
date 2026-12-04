@@ -6,7 +6,8 @@
 
 **Sesión del 4 de diciembre (estudio): niveles de "¿Qué le pasa a esta toma?".**
 
-- Ahora tiene **tres niveles** (Básico, Intermedio, Profesional) y 64 ejercicios (20, 23 y 21). Diseño sonoro queda en 206.
+- Ahora tiene **tres niveles** (Básico, Intermedio, Profesional) y 62 ejercicios (18, 21 y 23). Diseño sonoro queda en 204.
+- **Toma limpia corregida:** ahora sale solo de voice_narration_01 (completa, primeras dos frases y últimas dos). La narración con condensador tiene un zumbido eléctrico real y leve (unos 120 Hz, se oye en las pausas): sus 4 frases sin procesar quedan como ejercicios de zumbido en Profesional.
   - **Básico:** problemas evidentes que se oyen en el altavoz del celular. Sin zumbido de 60 Hz, el retumbe va a 180-220 Hz, los ruidos quedan a 8-15 dB bajo la voz y la saturación es fuerte.
   - **Intermedio:** lo que había (ruidos a 14-27 dB bajo la voz, saturación media).
   - **Profesional:** ruidos a 21-32 dB bajo la voz, graves y agudos con solo 7-8 dB de cambio, saturación leve.

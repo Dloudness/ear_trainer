@@ -60278,7 +60278,7 @@
         "drill": "take",
         "skill": "take",
         "level": "1",
-        "material": "condenser_1"
+        "material": "voice_narration_01"
       },
       "access": "premium"
     },
@@ -60318,7 +60318,7 @@
         "drill": "take",
         "skill": "take",
         "level": "1",
-        "material": "condenser_2"
+        "material": "voice_narration_01"
       },
       "access": "premium"
     },
@@ -60328,87 +60328,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/take/sd_take_eff0a6.m4a"
-      },
-      "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
-      "question": "¿Qué le pasa a esta toma?",
-      "options": [
-        {
-          "id": "rain",
-          "label": "Lluvia de fondo"
-        },
-        {
-          "id": "air",
-          "label": "Ruido de ventilación (extractor o aire acondicionado)"
-        },
-        {
-          "id": "distorted",
-          "label": "Voz saturada (distorsión)"
-        },
-        {
-          "id": "clean",
-          "label": "Nada, la toma está limpia"
-        }
-      ],
-      "correct": "clean",
-      "difficulty": "beginner",
-      "explanation": "La toma está limpia: no hay ruidos debajo y la voz tiene sus graves y agudos naturales. Saber reconocer una toma buena es tan importante como detectar un problema.",
-      "tip": "Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.",
-      "tags": {
-        "drill": "take",
-        "skill": "take",
-        "level": "1",
-        "material": "condenser_3"
-      },
-      "access": "premium"
-    },
-    {
-      "id": "SD_TAKE_20",
-      "module": "disenoSonoro",
-      "type": "sd_choice",
-      "audio": {
-        "source": "asset",
-        "path": "assets/sound_design/take/sd_take_03ec99.m4a"
-      },
-      "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
-      "question": "¿Qué le pasa a esta toma?",
-      "options": [
-        {
-          "id": "air",
-          "label": "Ruido de ventilación (extractor o aire acondicionado)"
-        },
-        {
-          "id": "rain",
-          "label": "Lluvia de fondo"
-        },
-        {
-          "id": "wind",
-          "label": "Viento golpeando el micrófono"
-        },
-        {
-          "id": "clean",
-          "label": "Nada, la toma está limpia"
-        }
-      ],
-      "correct": "clean",
-      "difficulty": "beginner",
-      "explanation": "La toma está limpia: no hay ruidos debajo y la voz tiene sus graves y agudos naturales. Saber reconocer una toma buena es tan importante como detectar un problema.",
-      "tip": "Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.",
-      "tags": {
-        "drill": "take",
-        "skill": "take",
-        "level": "1",
-        "material": "condenser_4"
-      },
-      "access": "premium"
-    },
-    {
-      "id": "SD_TAKE_21",
-      "module": "disenoSonoro",
-      "type": "sd_choice",
-      "audio": {
-        "source": "asset",
-        "path": "assets/sound_design/take/sd_take_e0932f.m4a"
+        "path": "assets/sound_design/take/sd_take_f9dce8.m4a"
       },
       "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
       "question": "¿Qué le pasa a esta toma?",
@@ -60422,8 +60342,8 @@
           "label": "Voz retumbante: le sobran graves"
         },
         {
-          "id": "dull",
-          "label": "Voz apagada: le faltan agudos"
+          "id": "air",
+          "label": "Ruido de ventilación (extractor o aire acondicionado)"
         },
         {
           "id": "clean",
@@ -60444,12 +60364,12 @@
       "access": "premium"
     },
     {
-      "id": "SD_TAKE_22",
+      "id": "SD_TAKE_20",
       "module": "disenoSonoro",
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/take/sd_take_cd2877.m4a"
+        "path": "assets/sound_design/take/sd_take_8127ef.m4a"
       },
       "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
       "question": "¿Qué le pasa a esta toma?",
@@ -60484,12 +60404,12 @@
       "access": "premium"
     },
     {
-      "id": "SD_TAKE_23",
+      "id": "SD_TAKE_21",
       "module": "disenoSonoro",
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/take/sd_take_07b0dc.m4a"
+        "path": "assets/sound_design/take/sd_take_7b5164.m4a"
       },
       "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
       "question": "¿Qué le pasa a esta toma?",
@@ -60524,12 +60444,12 @@
       "access": "premium"
     },
     {
-      "id": "SD_TAKE_24",
+      "id": "SD_TAKE_22",
       "module": "disenoSonoro",
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/take/sd_take_15aa51.m4a"
+        "path": "assets/sound_design/take/sd_take_7ea772.m4a"
       },
       "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
       "question": "¿Qué le pasa a esta toma?",
@@ -60543,8 +60463,8 @@
           "label": "Ruido de ventilación (extractor o aire acondicionado)"
         },
         {
-          "id": "distorted",
-          "label": "Voz saturada (distorsión)"
+          "id": "rain",
+          "label": "Lluvia de fondo"
         },
         {
           "id": "clean",
@@ -60564,12 +60484,52 @@
       "access": "premium"
     },
     {
-      "id": "SD_TAKE_25",
+      "id": "SD_TAKE_23",
       "module": "disenoSonoro",
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/take/sd_take_5346b9.m4a"
+        "path": "assets/sound_design/take/sd_take_413bbd.m4a"
+      },
+      "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
+      "question": "¿Qué le pasa a esta toma?",
+      "options": [
+        {
+          "id": "hum",
+          "label": "Ruido eléctrico (zumbido o chillido de equipos)"
+        },
+        {
+          "id": "air",
+          "label": "Ruido de ventilación (extractor o aire acondicionado)"
+        },
+        {
+          "id": "rain",
+          "label": "Lluvia de fondo"
+        },
+        {
+          "id": "clean",
+          "label": "Nada, la toma está limpia"
+        }
+      ],
+      "correct": "hum",
+      "difficulty": "intermediate",
+      "explanation": "Hay ruido eléctrico de computador: un chillido agudo con chasquidos y ráfagas que cambian con la actividad del equipo, repartido en muchas frecuencias. Se cuela por cables mal blindados o tierras compartidas. La ventilación sería un soplido parejo, sin tono ni chasquidos.",
+      "tip": "Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.",
+      "tags": {
+        "drill": "take",
+        "skill": "take",
+        "level": "2",
+        "material": "voice_narration_01"
+      },
+      "access": "premium"
+    },
+    {
+      "id": "SD_TAKE_24",
+      "module": "disenoSonoro",
+      "type": "sd_choice",
+      "audio": {
+        "source": "asset",
+        "path": "assets/sound_design/take/sd_take_363275.m4a"
       },
       "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
       "question": "¿Qué le pasa a esta toma?",
@@ -60604,52 +60564,12 @@
       "access": "premium"
     },
     {
-      "id": "SD_TAKE_26",
+      "id": "SD_TAKE_25",
       "module": "disenoSonoro",
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/take/sd_take_b4378e.m4a"
-      },
-      "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
-      "question": "¿Qué le pasa a esta toma?",
-      "options": [
-        {
-          "id": "hum",
-          "label": "Ruido eléctrico (zumbido o chillido de equipos)"
-        },
-        {
-          "id": "air",
-          "label": "Ruido de ventilación (extractor o aire acondicionado)"
-        },
-        {
-          "id": "rain",
-          "label": "Lluvia de fondo"
-        },
-        {
-          "id": "clean",
-          "label": "Nada, la toma está limpia"
-        }
-      ],
-      "correct": "hum",
-      "difficulty": "intermediate",
-      "explanation": "Hay ruido eléctrico de computador: un chillido agudo con chasquidos y ráfagas que cambian con la actividad del equipo, repartido en muchas frecuencias. Se cuela por cables mal blindados o tierras compartidas. La ventilación sería un soplido parejo, sin tono ni chasquidos.",
-      "tip": "Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.",
-      "tags": {
-        "drill": "take",
-        "skill": "take",
-        "level": "2",
-        "material": "voice_narration_01"
-      },
-      "access": "premium"
-    },
-    {
-      "id": "SD_TAKE_27",
-      "module": "disenoSonoro",
-      "type": "sd_choice",
-      "audio": {
-        "source": "asset",
-        "path": "assets/sound_design/take/sd_take_665c92.m4a"
+        "path": "assets/sound_design/take/sd_take_5346b9.m4a"
       },
       "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
       "question": "¿Qué le pasa a esta toma?",
@@ -60663,8 +60583,8 @@
           "label": "Ruido eléctrico (zumbido o chillido de equipos)"
         },
         {
-          "id": "dull",
-          "label": "Voz apagada: le faltan agudos"
+          "id": "rain",
+          "label": "Lluvia de fondo"
         },
         {
           "id": "clean",
@@ -60685,12 +60605,12 @@
       "access": "premium"
     },
     {
-      "id": "SD_TAKE_28",
+      "id": "SD_TAKE_26",
       "module": "disenoSonoro",
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/take/sd_take_4a9a66.m4a"
+        "path": "assets/sound_design/take/sd_take_061b2d.m4a"
       },
       "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
       "question": "¿Qué le pasa a esta toma?",
@@ -60704,8 +60624,8 @@
           "label": "Ruido eléctrico (zumbido o chillido de equipos)"
         },
         {
-          "id": "dull",
-          "label": "Voz apagada: le faltan agudos"
+          "id": "distorted",
+          "label": "Voz saturada (distorsión)"
         },
         {
           "id": "clean",
@@ -60726,7 +60646,47 @@
       "access": "premium"
     },
     {
-      "id": "SD_TAKE_29",
+      "id": "SD_TAKE_27",
+      "module": "disenoSonoro",
+      "type": "sd_choice",
+      "audio": {
+        "source": "asset",
+        "path": "assets/sound_design/take/sd_take_4a9a66.m4a"
+      },
+      "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
+      "question": "¿Qué le pasa a esta toma?",
+      "options": [
+        {
+          "id": "air",
+          "label": "Ruido de ventilación (extractor o aire acondicionado)"
+        },
+        {
+          "id": "rain",
+          "label": "Lluvia de fondo"
+        },
+        {
+          "id": "distorted",
+          "label": "Voz saturada (distorsión)"
+        },
+        {
+          "id": "clean",
+          "label": "Nada, la toma está limpia"
+        }
+      ],
+      "correct": "air",
+      "difficulty": "intermediate",
+      "explanation": "Hay un ruido continuo de ventilación (un extractor real): un soplido parejo, con el tono del motor. Se nota sobre todo en las pausas. La lluvia tendría gotas, pequeños golpes irregulares.",
+      "tip": "Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.",
+      "tags": {
+        "drill": "take",
+        "skill": "take",
+        "level": "2",
+        "material": "condenser_3"
+      },
+      "access": "premium"
+    },
+    {
+      "id": "SD_TAKE_28",
       "module": "disenoSonoro",
       "type": "sd_choice",
       "audio": {
@@ -60761,12 +60721,12 @@
         "drill": "take",
         "skill": "take",
         "level": "2",
-        "material": "condenser_3"
+        "material": "condenser_4"
       },
       "access": "premium"
     },
     {
-      "id": "SD_TAKE_30",
+      "id": "SD_TAKE_29",
       "module": "disenoSonoro",
       "type": "sd_choice",
       "audio": {
@@ -60777,12 +60737,12 @@
       "question": "¿Qué le pasa a esta toma?",
       "options": [
         {
-          "id": "air",
-          "label": "Ruido de ventilación (extractor o aire acondicionado)"
-        },
-        {
           "id": "rain",
           "label": "Lluvia de fondo"
+        },
+        {
+          "id": "air",
+          "label": "Ruido de ventilación (extractor o aire acondicionado)"
         },
         {
           "id": "dull",
@@ -60793,20 +60753,20 @@
           "label": "Nada, la toma está limpia"
         }
       ],
-      "correct": "air",
+      "correct": "rain",
       "difficulty": "intermediate",
-      "explanation": "Hay un ruido continuo de ventilación (un extractor real): un soplido parejo, con el tono del motor. Se nota sobre todo en las pausas. La lluvia tendría gotas, pequeños golpes irregulares.",
+      "explanation": "Hay lluvia de fondo: un ruido ancho hecho de muchas gotas irregulares. La ventilación sería un soplido parejo, sin gotas.",
       "tip": "Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.",
       "tags": {
         "drill": "take",
         "skill": "take",
         "level": "2",
-        "material": "condenser_4"
+        "material": "voice_narration_01"
       },
       "access": "premium"
     },
     {
-      "id": "SD_TAKE_31",
+      "id": "SD_TAKE_30",
       "module": "disenoSonoro",
       "type": "sd_choice",
       "audio": {
@@ -60841,12 +60801,12 @@
         "drill": "take",
         "skill": "take",
         "level": "2",
-        "material": "voice_narration_01"
+        "material": "condenser_1"
       },
       "access": "premium"
     },
     {
-      "id": "SD_TAKE_32",
+      "id": "SD_TAKE_31",
       "module": "disenoSonoro",
       "type": "sd_choice",
       "audio": {
@@ -60857,36 +60817,36 @@
       "question": "¿Qué le pasa a esta toma?",
       "options": [
         {
-          "id": "rain",
-          "label": "Lluvia de fondo"
-        },
-        {
-          "id": "air",
-          "label": "Ruido de ventilación (extractor o aire acondicionado)"
-        },
-        {
           "id": "wind",
           "label": "Viento golpeando el micrófono"
+        },
+        {
+          "id": "boomy",
+          "label": "Voz retumbante: le sobran graves"
+        },
+        {
+          "id": "rain",
+          "label": "Lluvia de fondo"
         },
         {
           "id": "clean",
           "label": "Nada, la toma está limpia"
         }
       ],
-      "correct": "rain",
+      "correct": "wind",
       "difficulty": "intermediate",
-      "explanation": "Hay lluvia de fondo: un ruido ancho hecho de muchas gotas irregulares. La ventilación sería un soplido parejo, sin gotas.",
+      "explanation": "El viento golpea el micrófono: ráfagas graves e irregulares que retumban y aparecen y desaparecen, incluso en medio de las palabras. Se evita con un protector peludo. Una voz retumbante también suena grave, pero solo cuando la persona habla y sin ráfagas.",
       "tip": "Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.",
       "tags": {
         "drill": "take",
         "skill": "take",
         "level": "2",
-        "material": "condenser_1"
+        "material": "condenser_2"
       },
       "access": "premium"
     },
     {
-      "id": "SD_TAKE_33",
+      "id": "SD_TAKE_32",
       "module": "disenoSonoro",
       "type": "sd_choice",
       "audio": {
@@ -60921,7 +60881,47 @@
         "drill": "take",
         "skill": "take",
         "level": "2",
-        "material": "condenser_2"
+        "material": "condenser_3"
+      },
+      "access": "premium"
+    },
+    {
+      "id": "SD_TAKE_33",
+      "module": "disenoSonoro",
+      "type": "sd_choice",
+      "audio": {
+        "source": "asset",
+        "path": "assets/sound_design/take/sd_take_5c9ab1.m4a"
+      },
+      "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
+      "question": "¿Qué le pasa a esta toma?",
+      "options": [
+        {
+          "id": "dull",
+          "label": "Voz apagada: le faltan agudos"
+        },
+        {
+          "id": "distorted",
+          "label": "Voz saturada (distorsión)"
+        },
+        {
+          "id": "rain",
+          "label": "Lluvia de fondo"
+        },
+        {
+          "id": "clean",
+          "label": "Nada, la toma está limpia"
+        }
+      ],
+      "correct": "dull",
+      "difficulty": "intermediate",
+      "explanation": "A la voz le faltan agudos: suena apagada, como detrás de una tela o con el micrófono mal orientado. No hay distorsión: el sonido es limpio, solo opaco.",
+      "tip": "Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.",
+      "tags": {
+        "drill": "take",
+        "skill": "take",
+        "level": "2",
+        "material": "condenser_4"
       },
       "access": "premium"
     },
@@ -60931,47 +60931,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/take/sd_take_b81760.m4a"
-      },
-      "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
-      "question": "¿Qué le pasa a esta toma?",
-      "options": [
-        {
-          "id": "wind",
-          "label": "Viento golpeando el micrófono"
-        },
-        {
-          "id": "boomy",
-          "label": "Voz retumbante: le sobran graves"
-        },
-        {
-          "id": "dull",
-          "label": "Voz apagada: le faltan agudos"
-        },
-        {
-          "id": "clean",
-          "label": "Nada, la toma está limpia"
-        }
-      ],
-      "correct": "wind",
-      "difficulty": "intermediate",
-      "explanation": "El viento golpea el micrófono: ráfagas graves e irregulares que retumban y aparecen y desaparecen, incluso en medio de las palabras. Se evita con un protector peludo. Una voz retumbante también suena grave, pero solo cuando la persona habla y sin ráfagas.",
-      "tip": "Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.",
-      "tags": {
-        "drill": "take",
-        "skill": "take",
-        "level": "2",
-        "material": "condenser_3"
-      },
-      "access": "premium"
-    },
-    {
-      "id": "SD_TAKE_35",
-      "module": "disenoSonoro",
-      "type": "sd_choice",
-      "audio": {
-        "source": "asset",
-        "path": "assets/sound_design/take/sd_take_9bd34d.m4a"
+        "path": "assets/sound_design/take/sd_take_24bde4.m4a"
       },
       "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
       "question": "¿Qué le pasa a esta toma?",
@@ -61001,57 +60961,17 @@
         "drill": "take",
         "skill": "take",
         "level": "2",
-        "material": "condenser_4"
-      },
-      "access": "premium"
-    },
-    {
-      "id": "SD_TAKE_36",
-      "module": "disenoSonoro",
-      "type": "sd_choice",
-      "audio": {
-        "source": "asset",
-        "path": "assets/sound_design/take/sd_take_ab7183.m4a"
-      },
-      "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
-      "question": "¿Qué le pasa a esta toma?",
-      "options": [
-        {
-          "id": "dull",
-          "label": "Voz apagada: le faltan agudos"
-        },
-        {
-          "id": "distorted",
-          "label": "Voz saturada (distorsión)"
-        },
-        {
-          "id": "boomy",
-          "label": "Voz retumbante: le sobran graves"
-        },
-        {
-          "id": "clean",
-          "label": "Nada, la toma está limpia"
-        }
-      ],
-      "correct": "dull",
-      "difficulty": "intermediate",
-      "explanation": "A la voz le faltan agudos: suena apagada, como detrás de una tela o con el micrófono mal orientado. No hay distorsión: el sonido es limpio, solo opaco.",
-      "tip": "Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.",
-      "tags": {
-        "drill": "take",
-        "skill": "take",
-        "level": "2",
         "material": "voice_narration_01"
       },
       "access": "premium"
     },
     {
-      "id": "SD_TAKE_37",
+      "id": "SD_TAKE_35",
       "module": "disenoSonoro",
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/take/sd_take_614dd8.m4a"
+        "path": "assets/sound_design/take/sd_take_b81760.m4a"
       },
       "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
       "question": "¿Qué le pasa a esta toma?",
@@ -61086,12 +61006,12 @@
       "access": "premium"
     },
     {
-      "id": "SD_TAKE_38",
+      "id": "SD_TAKE_36",
       "module": "disenoSonoro",
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/take/sd_take_4ad6a0.m4a"
+        "path": "assets/sound_design/take/sd_take_9bd34d.m4a"
       },
       "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
       "question": "¿Qué le pasa a esta toma?",
@@ -61126,7 +61046,7 @@
       "access": "premium"
     },
     {
-      "id": "SD_TAKE_39",
+      "id": "SD_TAKE_37",
       "module": "disenoSonoro",
       "type": "sd_choice",
       "audio": {
@@ -61137,16 +61057,96 @@
       "question": "¿Qué le pasa a esta toma?",
       "options": [
         {
-          "id": "wind",
-          "label": "Viento golpeando el micrófono"
+          "id": "air",
+          "label": "Ruido de ventilación (extractor o aire acondicionado)"
+        },
+        {
+          "id": "rain",
+          "label": "Lluvia de fondo"
         },
         {
           "id": "boomy",
           "label": "Voz retumbante: le sobran graves"
         },
         {
+          "id": "clean",
+          "label": "Nada, la toma está limpia"
+        }
+      ],
+      "correct": "clean",
+      "difficulty": "intermediate",
+      "explanation": "La toma está limpia: no hay ruidos debajo y la voz tiene sus graves y agudos naturales. Saber reconocer una toma buena es tan importante como detectar un problema.",
+      "tip": "Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.",
+      "tags": {
+        "drill": "take",
+        "skill": "take",
+        "level": "2",
+        "material": "voice_narration_01"
+      },
+      "access": "premium"
+    },
+    {
+      "id": "SD_TAKE_38",
+      "module": "disenoSonoro",
+      "type": "sd_choice",
+      "audio": {
+        "source": "asset",
+        "path": "assets/sound_design/take/sd_take_c15253.m4a"
+      },
+      "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
+      "question": "¿Qué le pasa a esta toma?",
+      "options": [
+        {
+          "id": "air",
+          "label": "Ruido de ventilación (extractor o aire acondicionado)"
+        },
+        {
+          "id": "rain",
+          "label": "Lluvia de fondo"
+        },
+        {
           "id": "dull",
           "label": "Voz apagada: le faltan agudos"
+        },
+        {
+          "id": "clean",
+          "label": "Nada, la toma está limpia"
+        }
+      ],
+      "correct": "clean",
+      "difficulty": "intermediate",
+      "explanation": "La toma está limpia: no hay ruidos debajo y la voz tiene sus graves y agudos naturales. Saber reconocer una toma buena es tan importante como detectar un problema.",
+      "tip": "Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.",
+      "tags": {
+        "drill": "take",
+        "skill": "take",
+        "level": "2",
+        "material": "voice_narration_01"
+      },
+      "access": "premium"
+    },
+    {
+      "id": "SD_TAKE_39",
+      "module": "disenoSonoro",
+      "type": "sd_choice",
+      "audio": {
+        "source": "asset",
+        "path": "assets/sound_design/take/sd_take_60b0ea.m4a"
+      },
+      "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
+      "question": "¿Qué le pasa a esta toma?",
+      "options": [
+        {
+          "id": "hum",
+          "label": "Ruido eléctrico (zumbido o chillido de equipos)"
+        },
+        {
+          "id": "boomy",
+          "label": "Voz retumbante: le sobran graves"
+        },
+        {
+          "id": "air",
+          "label": "Ruido de ventilación (extractor o aire acondicionado)"
         },
         {
           "id": "clean",
@@ -61171,167 +61171,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/take/sd_take_c15253.m4a"
-      },
-      "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
-      "question": "¿Qué le pasa a esta toma?",
-      "options": [
-        {
-          "id": "air",
-          "label": "Ruido de ventilación (extractor o aire acondicionado)"
-        },
-        {
-          "id": "rain",
-          "label": "Lluvia de fondo"
-        },
-        {
-          "id": "wind",
-          "label": "Viento golpeando el micrófono"
-        },
-        {
-          "id": "clean",
-          "label": "Nada, la toma está limpia"
-        }
-      ],
-      "correct": "clean",
-      "difficulty": "intermediate",
-      "explanation": "La toma está limpia: no hay ruidos debajo y la voz tiene sus graves y agudos naturales. Saber reconocer una toma buena es tan importante como detectar un problema.",
-      "tip": "Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.",
-      "tags": {
-        "drill": "take",
-        "skill": "take",
-        "level": "2",
-        "material": "condenser_1"
-      },
-      "access": "premium"
-    },
-    {
-      "id": "SD_TAKE_41",
-      "module": "disenoSonoro",
-      "type": "sd_choice",
-      "audio": {
-        "source": "asset",
-        "path": "assets/sound_design/take/sd_take_60b0ea.m4a"
-      },
-      "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
-      "question": "¿Qué le pasa a esta toma?",
-      "options": [
-        {
-          "id": "distorted",
-          "label": "Voz saturada (distorsión)"
-        },
-        {
-          "id": "dull",
-          "label": "Voz apagada: le faltan agudos"
-        },
-        {
-          "id": "air",
-          "label": "Ruido de ventilación (extractor o aire acondicionado)"
-        },
-        {
-          "id": "clean",
-          "label": "Nada, la toma está limpia"
-        }
-      ],
-      "correct": "clean",
-      "difficulty": "intermediate",
-      "explanation": "La toma está limpia: no hay ruidos debajo y la voz tiene sus graves y agudos naturales. Saber reconocer una toma buena es tan importante como detectar un problema.",
-      "tip": "Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.",
-      "tags": {
-        "drill": "take",
-        "skill": "take",
-        "level": "2",
-        "material": "condenser_2"
-      },
-      "access": "premium"
-    },
-    {
-      "id": "SD_TAKE_42",
-      "module": "disenoSonoro",
-      "type": "sd_choice",
-      "audio": {
-        "source": "asset",
-        "path": "assets/sound_design/take/sd_take_eff0a6.m4a"
-      },
-      "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
-      "question": "¿Qué le pasa a esta toma?",
-      "options": [
-        {
-          "id": "hum",
-          "label": "Ruido eléctrico (zumbido o chillido de equipos)"
-        },
-        {
-          "id": "boomy",
-          "label": "Voz retumbante: le sobran graves"
-        },
-        {
-          "id": "distorted",
-          "label": "Voz saturada (distorsión)"
-        },
-        {
-          "id": "clean",
-          "label": "Nada, la toma está limpia"
-        }
-      ],
-      "correct": "clean",
-      "difficulty": "intermediate",
-      "explanation": "La toma está limpia: no hay ruidos debajo y la voz tiene sus graves y agudos naturales. Saber reconocer una toma buena es tan importante como detectar un problema.",
-      "tip": "Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.",
-      "tags": {
-        "drill": "take",
-        "skill": "take",
-        "level": "2",
-        "material": "condenser_3"
-      },
-      "access": "premium"
-    },
-    {
-      "id": "SD_TAKE_43",
-      "module": "disenoSonoro",
-      "type": "sd_choice",
-      "audio": {
-        "source": "asset",
-        "path": "assets/sound_design/take/sd_take_03ec99.m4a"
-      },
-      "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
-      "question": "¿Qué le pasa a esta toma?",
-      "options": [
-        {
-          "id": "dull",
-          "label": "Voz apagada: le faltan agudos"
-        },
-        {
-          "id": "distorted",
-          "label": "Voz saturada (distorsión)"
-        },
-        {
-          "id": "air",
-          "label": "Ruido de ventilación (extractor o aire acondicionado)"
-        },
-        {
-          "id": "clean",
-          "label": "Nada, la toma está limpia"
-        }
-      ],
-      "correct": "clean",
-      "difficulty": "intermediate",
-      "explanation": "La toma está limpia: no hay ruidos debajo y la voz tiene sus graves y agudos naturales. Saber reconocer una toma buena es tan importante como detectar un problema.",
-      "tip": "Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.",
-      "tags": {
-        "drill": "take",
-        "skill": "take",
-        "level": "2",
-        "material": "condenser_4"
-      },
-      "access": "premium"
-    },
-    {
-      "id": "SD_TAKE_44",
-      "module": "disenoSonoro",
-      "type": "sd_choice",
-      "audio": {
-        "source": "asset",
-        "path": "assets/sound_design/take/sd_take_61dbd0.m4a"
+        "path": "assets/sound_design/take/sd_take_a6c5a7.m4a"
       },
       "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
       "question": "¿Qué le pasa a esta toma?",
@@ -61367,12 +61207,12 @@
       "access": "premium"
     },
     {
-      "id": "SD_TAKE_45",
+      "id": "SD_TAKE_41",
       "module": "disenoSonoro",
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/take/sd_take_813920.m4a"
+        "path": "assets/sound_design/take/sd_take_71f5a8.m4a"
       },
       "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
       "question": "¿Qué le pasa a esta toma?",
@@ -61386,8 +61226,8 @@
           "label": "Voz retumbante: le sobran graves"
         },
         {
-          "id": "rain",
-          "label": "Lluvia de fondo"
+          "id": "distorted",
+          "label": "Voz saturada (distorsión)"
         },
         {
           "id": "clean",
@@ -61407,12 +61247,12 @@
       "access": "premium"
     },
     {
-      "id": "SD_TAKE_46",
+      "id": "SD_TAKE_42",
       "module": "disenoSonoro",
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/take/sd_take_740a5f.m4a"
+        "path": "assets/sound_design/take/sd_take_e671c4.m4a"
       },
       "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
       "question": "¿Qué le pasa a esta toma?",
@@ -61447,12 +61287,12 @@
       "access": "premium"
     },
     {
-      "id": "SD_TAKE_47",
+      "id": "SD_TAKE_43",
       "module": "disenoSonoro",
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/take/sd_take_cd838e.m4a"
+        "path": "assets/sound_design/take/sd_take_cb85d2.m4a"
       },
       "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
       "question": "¿Qué le pasa a esta toma?",
@@ -61466,8 +61306,8 @@
           "label": "Ruido de ventilación (extractor o aire acondicionado)"
         },
         {
-          "id": "rain",
-          "label": "Lluvia de fondo"
+          "id": "wind",
+          "label": "Viento golpeando el micrófono"
         },
         {
           "id": "clean",
@@ -61487,12 +61327,12 @@
       "access": "premium"
     },
     {
-      "id": "SD_TAKE_48",
+      "id": "SD_TAKE_44",
       "module": "disenoSonoro",
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/take/sd_take_1fd10e.m4a"
+        "path": "assets/sound_design/take/sd_take_813920.m4a"
       },
       "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
       "question": "¿Qué le pasa a esta toma?",
@@ -61528,12 +61368,12 @@
       "access": "premium"
     },
     {
-      "id": "SD_TAKE_49",
+      "id": "SD_TAKE_45",
       "module": "disenoSonoro",
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/take/sd_take_d110e4.m4a"
+        "path": "assets/sound_design/take/sd_take_ae6398.m4a"
       },
       "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
       "question": "¿Qué le pasa a esta toma?",
@@ -61547,8 +61387,8 @@
           "label": "Ruido eléctrico (zumbido o chillido de equipos)"
         },
         {
-          "id": "air",
-          "label": "Ruido de ventilación (extractor o aire acondicionado)"
+          "id": "rain",
+          "label": "Lluvia de fondo"
         },
         {
           "id": "clean",
@@ -61569,12 +61409,12 @@
       "access": "premium"
     },
     {
-      "id": "SD_TAKE_50",
+      "id": "SD_TAKE_46",
       "module": "disenoSonoro",
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/take/sd_take_d1b285.m4a"
+        "path": "assets/sound_design/take/sd_take_cd838e.m4a"
       },
       "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
       "question": "¿Qué le pasa a esta toma?",
@@ -61588,8 +61428,8 @@
           "label": "Lluvia de fondo"
         },
         {
-          "id": "distorted",
-          "label": "Voz saturada (distorsión)"
+          "id": "boomy",
+          "label": "Voz retumbante: le sobran graves"
         },
         {
           "id": "clean",
@@ -61609,12 +61449,12 @@
       "access": "premium"
     },
     {
-      "id": "SD_TAKE_51",
+      "id": "SD_TAKE_47",
       "module": "disenoSonoro",
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/take/sd_take_d3a914.m4a"
+        "path": "assets/sound_design/take/sd_take_f1c5dc.m4a"
       },
       "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
       "question": "¿Qué le pasa a esta toma?",
@@ -61628,8 +61468,8 @@
           "label": "Lluvia de fondo"
         },
         {
-          "id": "boomy",
-          "label": "Voz retumbante: le sobran graves"
+          "id": "wind",
+          "label": "Viento golpeando el micrófono"
         },
         {
           "id": "clean",
@@ -61649,12 +61489,12 @@
       "access": "premium"
     },
     {
-      "id": "SD_TAKE_52",
+      "id": "SD_TAKE_48",
       "module": "disenoSonoro",
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/take/sd_take_1ce9f2.m4a"
+        "path": "assets/sound_design/take/sd_take_458bb7.m4a"
       },
       "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
       "question": "¿Qué le pasa a esta toma?",
@@ -61668,8 +61508,8 @@
           "label": "Ruido de ventilación (extractor o aire acondicionado)"
         },
         {
-          "id": "boomy",
-          "label": "Voz retumbante: le sobran graves"
+          "id": "hum",
+          "label": "Ruido eléctrico (zumbido o chillido de equipos)"
         },
         {
           "id": "clean",
@@ -61689,12 +61529,12 @@
       "access": "premium"
     },
     {
-      "id": "SD_TAKE_53",
+      "id": "SD_TAKE_49",
       "module": "disenoSonoro",
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/take/sd_take_8e57d5.m4a"
+        "path": "assets/sound_design/take/sd_take_68c3bd.m4a"
       },
       "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
       "question": "¿Qué le pasa a esta toma?",
@@ -61708,8 +61548,8 @@
           "label": "Ruido de ventilación (extractor o aire acondicionado)"
         },
         {
-          "id": "dull",
-          "label": "Voz apagada: le faltan agudos"
+          "id": "wind",
+          "label": "Viento golpeando el micrófono"
         },
         {
           "id": "clean",
@@ -61729,7 +61569,127 @@
       "access": "premium"
     },
     {
-      "id": "SD_TAKE_54",
+      "id": "SD_TAKE_50",
+      "module": "disenoSonoro",
+      "type": "sd_choice",
+      "audio": {
+        "source": "asset",
+        "path": "assets/sound_design/take/sd_take_cc136a.m4a"
+      },
+      "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
+      "question": "¿Qué le pasa a esta toma?",
+      "options": [
+        {
+          "id": "wind",
+          "label": "Viento golpeando el micrófono"
+        },
+        {
+          "id": "boomy",
+          "label": "Voz retumbante: le sobran graves"
+        },
+        {
+          "id": "air",
+          "label": "Ruido de ventilación (extractor o aire acondicionado)"
+        },
+        {
+          "id": "clean",
+          "label": "Nada, la toma está limpia"
+        }
+      ],
+      "correct": "wind",
+      "difficulty": "advanced",
+      "explanation": "El viento golpea el micrófono: ráfagas graves e irregulares que retumban y aparecen y desaparecen, incluso en medio de las palabras. Se evita con un protector peludo. Una voz retumbante también suena grave, pero solo cuando la persona habla y sin ráfagas.",
+      "tip": "Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.",
+      "tags": {
+        "drill": "take",
+        "skill": "take",
+        "level": "3",
+        "material": "voice_narration_01"
+      },
+      "access": "premium"
+    },
+    {
+      "id": "SD_TAKE_51",
+      "module": "disenoSonoro",
+      "type": "sd_choice",
+      "audio": {
+        "source": "asset",
+        "path": "assets/sound_design/take/sd_take_99392a.m4a"
+      },
+      "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
+      "question": "¿Qué le pasa a esta toma?",
+      "options": [
+        {
+          "id": "wind",
+          "label": "Viento golpeando el micrófono"
+        },
+        {
+          "id": "boomy",
+          "label": "Voz retumbante: le sobran graves"
+        },
+        {
+          "id": "air",
+          "label": "Ruido de ventilación (extractor o aire acondicionado)"
+        },
+        {
+          "id": "clean",
+          "label": "Nada, la toma está limpia"
+        }
+      ],
+      "correct": "wind",
+      "difficulty": "advanced",
+      "explanation": "El viento golpea el micrófono: ráfagas graves e irregulares que retumban y aparecen y desaparecen, incluso en medio de las palabras. Se evita con un protector peludo. Una voz retumbante también suena grave, pero solo cuando la persona habla y sin ráfagas.",
+      "tip": "Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.",
+      "tags": {
+        "drill": "take",
+        "skill": "take",
+        "level": "3",
+        "material": "condenser_1"
+      },
+      "access": "premium"
+    },
+    {
+      "id": "SD_TAKE_52",
+      "module": "disenoSonoro",
+      "type": "sd_choice",
+      "audio": {
+        "source": "asset",
+        "path": "assets/sound_design/take/sd_take_971be7.m4a"
+      },
+      "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
+      "question": "¿Qué le pasa a esta toma?",
+      "options": [
+        {
+          "id": "dull",
+          "label": "Voz apagada: le faltan agudos"
+        },
+        {
+          "id": "distorted",
+          "label": "Voz saturada (distorsión)"
+        },
+        {
+          "id": "hum",
+          "label": "Ruido eléctrico (zumbido o chillido de equipos)"
+        },
+        {
+          "id": "clean",
+          "label": "Nada, la toma está limpia"
+        }
+      ],
+      "correct": "dull",
+      "difficulty": "advanced",
+      "explanation": "A la voz le faltan agudos: suena apagada, como detrás de una tela o con el micrófono mal orientado. No hay distorsión: el sonido es limpio, solo opaco.",
+      "tip": "Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.",
+      "tags": {
+        "drill": "take",
+        "skill": "take",
+        "level": "3",
+        "material": "condenser_2"
+      },
+      "access": "premium"
+    },
+    {
+      "id": "SD_TAKE_53",
       "module": "disenoSonoro",
       "type": "sd_choice",
       "audio": {
@@ -61740,136 +61700,16 @@
       "question": "¿Qué le pasa a esta toma?",
       "options": [
         {
-          "id": "wind",
-          "label": "Viento golpeando el micrófono"
-        },
-        {
-          "id": "boomy",
-          "label": "Voz retumbante: le sobran graves"
+          "id": "dull",
+          "label": "Voz apagada: le faltan agudos"
         },
         {
           "id": "distorted",
           "label": "Voz saturada (distorsión)"
         },
-        {
-          "id": "clean",
-          "label": "Nada, la toma está limpia"
-        }
-      ],
-      "correct": "wind",
-      "difficulty": "advanced",
-      "explanation": "El viento golpea el micrófono: ráfagas graves e irregulares que retumban y aparecen y desaparecen, incluso en medio de las palabras. Se evita con un protector peludo. Una voz retumbante también suena grave, pero solo cuando la persona habla y sin ráfagas.",
-      "tip": "Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.",
-      "tags": {
-        "drill": "take",
-        "skill": "take",
-        "level": "3",
-        "material": "voice_narration_01"
-      },
-      "access": "premium"
-    },
-    {
-      "id": "SD_TAKE_55",
-      "module": "disenoSonoro",
-      "type": "sd_choice",
-      "audio": {
-        "source": "asset",
-        "path": "assets/sound_design/take/sd_take_7635fd.m4a"
-      },
-      "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
-      "question": "¿Qué le pasa a esta toma?",
-      "options": [
         {
           "id": "wind",
           "label": "Viento golpeando el micrófono"
-        },
-        {
-          "id": "boomy",
-          "label": "Voz retumbante: le sobran graves"
-        },
-        {
-          "id": "dull",
-          "label": "Voz apagada: le faltan agudos"
-        },
-        {
-          "id": "clean",
-          "label": "Nada, la toma está limpia"
-        }
-      ],
-      "correct": "wind",
-      "difficulty": "advanced",
-      "explanation": "El viento golpea el micrófono: ráfagas graves e irregulares que retumban y aparecen y desaparecen, incluso en medio de las palabras. Se evita con un protector peludo. Una voz retumbante también suena grave, pero solo cuando la persona habla y sin ráfagas.",
-      "tip": "Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.",
-      "tags": {
-        "drill": "take",
-        "skill": "take",
-        "level": "3",
-        "material": "condenser_1"
-      },
-      "access": "premium"
-    },
-    {
-      "id": "SD_TAKE_56",
-      "module": "disenoSonoro",
-      "type": "sd_choice",
-      "audio": {
-        "source": "asset",
-        "path": "assets/sound_design/take/sd_take_549349.m4a"
-      },
-      "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
-      "question": "¿Qué le pasa a esta toma?",
-      "options": [
-        {
-          "id": "dull",
-          "label": "Voz apagada: le faltan agudos"
-        },
-        {
-          "id": "distorted",
-          "label": "Voz saturada (distorsión)"
-        },
-        {
-          "id": "rain",
-          "label": "Lluvia de fondo"
-        },
-        {
-          "id": "clean",
-          "label": "Nada, la toma está limpia"
-        }
-      ],
-      "correct": "dull",
-      "difficulty": "advanced",
-      "explanation": "A la voz le faltan agudos: suena apagada, como detrás de una tela o con el micrófono mal orientado. No hay distorsión: el sonido es limpio, solo opaco.",
-      "tip": "Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.",
-      "tags": {
-        "drill": "take",
-        "skill": "take",
-        "level": "3",
-        "material": "condenser_2"
-      },
-      "access": "premium"
-    },
-    {
-      "id": "SD_TAKE_57",
-      "module": "disenoSonoro",
-      "type": "sd_choice",
-      "audio": {
-        "source": "asset",
-        "path": "assets/sound_design/take/sd_take_2c869e.m4a"
-      },
-      "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
-      "question": "¿Qué le pasa a esta toma?",
-      "options": [
-        {
-          "id": "dull",
-          "label": "Voz apagada: le faltan agudos"
-        },
-        {
-          "id": "distorted",
-          "label": "Voz saturada (distorsión)"
-        },
-        {
-          "id": "rain",
-          "label": "Lluvia de fondo"
         },
         {
           "id": "clean",
@@ -61889,12 +61729,12 @@
       "access": "premium"
     },
     {
-      "id": "SD_TAKE_58",
+      "id": "SD_TAKE_54",
       "module": "disenoSonoro",
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/take/sd_take_2a96ea.m4a"
+        "path": "assets/sound_design/take/sd_take_9d39dd.m4a"
       },
       "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
       "question": "¿Qué le pasa a esta toma?",
@@ -61908,8 +61748,8 @@
           "label": "Voz apagada: le faltan agudos"
         },
         {
-          "id": "air",
-          "label": "Ruido de ventilación (extractor o aire acondicionado)"
+          "id": "boomy",
+          "label": "Voz retumbante: le sobran graves"
         },
         {
           "id": "clean",
@@ -61929,12 +61769,12 @@
       "access": "premium"
     },
     {
-      "id": "SD_TAKE_59",
+      "id": "SD_TAKE_55",
       "module": "disenoSonoro",
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/take/sd_take_b021cd.m4a"
+        "path": "assets/sound_design/take/sd_take_1cd092.m4a"
       },
       "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
       "question": "¿Qué le pasa a esta toma?",
@@ -61969,172 +61809,12 @@
       "access": "premium"
     },
     {
-      "id": "SD_TAKE_60",
+      "id": "SD_TAKE_56",
       "module": "disenoSonoro",
       "type": "sd_choice",
       "audio": {
         "source": "asset",
         "path": "assets/sound_design/take/sd_take_751db9.m4a"
-      },
-      "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
-      "question": "¿Qué le pasa a esta toma?",
-      "options": [
-        {
-          "id": "distorted",
-          "label": "Voz saturada (distorsión)"
-        },
-        {
-          "id": "dull",
-          "label": "Voz apagada: le faltan agudos"
-        },
-        {
-          "id": "air",
-          "label": "Ruido de ventilación (extractor o aire acondicionado)"
-        },
-        {
-          "id": "clean",
-          "label": "Nada, la toma está limpia"
-        }
-      ],
-      "correct": "clean",
-      "difficulty": "advanced",
-      "explanation": "La toma está limpia: no hay ruidos debajo y la voz tiene sus graves y agudos naturales. Saber reconocer una toma buena es tan importante como detectar un problema.",
-      "tip": "Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.",
-      "tags": {
-        "drill": "take",
-        "skill": "take",
-        "level": "3",
-        "material": "voice_narration_01"
-      },
-      "access": "premium"
-    },
-    {
-      "id": "SD_TAKE_61",
-      "module": "disenoSonoro",
-      "type": "sd_choice",
-      "audio": {
-        "source": "asset",
-        "path": "assets/sound_design/take/sd_take_c15253.m4a"
-      },
-      "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
-      "question": "¿Qué le pasa a esta toma?",
-      "options": [
-        {
-          "id": "distorted",
-          "label": "Voz saturada (distorsión)"
-        },
-        {
-          "id": "dull",
-          "label": "Voz apagada: le faltan agudos"
-        },
-        {
-          "id": "rain",
-          "label": "Lluvia de fondo"
-        },
-        {
-          "id": "clean",
-          "label": "Nada, la toma está limpia"
-        }
-      ],
-      "correct": "clean",
-      "difficulty": "advanced",
-      "explanation": "La toma está limpia: no hay ruidos debajo y la voz tiene sus graves y agudos naturales. Saber reconocer una toma buena es tan importante como detectar un problema.",
-      "tip": "Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.",
-      "tags": {
-        "drill": "take",
-        "skill": "take",
-        "level": "3",
-        "material": "condenser_1"
-      },
-      "access": "premium"
-    },
-    {
-      "id": "SD_TAKE_62",
-      "module": "disenoSonoro",
-      "type": "sd_choice",
-      "audio": {
-        "source": "asset",
-        "path": "assets/sound_design/take/sd_take_60b0ea.m4a"
-      },
-      "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
-      "question": "¿Qué le pasa a esta toma?",
-      "options": [
-        {
-          "id": "distorted",
-          "label": "Voz saturada (distorsión)"
-        },
-        {
-          "id": "dull",
-          "label": "Voz apagada: le faltan agudos"
-        },
-        {
-          "id": "wind",
-          "label": "Viento golpeando el micrófono"
-        },
-        {
-          "id": "clean",
-          "label": "Nada, la toma está limpia"
-        }
-      ],
-      "correct": "clean",
-      "difficulty": "advanced",
-      "explanation": "La toma está limpia: no hay ruidos debajo y la voz tiene sus graves y agudos naturales. Saber reconocer una toma buena es tan importante como detectar un problema.",
-      "tip": "Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.",
-      "tags": {
-        "drill": "take",
-        "skill": "take",
-        "level": "3",
-        "material": "condenser_2"
-      },
-      "access": "premium"
-    },
-    {
-      "id": "SD_TAKE_63",
-      "module": "disenoSonoro",
-      "type": "sd_choice",
-      "audio": {
-        "source": "asset",
-        "path": "assets/sound_design/take/sd_take_eff0a6.m4a"
-      },
-      "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
-      "question": "¿Qué le pasa a esta toma?",
-      "options": [
-        {
-          "id": "rain",
-          "label": "Lluvia de fondo"
-        },
-        {
-          "id": "air",
-          "label": "Ruido de ventilación (extractor o aire acondicionado)"
-        },
-        {
-          "id": "boomy",
-          "label": "Voz retumbante: le sobran graves"
-        },
-        {
-          "id": "clean",
-          "label": "Nada, la toma está limpia"
-        }
-      ],
-      "correct": "clean",
-      "difficulty": "advanced",
-      "explanation": "La toma está limpia: no hay ruidos debajo y la voz tiene sus graves y agudos naturales. Saber reconocer una toma buena es tan importante como detectar un problema.",
-      "tip": "Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.",
-      "tags": {
-        "drill": "take",
-        "skill": "take",
-        "level": "3",
-        "material": "condenser_3"
-      },
-      "access": "premium"
-    },
-    {
-      "id": "SD_TAKE_64",
-      "module": "disenoSonoro",
-      "type": "sd_choice",
-      "audio": {
-        "source": "asset",
-        "path": "assets/sound_design/take/sd_take_03ec99.m4a"
       },
       "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
       "question": "¿Qué le pasa a esta toma?",
@@ -62164,7 +61844,251 @@
         "drill": "take",
         "skill": "take",
         "level": "3",
-        "material": "condenser_4"
+        "material": "voice_narration_01"
+      },
+      "access": "premium"
+    },
+    {
+      "id": "SD_TAKE_57",
+      "module": "disenoSonoro",
+      "type": "sd_choice",
+      "audio": {
+        "source": "asset",
+        "path": "assets/sound_design/take/sd_take_c15253.m4a"
+      },
+      "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
+      "question": "¿Qué le pasa a esta toma?",
+      "options": [
+        {
+          "id": "hum",
+          "label": "Ruido eléctrico (zumbido o chillido de equipos)"
+        },
+        {
+          "id": "boomy",
+          "label": "Voz retumbante: le sobran graves"
+        },
+        {
+          "id": "dull",
+          "label": "Voz apagada: le faltan agudos"
+        },
+        {
+          "id": "clean",
+          "label": "Nada, la toma está limpia"
+        }
+      ],
+      "correct": "clean",
+      "difficulty": "advanced",
+      "explanation": "La toma está limpia: no hay ruidos debajo y la voz tiene sus graves y agudos naturales. Saber reconocer una toma buena es tan importante como detectar un problema.",
+      "tip": "Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.",
+      "tags": {
+        "drill": "take",
+        "skill": "take",
+        "level": "3",
+        "material": "voice_narration_01"
+      },
+      "access": "premium"
+    },
+    {
+      "id": "SD_TAKE_58",
+      "module": "disenoSonoro",
+      "type": "sd_choice",
+      "audio": {
+        "source": "asset",
+        "path": "assets/sound_design/take/sd_take_60b0ea.m4a"
+      },
+      "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
+      "question": "¿Qué le pasa a esta toma?",
+      "options": [
+        {
+          "id": "wind",
+          "label": "Viento golpeando el micrófono"
+        },
+        {
+          "id": "boomy",
+          "label": "Voz retumbante: le sobran graves"
+        },
+        {
+          "id": "dull",
+          "label": "Voz apagada: le faltan agudos"
+        },
+        {
+          "id": "clean",
+          "label": "Nada, la toma está limpia"
+        }
+      ],
+      "correct": "clean",
+      "difficulty": "advanced",
+      "explanation": "La toma está limpia: no hay ruidos debajo y la voz tiene sus graves y agudos naturales. Saber reconocer una toma buena es tan importante como detectar un problema.",
+      "tip": "Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.",
+      "tags": {
+        "drill": "take",
+        "skill": "take",
+        "level": "3",
+        "material": "voice_narration_01"
+      },
+      "access": "premium"
+    },
+    {
+      "id": "SD_TAKE_59",
+      "module": "disenoSonoro",
+      "type": "sd_choice",
+      "audio": {
+        "source": "asset",
+        "path": "assets/sound_design/take/sd_take_2a96ea.m4a"
+      },
+      "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
+      "question": "¿Qué le pasa a esta toma?",
+      "options": [
+        {
+          "id": "hum",
+          "label": "Ruido eléctrico (zumbido o chillido de equipos)"
+        },
+        {
+          "id": "boomy",
+          "label": "Voz retumbante: le sobran graves"
+        },
+        {
+          "id": "wind",
+          "label": "Viento golpeando el micrófono"
+        },
+        {
+          "id": "clean",
+          "label": "Nada, la toma está limpia"
+        }
+      ],
+      "correct": "hum",
+      "difficulty": "advanced",
+      "explanation": "Hay un zumbido eléctrico real, muy bajo, que se coló durante la grabación: un tono grave y constante (alrededor de 120 Hz) que se nota en las pausas, cuando nadie habla. Así aparecen en la vida real: sutiles, y hay que buscarlos con audífonos antes de dar una toma por buena. La voz retumbante también suena grave, pero solo cuando la persona habla.",
+      "tip": "Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.",
+      "tags": {
+        "drill": "take",
+        "skill": "take",
+        "level": "3",
+        "material": "condenser_1",
+        "playback": "full"
+      },
+      "access": "premium"
+    },
+    {
+      "id": "SD_TAKE_60",
+      "module": "disenoSonoro",
+      "type": "sd_choice",
+      "audio": {
+        "source": "asset",
+        "path": "assets/sound_design/take/sd_take_b021cd.m4a"
+      },
+      "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
+      "question": "¿Qué le pasa a esta toma?",
+      "options": [
+        {
+          "id": "hum",
+          "label": "Ruido eléctrico (zumbido o chillido de equipos)"
+        },
+        {
+          "id": "boomy",
+          "label": "Voz retumbante: le sobran graves"
+        },
+        {
+          "id": "dull",
+          "label": "Voz apagada: le faltan agudos"
+        },
+        {
+          "id": "clean",
+          "label": "Nada, la toma está limpia"
+        }
+      ],
+      "correct": "hum",
+      "difficulty": "advanced",
+      "explanation": "Hay un zumbido eléctrico real, muy bajo, que se coló durante la grabación: un tono grave y constante (alrededor de 120 Hz) que se nota en las pausas, cuando nadie habla. Así aparecen en la vida real: sutiles, y hay que buscarlos con audífonos antes de dar una toma por buena. La voz retumbante también suena grave, pero solo cuando la persona habla.",
+      "tip": "Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.",
+      "tags": {
+        "drill": "take",
+        "skill": "take",
+        "level": "3",
+        "material": "condenser_2",
+        "playback": "full"
+      },
+      "access": "premium"
+    },
+    {
+      "id": "SD_TAKE_61",
+      "module": "disenoSonoro",
+      "type": "sd_choice",
+      "audio": {
+        "source": "asset",
+        "path": "assets/sound_design/take/sd_take_0926e4.m4a"
+      },
+      "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
+      "question": "¿Qué le pasa a esta toma?",
+      "options": [
+        {
+          "id": "hum",
+          "label": "Ruido eléctrico (zumbido o chillido de equipos)"
+        },
+        {
+          "id": "boomy",
+          "label": "Voz retumbante: le sobran graves"
+        },
+        {
+          "id": "wind",
+          "label": "Viento golpeando el micrófono"
+        },
+        {
+          "id": "clean",
+          "label": "Nada, la toma está limpia"
+        }
+      ],
+      "correct": "hum",
+      "difficulty": "advanced",
+      "explanation": "Hay un zumbido eléctrico real, muy bajo, que se coló durante la grabación: un tono grave y constante (alrededor de 120 Hz) que se nota en las pausas, cuando nadie habla. Así aparecen en la vida real: sutiles, y hay que buscarlos con audífonos antes de dar una toma por buena. La voz retumbante también suena grave, pero solo cuando la persona habla.",
+      "tip": "Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.",
+      "tags": {
+        "drill": "take",
+        "skill": "take",
+        "level": "3",
+        "material": "condenser_3",
+        "playback": "full"
+      },
+      "access": "premium"
+    },
+    {
+      "id": "SD_TAKE_62",
+      "module": "disenoSonoro",
+      "type": "sd_choice",
+      "audio": {
+        "source": "asset",
+        "path": "assets/sound_design/take/sd_take_bf6bd3.m4a"
+      },
+      "intro": "Una toma de diálogo recién grabada. Escúchala como sonidista.",
+      "question": "¿Qué le pasa a esta toma?",
+      "options": [
+        {
+          "id": "hum",
+          "label": "Ruido eléctrico (zumbido o chillido de equipos)"
+        },
+        {
+          "id": "boomy",
+          "label": "Voz retumbante: le sobran graves"
+        },
+        {
+          "id": "dull",
+          "label": "Voz apagada: le faltan agudos"
+        },
+        {
+          "id": "clean",
+          "label": "Nada, la toma está limpia"
+        }
+      ],
+      "correct": "hum",
+      "difficulty": "advanced",
+      "explanation": "Hay un zumbido eléctrico real, muy bajo, que se coló durante la grabación: un tono grave y constante (alrededor de 120 Hz) que se nota en las pausas, cuando nadie habla. Así aparecen en la vida real: sutiles, y hay que buscarlos con audífonos antes de dar una toma por buena. La voz retumbante también suena grave, pero solo cuando la persona habla.",
+      "tip": "Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.",
+      "tags": {
+        "drill": "take",
+        "skill": "take",
+        "level": "3",
+        "material": "condenser_4",
+        "playback": "full"
       },
       "access": "premium"
     },
@@ -62174,7 +62098,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/distance/sd_distance_01f96a.m4a"
+        "path": "assets/sound_design/distance/sd_distance_318371.m4a"
       },
       "intro": "Una narración grabada en una sala. Escucha la voz y lo que queda detrás.",
       "question": "¿A qué distancia está el micrófono de la voz?",
@@ -62207,7 +62131,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/distance/sd_distance_0b5583.m4a"
+        "path": "assets/sound_design/distance/sd_distance_aa8ef2.m4a"
       },
       "intro": "Una narración grabada en una sala. Escucha la voz y lo que queda detrás.",
       "question": "¿A qué distancia está el micrófono de la voz?",
@@ -62240,7 +62164,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/distance/sd_distance_9bcac7.m4a"
+        "path": "assets/sound_design/distance/sd_distance_99a265.m4a"
       },
       "intro": "Una narración grabada en una sala. Escucha la voz y lo que queda detrás.",
       "question": "¿A qué distancia está el micrófono de la voz?",
@@ -62273,7 +62197,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/distance/sd_distance_f97c77.m4a"
+        "path": "assets/sound_design/distance/sd_distance_c608f4.m4a"
       },
       "intro": "Una narración grabada en una sala. Escucha la voz y lo que queda detrás.",
       "question": "¿A qué distancia está el micrófono de la voz?",
@@ -62306,7 +62230,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/distance/sd_distance_aa40d1.m4a"
+        "path": "assets/sound_design/distance/sd_distance_4ebe98.m4a"
       },
       "intro": "Una narración grabada en una sala. Escucha la voz y lo que queda detrás.",
       "question": "¿A qué distancia está el micrófono de la voz?",
@@ -62339,7 +62263,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/distance/sd_distance_dcfe9b.m4a"
+        "path": "assets/sound_design/distance/sd_distance_519c72.m4a"
       },
       "intro": "Una narración grabada en una sala. Escucha la voz y lo que queda detrás.",
       "question": "¿A qué distancia está el micrófono de la voz?",
@@ -62372,7 +62296,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/distance/sd_distance_9ba90c.m4a"
+        "path": "assets/sound_design/distance/sd_distance_01f96a.m4a"
       },
       "intro": "Una narración grabada en una sala. Escucha la voz y lo que queda detrás.",
       "question": "¿A qué distancia está el micrófono de la voz?",
@@ -62405,7 +62329,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/distance/sd_distance_c038db.m4a"
+        "path": "assets/sound_design/distance/sd_distance_0b5583.m4a"
       },
       "intro": "Una narración grabada en una sala. Escucha la voz y lo que queda detrás.",
       "question": "¿A qué distancia está el micrófono de la voz?",
@@ -62438,7 +62362,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/distance/sd_distance_00977c.m4a"
+        "path": "assets/sound_design/distance/sd_distance_9bcac7.m4a"
       },
       "intro": "Una narración grabada en una sala. Escucha la voz y lo que queda detrás.",
       "question": "¿A qué distancia está el micrófono de la voz?",
@@ -62471,7 +62395,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/distance/sd_distance_7d1f38.m4a"
+        "path": "assets/sound_design/distance/sd_distance_f97c77.m4a"
       },
       "intro": "Una narración grabada en una sala. Escucha la voz y lo que queda detrás.",
       "question": "¿A qué distancia está el micrófono de la voz?",
@@ -62504,7 +62428,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/distance/sd_distance_01f96a.m4a"
+        "path": "assets/sound_design/distance/sd_distance_318371.m4a"
       },
       "intro": "Una narración grabada en una sala. Escucha la voz y lo que queda detrás.",
       "question": "¿A qué distancia está el micrófono de la voz?",
@@ -62541,7 +62465,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/distance/sd_distance_0b5583.m4a"
+        "path": "assets/sound_design/distance/sd_distance_aa8ef2.m4a"
       },
       "intro": "Una narración grabada en una sala. Escucha la voz y lo que queda detrás.",
       "question": "¿A qué distancia está el micrófono de la voz?",
@@ -62578,7 +62502,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/distance/sd_distance_9bcac7.m4a"
+        "path": "assets/sound_design/distance/sd_distance_99a265.m4a"
       },
       "intro": "Una narración grabada en una sala. Escucha la voz y lo que queda detrás.",
       "question": "¿A qué distancia está el micrófono de la voz?",
@@ -62615,7 +62539,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/distance/sd_distance_f97c77.m4a"
+        "path": "assets/sound_design/distance/sd_distance_c608f4.m4a"
       },
       "intro": "Una narración grabada en una sala. Escucha la voz y lo que queda detrás.",
       "question": "¿A qué distancia está el micrófono de la voz?",
@@ -62652,7 +62576,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/distance/sd_distance_aa40d1.m4a"
+        "path": "assets/sound_design/distance/sd_distance_4ebe98.m4a"
       },
       "intro": "Una narración grabada en una sala. Escucha la voz y lo que queda detrás.",
       "question": "¿A qué distancia está el micrófono de la voz?",
@@ -62689,7 +62613,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/distance/sd_distance_c7189e.m4a"
+        "path": "assets/sound_design/distance/sd_distance_aa40d1.m4a"
       },
       "intro": "Una narración grabada en una sala. Escucha la voz y lo que queda detrás.",
       "question": "¿A qué distancia está el micrófono de la voz?",
@@ -62726,7 +62650,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/distance/sd_distance_45ec59.m4a"
+        "path": "assets/sound_design/distance/sd_distance_dcfe9b.m4a"
       },
       "intro": "Una narración grabada en una sala. Escucha la voz y lo que queda detrás.",
       "question": "¿A qué distancia está el micrófono de la voz?",
@@ -62763,7 +62687,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/distance/sd_distance_3051a9.m4a"
+        "path": "assets/sound_design/distance/sd_distance_9ba90c.m4a"
       },
       "intro": "Una narración grabada en una sala. Escucha la voz y lo que queda detrás.",
       "question": "¿A qué distancia está el micrófono de la voz?",
@@ -62800,7 +62724,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/distance/sd_distance_75c56f.m4a"
+        "path": "assets/sound_design/distance/sd_distance_c038db.m4a"
       },
       "intro": "Una narración grabada en una sala. Escucha la voz y lo que queda detrás.",
       "question": "¿A qué distancia está el micrófono de la voz?",
@@ -62837,7 +62761,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/distance/sd_distance_819534.m4a"
+        "path": "assets/sound_design/distance/sd_distance_00977c.m4a"
       },
       "intro": "Una narración grabada en una sala. Escucha la voz y lo que queda detrás.",
       "question": "¿A qué distancia está el micrófono de la voz?",
@@ -62874,7 +62798,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/distance/sd_distance_dcfe9b.m4a"
+        "path": "assets/sound_design/distance/sd_distance_519c72.m4a"
       },
       "intro": "Una narración grabada en una sala. Escucha la voz y lo que queda detrás.",
       "question": "¿A qué distancia está el micrófono de la voz?",
@@ -62911,7 +62835,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/distance/sd_distance_9ba90c.m4a"
+        "path": "assets/sound_design/distance/sd_distance_01f96a.m4a"
       },
       "intro": "Una narración grabada en una sala. Escucha la voz y lo que queda detrás.",
       "question": "¿A qué distancia está el micrófono de la voz?",
@@ -62948,7 +62872,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/distance/sd_distance_c038db.m4a"
+        "path": "assets/sound_design/distance/sd_distance_0b5583.m4a"
       },
       "intro": "Una narración grabada en una sala. Escucha la voz y lo que queda detrás.",
       "question": "¿A qué distancia está el micrófono de la voz?",
@@ -62985,7 +62909,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/distance/sd_distance_00977c.m4a"
+        "path": "assets/sound_design/distance/sd_distance_9bcac7.m4a"
       },
       "intro": "Una narración grabada en una sala. Escucha la voz y lo que queda detrás.",
       "question": "¿A qué distancia está el micrófono de la voz?",
@@ -63022,7 +62946,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/distance/sd_distance_7d1f38.m4a"
+        "path": "assets/sound_design/distance/sd_distance_f97c77.m4a"
       },
       "intro": "Una narración grabada en una sala. Escucha la voz y lo que queda detrás.",
       "question": "¿A qué distancia está el micrófono de la voz?",
@@ -63059,7 +62983,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/distance/sd_distance_699499.m4a"
+        "path": "assets/sound_design/distance/sd_distance_7d1f38.m4a"
       },
       "intro": "Un reloj grabado en la misma sala. Escucha cada tic.",
       "question": "¿A qué distancia está el micrófono del reloj?",
@@ -63092,7 +63016,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/distance/sd_distance_740989.m4a"
+        "path": "assets/sound_design/distance/sd_distance_c7189e.m4a"
       },
       "intro": "Un reloj grabado en la misma sala. Escucha cada tic.",
       "question": "¿A qué distancia está el micrófono del reloj?",
@@ -63125,7 +63049,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/distance/sd_distance_f6c170.m4a"
+        "path": "assets/sound_design/distance/sd_distance_45ec59.m4a"
       },
       "intro": "Un reloj grabado en la misma sala. Escucha cada tic.",
       "question": "¿A qué distancia está el micrófono del reloj?",
@@ -63158,7 +63082,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/distance/sd_distance_3ca23e.m4a"
+        "path": "assets/sound_design/distance/sd_distance_3051a9.m4a"
       },
       "intro": "Un reloj grabado en la misma sala. Escucha cada tic.",
       "question": "¿A qué distancia está el micrófono del reloj?",
@@ -63191,7 +63115,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/distance/sd_distance_daea47.m4a"
+        "path": "assets/sound_design/distance/sd_distance_75c56f.m4a"
       },
       "intro": "Un reloj grabado en la misma sala. Escucha cada tic.",
       "question": "¿A qué distancia está el micrófono del reloj?",
@@ -63224,7 +63148,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/distance/sd_distance_68c130.m4a"
+        "path": "assets/sound_design/distance/sd_distance_819534.m4a"
       },
       "intro": "Un reloj grabado en la misma sala. Escucha cada tic.",
       "question": "¿A qué distancia está el micrófono del reloj?",
@@ -63257,7 +63181,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/mix/sd_mix_deddbf.m4a"
+        "path": "assets/sound_design/mix/sd_mix_699499.m4a"
       },
       "intro": "Diálogo con música de fondo. Escúchalo como editor.",
       "question": "¿Qué ajustarías en esta mezcla?",
@@ -63294,7 +63218,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/mix/sd_mix_f06b2d.m4a"
+        "path": "assets/sound_design/mix/sd_mix_740989.m4a"
       },
       "intro": "Diálogo con música de fondo. Escúchalo como editor.",
       "question": "¿Qué ajustarías en esta mezcla?",
@@ -63331,7 +63255,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/mix/sd_mix_0eab7c.m4a"
+        "path": "assets/sound_design/mix/sd_mix_f6c170.m4a"
       },
       "intro": "Diálogo con música de fondo. Escúchalo como editor.",
       "question": "¿Qué ajustarías en esta mezcla?",
@@ -63368,7 +63292,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/mix/sd_mix_0af32d.m4a"
+        "path": "assets/sound_design/mix/sd_mix_3ca23e.m4a"
       },
       "intro": "Diálogo con música de fondo. Escúchalo como editor.",
       "question": "¿Qué ajustarías en esta mezcla?",
@@ -63405,7 +63329,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/mix/sd_mix_1bff23.m4a"
+        "path": "assets/sound_design/mix/sd_mix_daea47.m4a"
       },
       "intro": "Diálogo con música de fondo. Escúchalo como editor.",
       "question": "¿Qué ajustarías en esta mezcla?",
@@ -63442,7 +63366,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/mix/sd_mix_c75056.m4a"
+        "path": "assets/sound_design/mix/sd_mix_68c130.m4a"
       },
       "intro": "Diálogo con música de fondo. Escúchalo como editor.",
       "question": "¿Qué ajustarías en esta mezcla?",
@@ -63479,7 +63403,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/mix/sd_mix_b49f5d.m4a"
+        "path": "assets/sound_design/mix/sd_mix_deddbf.m4a"
       },
       "intro": "Diálogo con música de fondo. Escúchalo como editor.",
       "question": "¿Qué ajustarías en esta mezcla?",
@@ -63516,7 +63440,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/mix/sd_mix_8fd23d.m4a"
+        "path": "assets/sound_design/mix/sd_mix_f06b2d.m4a"
       },
       "intro": "Diálogo con música de fondo. Escúchalo como editor.",
       "question": "¿Qué ajustarías en esta mezcla?",
@@ -63553,7 +63477,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/mix/sd_mix_fe39a3.m4a"
+        "path": "assets/sound_design/mix/sd_mix_0eab7c.m4a"
       },
       "intro": "Diálogo con música de fondo. Escúchalo como editor.",
       "question": "¿Qué ajustarías en esta mezcla?",
@@ -63590,7 +63514,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/mix/sd_mix_555777.m4a"
+        "path": "assets/sound_design/mix/sd_mix_0af32d.m4a"
       },
       "intro": "Diálogo con música de fondo. Escúchalo como editor.",
       "question": "¿Qué ajustarías en esta mezcla?",
@@ -63627,7 +63551,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/mix/sd_mix_588f23.m4a"
+        "path": "assets/sound_design/mix/sd_mix_1bff23.m4a"
       },
       "intro": "Diálogo con música de fondo. Escúchalo como editor.",
       "question": "¿Qué ajustarías en esta mezcla?",
@@ -63664,7 +63588,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/mix/sd_mix_a450ed.m4a"
+        "path": "assets/sound_design/mix/sd_mix_c75056.m4a"
       },
       "intro": "Diálogo con música de fondo. Escúchalo como editor.",
       "question": "¿Qué ajustarías en esta mezcla?",
@@ -63701,7 +63625,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/mix/sd_mix_97f360.m4a"
+        "path": "assets/sound_design/mix/sd_mix_b49f5d.m4a"
       },
       "intro": "Diálogo con música de fondo. Escúchalo como editor.",
       "question": "¿Qué ajustarías en esta mezcla?",
@@ -63738,7 +63662,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/mix/sd_mix_174626.m4a"
+        "path": "assets/sound_design/mix/sd_mix_8fd23d.m4a"
       },
       "intro": "Diálogo con música de fondo. Escúchalo como editor.",
       "question": "¿Qué ajustarías en esta mezcla?",
@@ -63775,7 +63699,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/mix/sd_mix_ffc64b.m4a"
+        "path": "assets/sound_design/mix/sd_mix_fe39a3.m4a"
       },
       "intro": "Diálogo con música de fondo. Escúchalo como editor.",
       "question": "¿Qué ajustarías en esta mezcla?",
@@ -63812,7 +63736,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/mix/sd_mix_923373.m4a"
+        "path": "assets/sound_design/mix/sd_mix_555777.m4a"
       },
       "intro": "Diálogo con música de fondo. Escúchalo como editor.",
       "question": "¿Qué ajustarías en esta mezcla?",
@@ -63849,7 +63773,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/mix/sd_mix_c21b80.m4a"
+        "path": "assets/sound_design/mix/sd_mix_588f23.m4a"
       },
       "intro": "Diálogo con música de fondo. Escúchalo como editor.",
       "question": "¿Qué ajustarías en esta mezcla?",
@@ -63886,7 +63810,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/mix/sd_mix_098154.m4a"
+        "path": "assets/sound_design/mix/sd_mix_a450ed.m4a"
       },
       "intro": "Diálogo con música de fondo. Escúchalo como editor.",
       "question": "¿Qué ajustarías en esta mezcla?",
@@ -63923,7 +63847,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/mix/sd_mix_299932.m4a"
+        "path": "assets/sound_design/mix/sd_mix_97f360.m4a"
       },
       "intro": "Diálogo con música de fondo. Escúchalo como editor.",
       "question": "¿Qué ajustarías en esta mezcla?",
@@ -63960,7 +63884,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/mix/sd_mix_0f07b2.m4a"
+        "path": "assets/sound_design/mix/sd_mix_174626.m4a"
       },
       "intro": "Diálogo con música de fondo. Escúchalo como editor.",
       "question": "¿Qué ajustarías en esta mezcla?",
@@ -63997,7 +63921,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/mix/sd_mix_b6f876.m4a"
+        "path": "assets/sound_design/mix/sd_mix_ffc64b.m4a"
       },
       "intro": "Diálogo con música de fondo. Escúchalo como editor.",
       "question": "¿Qué ajustarías en esta mezcla?",
@@ -64034,7 +63958,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_8186bf.m4a"
+        "path": "assets/sound_design/compression/sd_compression_923373.m4a"
       },
       "intro": "Una toma de voz. Escucha la diferencia entre sílabas fuertes y suaves.",
       "question": "¿Está natural o comprimida?",
@@ -64067,7 +63991,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_ca9e2e.m4a"
+        "path": "assets/sound_design/compression/sd_compression_c21b80.m4a"
       },
       "intro": "Una toma de voz. Escucha la diferencia entre sílabas fuertes y suaves.",
       "question": "¿Está natural o comprimida?",
@@ -64100,7 +64024,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_cc8eb4.m4a"
+        "path": "assets/sound_design/compression/sd_compression_098154.m4a"
       },
       "intro": "Una toma de voz. Escucha la diferencia entre sílabas fuertes y suaves.",
       "question": "¿Está natural o comprimida?",
@@ -64133,7 +64057,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_1dea74.m4a"
+        "path": "assets/sound_design/compression/sd_compression_299932.m4a"
       },
       "intro": "Una toma de voz. Escucha la diferencia entre sílabas fuertes y suaves.",
       "question": "¿Está natural o comprimida?",
@@ -64166,7 +64090,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_551f2a.m4a"
+        "path": "assets/sound_design/compression/sd_compression_0f07b2.m4a"
       },
       "intro": "Una toma de voz. Escucha la diferencia entre sílabas fuertes y suaves.",
       "question": "¿Está natural o comprimida?",
@@ -64199,7 +64123,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_be5faa.m4a"
+        "path": "assets/sound_design/compression/sd_compression_b6f876.m4a"
       },
       "intro": "Una toma de voz. Escucha la diferencia entre sílabas fuertes y suaves.",
       "question": "¿Está natural o comprimida?",
@@ -64232,7 +64156,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_440fb8.m4a"
+        "path": "assets/sound_design/compression/sd_compression_8186bf.m4a"
       },
       "intro": "Una toma de voz. Escucha la diferencia entre sílabas fuertes y suaves.",
       "question": "¿Está natural o comprimida?",
@@ -64265,7 +64189,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_32e707.m4a"
+        "path": "assets/sound_design/compression/sd_compression_ca9e2e.m4a"
       },
       "intro": "Una toma de voz. Escucha la diferencia entre sílabas fuertes y suaves.",
       "question": "¿Está natural o comprimida?",
@@ -64298,7 +64222,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_426c81.m4a"
+        "path": "assets/sound_design/compression/sd_compression_cc8eb4.m4a"
       },
       "intro": "Una toma de voz. Escucha la diferencia entre sílabas fuertes y suaves.",
       "question": "¿Está natural o comprimida?",
@@ -64331,7 +64255,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_42c821.m4a"
+        "path": "assets/sound_design/compression/sd_compression_1dea74.m4a"
       },
       "intro": "Una toma de voz. Escucha la diferencia entre sílabas fuertes y suaves.",
       "question": "¿Está natural o comprimida?",
@@ -64364,7 +64288,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_db4747.m4a"
+        "path": "assets/sound_design/compression/sd_compression_551f2a.m4a"
       },
       "intro": "Una toma de voz. Escucha la diferencia entre sílabas fuertes y suaves.",
       "question": "¿Está natural o comprimida?",
@@ -64397,7 +64321,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_c429cd.m4a"
+        "path": "assets/sound_design/compression/sd_compression_be5faa.m4a"
       },
       "intro": "Una toma de voz. Escucha la diferencia entre sílabas fuertes y suaves.",
       "question": "¿Está natural o comprimida?",
@@ -64430,7 +64354,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_fa8d25.m4a"
+        "path": "assets/sound_design/compression/sd_compression_440fb8.m4a"
       },
       "intro": "Una toma de voz. Escucha la diferencia entre sílabas fuertes y suaves.",
       "question": "¿Está natural o comprimida?",
@@ -64463,7 +64387,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_c0092c.m4a"
+        "path": "assets/sound_design/compression/sd_compression_32e707.m4a"
       },
       "intro": "Una toma de voz. Escucha la diferencia entre sílabas fuertes y suaves.",
       "question": "¿Está natural o comprimida?",
@@ -64496,7 +64420,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_61751f.m4a"
+        "path": "assets/sound_design/compression/sd_compression_426c81.m4a"
       },
       "intro": "Una toma de voz. Escucha la diferencia entre sílabas fuertes y suaves.",
       "question": "¿Está natural o comprimida?",
@@ -64529,7 +64453,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_4ab978.m4a"
+        "path": "assets/sound_design/compression/sd_compression_42c821.m4a"
       },
       "intro": "Una toma de voz. Escucha la diferencia entre sílabas fuertes y suaves.",
       "question": "¿Está natural o comprimida?",
@@ -64562,7 +64486,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_29d3e0.m4a"
+        "path": "assets/sound_design/compression/sd_compression_db4747.m4a"
       },
       "intro": "Una toma de voz. Escucha la diferencia entre sílabas fuertes y suaves.",
       "question": "¿Está natural o comprimida?",
@@ -64595,7 +64519,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_b0b6de.m4a"
+        "path": "assets/sound_design/compression/sd_compression_c429cd.m4a"
       },
       "intro": "Una toma de voz. Escucha la diferencia entre sílabas fuertes y suaves.",
       "question": "¿Está natural o comprimida?",
@@ -64628,7 +64552,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_fa153f.m4a"
+        "path": "assets/sound_design/compression/sd_compression_fa8d25.m4a"
       },
       "intro": "Una toma de voz. Escucha la diferencia entre sílabas fuertes y suaves.",
       "question": "¿Está natural o comprimida?",
@@ -64661,7 +64585,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_4b54c5.m4a"
+        "path": "assets/sound_design/compression/sd_compression_c0092c.m4a"
       },
       "intro": "Una toma de voz. Escucha la diferencia entre sílabas fuertes y suaves.",
       "question": "¿Está natural o comprimida?",
@@ -64694,7 +64618,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_efe758.m4a"
+        "path": "assets/sound_design/compression/sd_compression_61751f.m4a"
       },
       "intro": "Una toma de voz. Escucha la diferencia entre sílabas fuertes y suaves.",
       "question": "¿Está natural o comprimida?",
@@ -64727,7 +64651,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_dac9cd.m4a"
+        "path": "assets/sound_design/compression/sd_compression_4ab978.m4a"
       },
       "intro": "Una toma de voz. Escucha la diferencia entre sílabas fuertes y suaves.",
       "question": "¿Está natural o comprimida?",
@@ -64760,7 +64684,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_e1e67a.m4a"
+        "path": "assets/sound_design/compression/sd_compression_29d3e0.m4a"
       },
       "intro": "Una toma de voz. Escucha la diferencia entre sílabas fuertes y suaves.",
       "question": "¿Está natural o comprimida?",
@@ -64793,7 +64717,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_3cdeed.m4a"
+        "path": "assets/sound_design/compression/sd_compression_b0b6de.m4a"
       },
       "intro": "Una toma de voz. Escucha la diferencia entre sílabas fuertes y suaves.",
       "question": "¿Está natural o comprimida?",
@@ -64826,7 +64750,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_db25b7.m4a"
+        "path": "assets/sound_design/compression/sd_compression_fa153f.m4a"
       },
       "intro": "Una frase de instrumento. Escucha los acentos y cómo se apagan las notas.",
       "question": "¿Está natural o comprimida?",
@@ -64859,7 +64783,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_ace747.m4a"
+        "path": "assets/sound_design/compression/sd_compression_4b54c5.m4a"
       },
       "intro": "Una frase de instrumento. Escucha los acentos y cómo se apagan las notas.",
       "question": "¿Está natural o comprimida?",
@@ -64892,7 +64816,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_0a39f7.m4a"
+        "path": "assets/sound_design/compression/sd_compression_efe758.m4a"
       },
       "intro": "Una frase de instrumento. Escucha los acentos y cómo se apagan las notas.",
       "question": "¿Está natural o comprimida?",
@@ -64925,7 +64849,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_f22013.m4a"
+        "path": "assets/sound_design/compression/sd_compression_dac9cd.m4a"
       },
       "intro": "Una frase de instrumento. Escucha los acentos y cómo se apagan las notas.",
       "question": "¿Está natural o comprimida?",
@@ -64958,7 +64882,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_057dd1.m4a"
+        "path": "assets/sound_design/compression/sd_compression_e1e67a.m4a"
       },
       "intro": "Una frase de instrumento. Escucha los acentos y cómo se apagan las notas.",
       "question": "¿Está natural o comprimida?",
@@ -64991,7 +64915,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_59aaa5.m4a"
+        "path": "assets/sound_design/compression/sd_compression_3cdeed.m4a"
       },
       "intro": "Una frase de instrumento. Escucha los acentos y cómo se apagan las notas.",
       "question": "¿Está natural o comprimida?",
@@ -65024,7 +64948,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_aa8cb5.m4a"
+        "path": "assets/sound_design/compression/sd_compression_db25b7.m4a"
       },
       "intro": "Una frase de instrumento. Escucha los acentos y cómo se apagan las notas.",
       "question": "¿Está natural o comprimida?",
@@ -65057,7 +64981,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_161727.m4a"
+        "path": "assets/sound_design/compression/sd_compression_ace747.m4a"
       },
       "intro": "Una frase de instrumento. Escucha los acentos y cómo se apagan las notas.",
       "question": "¿Está natural o comprimida?",
@@ -65090,7 +65014,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_998501.m4a"
+        "path": "assets/sound_design/compression/sd_compression_0a39f7.m4a"
       },
       "intro": "Una frase de instrumento. Escucha los acentos y cómo se apagan las notas.",
       "question": "¿Está natural o comprimida?",
@@ -65123,7 +65047,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_8337f3.m4a"
+        "path": "assets/sound_design/compression/sd_compression_f22013.m4a"
       },
       "intro": "Una frase de instrumento. Escucha los acentos y cómo se apagan las notas.",
       "question": "¿Está natural o comprimida?",
@@ -65156,7 +65080,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_038d4d.m4a"
+        "path": "assets/sound_design/compression/sd_compression_057dd1.m4a"
       },
       "intro": "Un reloj en una sala. Escucha cada tic y lo que pasa entre uno y otro.",
       "question": "¿Está natural o comprimida?",
@@ -65189,7 +65113,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_e231f5.m4a"
+        "path": "assets/sound_design/compression/sd_compression_59aaa5.m4a"
       },
       "intro": "Un reloj en una sala. Escucha cada tic y lo que pasa entre uno y otro.",
       "question": "¿Está natural o comprimida?",
@@ -65222,7 +65146,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_4e128d.m4a"
+        "path": "assets/sound_design/compression/sd_compression_aa8cb5.m4a"
       },
       "intro": "Un reloj en una sala. Escucha cada tic y lo que pasa entre uno y otro.",
       "question": "¿Está natural o comprimida?",
@@ -65255,7 +65179,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_b63245.m4a"
+        "path": "assets/sound_design/compression/sd_compression_161727.m4a"
       },
       "intro": "Un reloj en una sala. Escucha cada tic y lo que pasa entre uno y otro.",
       "question": "¿Está natural o comprimida?",
@@ -65288,7 +65212,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_e0cf9b.m4a"
+        "path": "assets/sound_design/compression/sd_compression_998501.m4a"
       },
       "intro": "Un reloj en una sala. Escucha cada tic y lo que pasa entre uno y otro.",
       "question": "¿Está natural o comprimida?",
@@ -65321,7 +65245,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_13d475.m4a"
+        "path": "assets/sound_design/compression/sd_compression_8337f3.m4a"
       },
       "intro": "Un reloj en una sala. Escucha cada tic y lo que pasa entre uno y otro.",
       "question": "¿Está natural o comprimida?",
@@ -65354,7 +65278,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_dad7a6.m4a"
+        "path": "assets/sound_design/compression/sd_compression_038d4d.m4a"
       },
       "intro": "Un reloj en una sala. Escucha cada tic y lo que pasa entre uno y otro.",
       "question": "¿Está natural o comprimida?",
@@ -65387,7 +65311,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_fcd17a.m4a"
+        "path": "assets/sound_design/compression/sd_compression_e231f5.m4a"
       },
       "intro": "Un reloj en una sala. Escucha cada tic y lo que pasa entre uno y otro.",
       "question": "¿Está natural o comprimida?",
@@ -65420,7 +65344,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_8e04b5.m4a"
+        "path": "assets/sound_design/compression/sd_compression_4e128d.m4a"
       },
       "intro": "Una toma de voz. Escucha la diferencia entre sílabas fuertes y suaves.",
       "question": "¿Está natural o comprimida?",
@@ -65453,7 +65377,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/compression/sd_compression_19b364.m4a"
+        "path": "assets/sound_design/compression/sd_compression_b63245.m4a"
       },
       "intro": "Una toma de voz. Escucha la diferencia entre sílabas fuertes y suaves.",
       "question": "¿Está natural o comprimida?",
@@ -65486,7 +65410,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/continuity/sd_continuity_abe12f.m4a"
+        "path": "assets/sound_design/continuity/sd_continuity_fcd17a.m4a"
       },
       "intro": "Una frase partida en dos tomas y pegada en la edición. El corte está cerca del segundo 3: escucha justo ahí.",
       "question": "¿Se nota el corte entre las dos tomas?",
@@ -65527,7 +65451,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/continuity/sd_continuity_05da5a.m4a"
+        "path": "assets/sound_design/continuity/sd_continuity_aa1616.m4a"
       },
       "intro": "Una frase partida en dos tomas y pegada en la edición. El corte está cerca del segundo 4: escucha justo ahí.",
       "question": "¿Se nota el corte entre las dos tomas?",
@@ -65568,7 +65492,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/continuity/sd_continuity_46dfef.m4a"
+        "path": "assets/sound_design/continuity/sd_continuity_abe12f.m4a"
       },
       "intro": "Una frase partida en dos tomas y pegada en la edición. El corte está cerca del segundo 3: escucha justo ahí.",
       "question": "¿Se nota el corte entre las dos tomas?",
@@ -65609,7 +65533,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/continuity/sd_continuity_285885.m4a"
+        "path": "assets/sound_design/continuity/sd_continuity_05da5a.m4a"
       },
       "intro": "Una frase partida en dos tomas y pegada en la edición. El corte está cerca del segundo 3: escucha justo ahí.",
       "question": "¿Se nota el corte entre las dos tomas?",
@@ -65650,7 +65574,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/continuity/sd_continuity_23516e.m4a"
+        "path": "assets/sound_design/continuity/sd_continuity_46dfef.m4a"
       },
       "intro": "Una frase partida en dos tomas y pegada en la edición. El corte está cerca del segundo 3: escucha justo ahí.",
       "question": "¿Se nota el corte entre las dos tomas?",
@@ -65691,7 +65615,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/continuity/sd_continuity_2f22cb.m4a"
+        "path": "assets/sound_design/continuity/sd_continuity_285885.m4a"
       },
       "intro": "Una frase partida en dos tomas y pegada en la edición. El corte está cerca del segundo 3: escucha justo ahí.",
       "question": "¿Se nota el corte entre las dos tomas?",
@@ -65732,7 +65656,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/continuity/sd_continuity_c70a84.m4a"
+        "path": "assets/sound_design/continuity/sd_continuity_23516e.m4a"
       },
       "intro": "Una frase partida en dos tomas y pegada en la edición. El corte está cerca del segundo 3: escucha justo ahí.",
       "question": "¿Se nota el corte entre las dos tomas?",
@@ -65773,7 +65697,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/continuity/sd_continuity_bacd86.m4a"
+        "path": "assets/sound_design/continuity/sd_continuity_2f22cb.m4a"
       },
       "intro": "Una frase partida en dos tomas y pegada en la edición. El corte está cerca del segundo 3: escucha justo ahí.",
       "question": "¿Se nota el corte entre las dos tomas?",
@@ -65814,7 +65738,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/continuity/sd_continuity_1e8b95.m4a"
+        "path": "assets/sound_design/continuity/sd_continuity_c70a84.m4a"
       },
       "intro": "Una frase partida en dos tomas y pegada en la edición. El corte está cerca del segundo 3: escucha justo ahí.",
       "question": "¿Se nota el corte entre las dos tomas?",
@@ -65855,7 +65779,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/continuity/sd_continuity_0dbf73.m4a"
+        "path": "assets/sound_design/continuity/sd_continuity_bacd86.m4a"
       },
       "intro": "Una frase partida en dos tomas y pegada en la edición. El corte está cerca del segundo 3: escucha justo ahí.",
       "question": "¿Se nota el corte entre las dos tomas?",
@@ -65896,7 +65820,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/continuity/sd_continuity_ab0376.m4a"
+        "path": "assets/sound_design/continuity/sd_continuity_1e8b95.m4a"
       },
       "intro": "Una frase partida en dos tomas y pegada en la edición. El corte está cerca del segundo 4: escucha justo ahí.",
       "question": "¿Se nota el corte entre las dos tomas?",
@@ -65937,7 +65861,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/continuity/sd_continuity_e8c855.m4a"
+        "path": "assets/sound_design/continuity/sd_continuity_0dbf73.m4a"
       },
       "intro": "Una frase partida en dos tomas y pegada en la edición. El corte está cerca del segundo 3: escucha justo ahí.",
       "question": "¿Se nota el corte entre las dos tomas?",
@@ -65978,7 +65902,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/continuity/sd_continuity_0b8572.m4a"
+        "path": "assets/sound_design/continuity/sd_continuity_ab0376.m4a"
       },
       "intro": "Una frase partida en dos tomas y pegada en la edición. El corte está cerca del segundo 3: escucha justo ahí.",
       "question": "¿Se nota el corte entre las dos tomas?",
@@ -66019,7 +65943,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/continuity/sd_continuity_4ae643.m4a"
+        "path": "assets/sound_design/continuity/sd_continuity_e8c855.m4a"
       },
       "intro": "Una frase partida en dos tomas y pegada en la edición. El corte está cerca del segundo 3: escucha justo ahí.",
       "question": "¿Se nota el corte entre las dos tomas?",
@@ -66060,7 +65984,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/continuity/sd_continuity_95ffd7.m4a"
+        "path": "assets/sound_design/continuity/sd_continuity_0b8572.m4a"
       },
       "intro": "Una frase partida en dos tomas y pegada en la edición. El corte está cerca del segundo 4: escucha justo ahí.",
       "question": "¿Se nota el corte entre las dos tomas?",
@@ -66101,7 +66025,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/continuity/sd_continuity_d3e8f1.m4a"
+        "path": "assets/sound_design/continuity/sd_continuity_4ae643.m4a"
       },
       "intro": "Una frase partida en dos tomas y pegada en la edición. El corte está cerca del segundo 3: escucha justo ahí.",
       "question": "¿Se nota el corte entre las dos tomas?",
@@ -66142,7 +66066,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/continuity/sd_continuity_098076.m4a"
+        "path": "assets/sound_design/continuity/sd_continuity_95ffd7.m4a"
       },
       "intro": "Una frase partida en dos tomas y pegada en la edición. El corte está cerca del segundo 3: escucha justo ahí.",
       "question": "¿Se nota el corte entre las dos tomas?",
@@ -66183,7 +66107,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/continuity/sd_continuity_6b468c.m4a"
+        "path": "assets/sound_design/continuity/sd_continuity_d3e8f1.m4a"
       },
       "intro": "Una frase partida en dos tomas y pegada en la edición. El corte está cerca del segundo 3: escucha justo ahí.",
       "question": "¿Se nota el corte entre las dos tomas?",
@@ -66224,7 +66148,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/continuity/sd_continuity_2e4483.m4a"
+        "path": "assets/sound_design/continuity/sd_continuity_098076.m4a"
       },
       "intro": "Una frase partida en dos tomas y pegada en la edición. El corte está cerca del segundo 3: escucha justo ahí.",
       "question": "¿Se nota el corte entre las dos tomas?",
@@ -66265,7 +66189,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/continuity/sd_continuity_0a5f83.m4a"
+        "path": "assets/sound_design/continuity/sd_continuity_6b468c.m4a"
       },
       "intro": "Una frase partida en dos tomas y pegada en la edición. El corte está cerca del segundo 2: escucha justo ahí.",
       "question": "¿Se nota el corte entre las dos tomas?",
@@ -66306,7 +66230,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/continuity/sd_continuity_881782.m4a"
+        "path": "assets/sound_design/continuity/sd_continuity_2e4483.m4a"
       },
       "intro": "Una frase partida en dos tomas y pegada en la edición. El corte está cerca del segundo 2: escucha justo ahí.",
       "question": "¿Se nota el corte entre las dos tomas?",
@@ -66347,7 +66271,7 @@
       "type": "sd_choice",
       "audio": {
         "source": "asset",
-        "path": "assets/sound_design/continuity/sd_continuity_cf98fb.m4a"
+        "path": "assets/sound_design/continuity/sd_continuity_0a5f83.m4a"
       },
       "intro": "Una frase partida en dos tomas y pegada en la edición. El corte está cerca del segundo 3: escucha justo ahí.",
       "question": "¿Se nota el corte entre las dos tomas?",

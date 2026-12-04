@@ -354,6 +354,8 @@ void main() {
         'Hay lluvia de fondo: un ruido ancho hecho de muchas gotas irregulares. La ventilación sería un soplido parejo, sin gotas.',
     'wind':
         'El viento golpea el micrófono: ráfagas graves e irregulares que retumban y aparecen y desaparecen, incluso en medio de las palabras. Se evita con un protector peludo. Una voz retumbante también suena grave, pero solo cuando la persona habla y sin ráfagas.',
+    'hum_real':
+        'Hay un zumbido eléctrico real, muy bajo, que se coló durante la grabación: un tono grave y constante (alrededor de 120 Hz) que se nota en las pausas, cuando nadie habla. Así aparecen en la vida real: sutiles, y hay que buscarlos con audífonos antes de dar una toma por buena. La voz retumbante también suena grave, pero solo cuando la persona habla.',
     'boomy_upper':
         'A la voz le sobran graves (alrededor de 200 Hz): suena retumbante y encajonada, como dentro de una caja o con el micrófono muy pegado a la boca. Los agudos siguen ahí: no es una voz apagada. A diferencia de un ruido, el exceso desaparece cuando la persona calla.',
     'dull':
@@ -499,8 +501,11 @@ void main() {
         ],
         correct: correct,
         explanation: takeExplain[variant ?? correct]!,
-        // A phone speaker cannot play a 60 Hz hum or a boomy 110-140 Hz.
-        playback: variant == 'hum' || variant == 'boomy' ? 'full' : null,
+        // A phone speaker cannot play a 60 or 120 Hz hum or a boomy
+        // 110-150 Hz.
+        playback: const {'hum', 'hum_real', 'boomy'}.contains(variant)
+            ? 'full'
+            : null,
         tip:
             'Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.',
         material: material,
@@ -531,15 +536,43 @@ void main() {
         variant: variant,
       );
     }
-    // One clean take per phrase in every level: about a quarter of them.
-    for (var k = 0; k < voices.length; k++) {
-      final (material, voice) = voices[k];
+    // Clean takes come only from voice_narration_01: the condenser
+    // narration has a faint real hum (about 120 Hz in the pauses). Three
+    // cuts at its pauses (2.8-3.2 s and 7.0-7.2 s): the whole narration,
+    // the first two sentences and the last two.
+    final narration = voices.first.$2;
+    for (final (name, from, to) in [
+      ('whole', 0.0, 99.0),
+      ('first', 0.0, 7.1),
+      ('last', 3.0, 99.0),
+    ]) {
+      final a = (from * rate).round();
+      final b = min((to * rate).round(), narration[0].length);
       takeExercise(
         'clean',
-        write('take', faded(copy(voice), 0.05), key: 'clean_$material'),
-        material,
+        write(
+          'take',
+          faded([
+            for (final c in narration) Float64List.fromList(c.sublist(a, b)),
+          ], 0.05),
+          key: 'clean_narration_$name',
+        ),
+        'voice_narration_01',
         level: level,
       );
+    }
+    // Profesional: the condenser phrases as they were recorded, with the
+    // real hum that slipped in.
+    if (level == 3) {
+      for (final (material, voice) in voices.skip(1)) {
+        takeExercise(
+          'hum',
+          write('take', faded(copy(voice), 0.05), key: 'real_hum_$material'),
+          material,
+          level: level,
+          variant: 'hum_real',
+        );
+      }
     }
   }
 

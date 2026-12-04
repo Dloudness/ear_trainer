@@ -69,7 +69,7 @@ void main() {
         drill: all.where((e) => e.tags['drill'] == drill.name).toList(),
     };
     expect(byDrill[SoundDesignDrill.ambience], hasLength(24));
-    expect(byDrill[SoundDesignDrill.take], hasLength(64));
+    expect(byDrill[SoundDesignDrill.take], hasLength(62));
     expect(byDrill[SoundDesignDrill.distance], hasLength(31));
     expect(byDrill[SoundDesignDrill.mix], hasLength(21));
     expect(byDrill[SoundDesignDrill.compression], hasLength(44));
@@ -167,16 +167,23 @@ void main() {
     for (final level in ['lower', 'fine', 'raise']) {
       expect(mix.where((e) => e.correct == level), hasLength(7));
     }
-    // About a quarter of the takes are clean; each problem is shown next to
+    // Each problem is shown next to
     // the one it is easiest to confuse with, plus "clean".
     final takes = byDrill[SoundDesignDrill.take]!;
-    expect(takes.where((e) => e.correct == 'clean'), hasLength(15));
+    expect(takes.where((e) => e.correct == 'clean'), hasLength(9));
+    // Clean takes come only from voice_narration_01 (the condenser has a hum).
+    expect(
+      takes
+          .where((e) => e.correct == 'clean')
+          .every((e) => e.tags['material'] == 'voice_narration_01'),
+      isTrue,
+    );
     // Three levels: Básico plays on a phone speaker, the others go lower.
     expect(SoundDesignPractice.ladder(SoundDesignDrill.take)?.maxLevel, 3);
-    for (final (level, count) in [(1, 20), (2, 23), (3, 21)]) {
+    for (final (level, count) in [(1, 18), (2, 21), (3, 23)]) {
       final inLevel = takes.where((e) => e.tags['level'] == '$level');
       expect(inLevel, hasLength(count), reason: 'nivel $level');
-      expect(inLevel.where((e) => e.correct == 'clean'), hasLength(5));
+      expect(inLevel.where((e) => e.correct == 'clean'), hasLength(3));
     }
     expect(
       takes.where(
@@ -187,9 +194,13 @@ void main() {
     // Electrical noise: a low hum is shown next to a boomy voice; a high
     // whine or computer noise, next to ventilation.
     final electrical = takes.where((e) => e.correct == 'hum').toList();
-    expect(electrical, hasLength(13));
+    expect(electrical, hasLength(17));
     for (final exercise in electrical) {
-      expect(exercise.tags['material'], 'voice_narration_01');
+      // Added noise goes on voice_narration_01; the real hum of the condenser
+      // narration is only in Profesional.
+      if (exercise.tags['material'] != 'voice_narration_01') {
+        expect(exercise.tags['level'], '3', reason: exercise.id);
+      }
       final ids = exercise.options.map((o) => o.id);
       expect(ids.contains('boomy') || ids.contains('air'), isTrue);
     }
@@ -253,7 +264,7 @@ void main() {
       expect(lows.where((e) => e.module == 'entrenamientoMusical'), isEmpty);
       // The takes with a 60 Hz hum or a 110-150 Hz boomy voice are marked
       // (Intermedio and Profesional).
-      expect(lows.where((e) => e.tags['drill'] == 'take'), hasLength(6));
+      expect(lows.where((e) => e.tags['drill'] == 'take'), hasLength(10));
 
       await MockSession.setListeningDevice('phone');
       NoRepeatPicker.reset();

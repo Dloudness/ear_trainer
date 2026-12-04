@@ -45,25 +45,19 @@ class LoginScreen extends StatelessWidget {
             const SizedBox(height: 36),
             _LoginOption(
               icon: Icons.g_mobiledata_rounded,
-              label: 'Continue with Google',
-              onTap: () => _enterHome(context, guest: false),
-            ),
-            const SizedBox(height: 10),
-            _LoginOption(
-              icon: Icons.apple_rounded,
-              label: 'Continue with Apple',
+              label: 'Continuar con Google',
               onTap: () => _enterHome(context, guest: false),
             ),
             const SizedBox(height: 10),
             _LoginOption(
               icon: Icons.mail_outline_rounded,
-              label: 'Continue with Email',
+              label: 'Continuar con correo',
               onTap: () => _enterHome(context, guest: false),
             ),
             const SizedBox(height: 24),
             _LoginOption(
               icon: Icons.person_outline_rounded,
-              label: 'Guest Mode',
+              label: 'Modo invitado',
               onTap: () => _enterHome(context, guest: true),
             ),
             const Spacer(),

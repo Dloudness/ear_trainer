@@ -93,11 +93,13 @@ class _RegisterDialogState extends State<_RegisterDialog> {
     if (mounted) Navigator.pop(context, true);
   }
 
-  InputDecoration _field(String label, String? error) => InputDecoration(
-    labelText: label,
-    errorText: error,
-    isDense: true,
-  );
+  Future<void> _registerWithProvider() async {
+    await AccountAuth.registerWithMock();
+    if (mounted) Navigator.pop(context, true);
+  }
+
+  InputDecoration _field(String label, String? error) =>
+      InputDecoration(labelText: label, errorText: error, isDense: true);
 
   @override
   Widget build(BuildContext context) {
@@ -126,6 +128,32 @@ class _RegisterDialogState extends State<_RegisterDialog> {
               ),
             ),
             const SizedBox(height: 14),
+            // Mock for now: it creates the local account, like the
+            // buttons on the login screen. Real sign-in needs an account
+            // service (see docs/ESTADO_DEL_PROYECTO.md).
+            _ProviderButton(
+              icon: Icons.g_mobiledata_rounded,
+              label: 'Continuar con Google',
+              onPressed: _registerWithProvider,
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                const Expanded(child: Divider()),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Text(
+                    'o con tu correo',
+                    style: AppTypography.caption.copyWith(
+                      color: AppColors.textSecondary,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+                const Expanded(child: Divider()),
+              ],
+            ),
+            const SizedBox(height: 6),
             TextField(
               controller: _name,
               textCapitalization: TextCapitalization.words,
@@ -167,6 +195,40 @@ class _RegisterDialogState extends State<_RegisterDialog> {
   }
 }
 
+class _ProviderButton extends StatelessWidget {
+  const _ProviderButton({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      child: OutlinedButton.icon(
+        onPressed: onPressed,
+        icon: Icon(icon, size: 20, color: AppColors.textPrimary),
+        label: Text(
+          label,
+          style: AppTypography.cardTitle.copyWith(fontSize: 14),
+        ),
+        style: OutlinedButton.styleFrom(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          side: BorderSide(color: Colors.white.withValues(alpha: 0.18)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _PremiumCodeDialog extends StatefulWidget {
   const _PremiumCodeDialog();
 
@@ -195,7 +257,9 @@ class _PremiumCodeDialogState extends State<_PremiumCodeDialog> {
         children: [
           Text(
             'Acordes e inversiones se desbloquean con un código de invitación.',
-            style: AppTypography.caption.copyWith(color: AppColors.textSecondary),
+            style: AppTypography.caption.copyWith(
+              color: AppColors.textSecondary,
+            ),
           ),
           const SizedBox(height: 12),
           TextField(
@@ -217,10 +281,7 @@ class _PremiumCodeDialogState extends State<_PremiumCodeDialog> {
           onPressed: () => Navigator.pop(context, false),
           child: const Text('Cerrar'),
         ),
-        TextButton(
-          onPressed: _redeem,
-          child: const Text('Canjear'),
-        ),
+        TextButton(onPressed: _redeem, child: const Text('Canjear')),
       ],
     );
   }

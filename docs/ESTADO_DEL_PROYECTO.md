@@ -30,7 +30,7 @@
   - Compilar con `flutter build web --release` y subir la carpeta `build/web`.
   - Plan: la app en `app.lupasonora.com` y, más adelante, la portada en `lupasonora.com`.
   - **Publicada el 2 de diciembre en un dominio temporal de Hostinger:** https://lawful-mediumorchid-octopus-39.hostingersite.com (sitio propio en la cuenta, aparte de diegoloudness.com). Cuando se compre lupasonora.com, se conecta a este mismo sitio.
-  - **Para volver a publicar** tras un cambio: `flutter build web --release`, empaquetar `build/web` y pedirle a Claude que lo suba con el conector de Hostinger (la cuenta ya quedó conectada en el computador de la casa; en el del estudio hay que instalar Node y conectar una vez).
+  - **Para volver a publicar** tras un cambio: `flutter build web --release`, empaquetar `build/web` y pedirle a Claude que lo suba con el conector de Hostinger (la cuenta ya quedó conectada en los dos computadores: casa y estudio, desde el 4 de diciembre). El conector nuevo usa la operación `hosting_deploy` con el zip y `type: static`.
   - La pestaña del navegador todavía dice "Ear Trainer" (título dentro de la app, `lib/app.dart`): cambiarlo junto con los demás textos cuando el nombre sea definitivo.
 - **Pendiente:**
   - Calentamiento vocal para cantantes, en una sección de herramientas.

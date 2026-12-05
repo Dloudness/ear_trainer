@@ -25,6 +25,15 @@ AddType application/manifest+json .webmanifest
   <FilesMatch "\.(wasm|otf|ttf|woff2?)$">
     Header set Cache-Control "public, max-age=2592000, immutable"
   </FilesMatch>
+
+  # Audios, videos e imágenes: se guardan una semana en el navegador y en la
+  # red de Hostinger (CDN), para que suenen al instante. Con "no-cache" cada
+  # audio viajaba desde el servidor en cada escucha (1 a 2 s). Si se rehace
+  # un audio con el mismo nombre, hay que limpiar la caché de la CDN en
+  # hPanel (o el conector) al publicar.
+  <FilesMatch "\.(m4a|mp4|png|jpg|jpeg|webp)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
 </IfModule>
 
 # Comprimir lo que es texto (el programa y el catálogo de ejercicios).

@@ -178,8 +178,25 @@ class _EqBandExerciseScreenState extends State<EqBandExerciseScreen> {
 
   @override
   void dispose() {
+    _prefetchTimer?.cancel();
     _audioPlayer.dispose();
     super.dispose();
+  }
+
+  /// The exercise that comes next, chosen ahead so its sound downloads
+  /// while this one is answered (the web loads each audio on demand).
+  Exercise? _upcoming;
+  Timer? _prefetchTimer;
+
+  /// Picks the next exercise and starts downloading its sounds, once the
+  /// current one has had a head start.
+  void _prepareNext(Exercise current) {
+    _prefetchTimer?.cancel();
+    _prefetchTimer = Timer(const Duration(seconds: 2), () {
+      final next = widget.pickNext(current.id, widget.level);
+      _upcoming = next;
+      if (next != null) ExerciseAudioPlayer.prefetch(next.assetPaths);
+    });
   }
 
   void _load(Exercise exercise) {
@@ -204,6 +221,7 @@ class _EqBandExerciseScreenState extends State<EqBandExerciseScreen> {
     _listens.clear();
     // The example tab is heard first: start loading it now.
     _audioPlayer.preload(_examplePath(exercise));
+    _prepareNext(exercise);
   }
 
   bool _canPlay(String slot) {
@@ -321,7 +339,11 @@ class _EqBandExerciseScreenState extends State<EqBandExerciseScreen> {
     // A newly earned level is used only with Premium.
     final level =
         (MockSession.hasPremium ? _unlockedLevel : null) ?? widget.level;
-    final next = widget.pickNext(_exercise?.id, level);
+    // The one chosen ahead (its sound is already downloading), unless a new
+    // level was just unlocked: then one of that level.
+    final next =
+        (level == widget.level ? _upcoming : null) ??
+        widget.pickNext(_exercise?.id, level);
     if (!mounted) return;
     if (next == null) {
       Navigator.pop(context);

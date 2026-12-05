@@ -77,17 +77,14 @@ class _ListeningDialog extends StatelessWidget {
                   fontSize: 15,
                 ),
               ),
-              subtitle: Text(
-                switch (device) {
-                  ListeningDevice.phone =>
-                    'Los graves muy profundos no se oyen: esos ejercicios no saldrán.',
-                  ListeningDevice.headphones =>
-                    'Mejor de diadema. Todos los ejercicios.',
-                  ListeningDevice.monitors =>
-                    'La mejor escucha. Todos los ejercicios.',
-                },
-                style: AppTypography.caption.copyWith(fontSize: 12),
-              ),
+              subtitle: Text(switch (device) {
+                ListeningDevice.phone =>
+                  'Los graves muy profundos no se oyen: esos ejercicios no saldrán.',
+                ListeningDevice.headphones =>
+                  'Mejor de diadema. Todos los ejercicios.',
+                ListeningDevice.monitors =>
+                  'La mejor escucha. Todos los ejercicios.',
+              }, style: AppTypography.caption.copyWith(fontSize: 12)),
               trailing: device == current
                   ? const Icon(Icons.check_rounded, color: AppColors.cyan)
                   : null,

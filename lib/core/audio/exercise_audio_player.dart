@@ -66,6 +66,15 @@ class ExerciseAudioPlayer {
 
   static const maxListens = 3;
 
+  /// Starts downloading the sounds of an exercise that comes later (the
+  /// next one), so it plays at once when it opens. Only does something on
+  /// the web; never waits.
+  static void prefetch(Iterable<String> assetPaths) {
+    for (final path in assetPaths) {
+      unawaited(prefetchAudio(path));
+    }
+  }
+
   /// Longest a command may take before the queue moves on.
   static const _commandTimeout = Duration(seconds: 6);
 

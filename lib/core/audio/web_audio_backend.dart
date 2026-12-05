@@ -11,6 +11,22 @@ import 'audio_backend.dart';
 
 AudioBackend createAudioBackend() => WebAudioBackend();
 
+/// Downloads [assetPath] into the browser cache without playing it, so a
+/// later Play of the same file starts at once. Audio is served with a
+/// one-week cache (web/.htaccess), so the audio element reuses it.
+/// Each file is fetched once per session.
+Future<void> prefetchAudio(String assetPath) async {
+  final url = ui_web.assetManager.getAssetUrl(AppAssets.bundle(assetPath));
+  if (!_prefetched.add(url)) return;
+  try {
+    await web.window.fetch(url.toJS).toDart;
+  } catch (_) {
+    _prefetched.remove(url); // Only a speed-up: Play loads it anyway.
+  }
+}
+
+final _prefetched = <String>{};
+
 /// A plain HTML audio element, straight to the speakers.
 ///
 /// No AudioContext in between: on Chrome for Android a context can stay

@@ -71,10 +71,26 @@ class _MusicalExerciseScreenState extends State<MusicalExerciseScreen> {
     _options = _rolledOptions(widget.exercise);
     // Start loading the sound now so Play answers at once.
     _audioPlayer.preload(widget.exercise.audio.path);
+    // Then choose the next exercise and download its sound while this one
+    // is answered (the web loads each audio on demand).
+    _prefetchTimer = Timer(const Duration(seconds: 2), () {
+      final next = MusicalPools.pick(
+        widget.pool,
+        level: widget.level,
+        avoidId: widget.exercise.id,
+      );
+      _upcoming = next;
+      if (next != null) ExerciseAudioPlayer.prefetch(next.assetPaths);
+    });
   }
+
+  /// The exercise that comes next, chosen ahead.
+  Exercise? _upcoming;
+  Timer? _prefetchTimer;
 
   @override
   void dispose() {
+    _prefetchTimer?.cancel();
     _audioPlayer.dispose();
     super.dispose();
   }
@@ -165,11 +181,11 @@ class _MusicalExerciseScreenState extends State<MusicalExerciseScreen> {
     // A newly earned level is used only with Premium.
     final level =
         (MockSession.hasPremium ? _unlockedLevel : null) ?? widget.level;
-    var next = MusicalPools.pick(
-      widget.pool,
-      level: level,
-      avoidId: _exercise?.id,
-    );
+    // The one chosen ahead (its sound is already downloading), unless a new
+    // level was just unlocked: then one of that level.
+    var next =
+        (level == widget.level ? _upcoming : null) ??
+        MusicalPools.pick(widget.pool, level: level, avoidId: _exercise?.id);
     if (next == null && MusicalPools.needsAccountPrompt(widget.pool)) {
       final registered = await promptRegister(context);
       if (!registered || !mounted) return;

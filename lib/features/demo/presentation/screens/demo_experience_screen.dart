@@ -130,10 +130,35 @@ class _DemoExperienceScreenState extends State<DemoExperienceScreen>
     // Version A is heard first: start loading it now.
     final first = _content.audioAssetA;
     if (first != null) unawaited(_audioPlayer.preload(first));
+    if (widget.practice && _isEqCategory) _prepareNext();
+  }
+
+  /// EQ Inicial practice: the next exercise, chosen ahead so its sounds
+  /// download while this one is answered (the web loads audio on demand).
+  int? _upcomingIndex;
+  Timer? _prefetchTimer;
+
+  void _prepareNext() {
+    // Version B of this exercise right away, so switching A → B is instant.
+    final second = _content.audioAssetB;
+    if (second != null) ExerciseAudioPlayer.prefetch([second]);
+    // Then, once this one had a head start, the next exercise (A and B).
+    _prefetchTimer = Timer(const Duration(seconds: 2), () {
+      final index = EqInitialPractice.pickIndex(avoidId: _currentExerciseId);
+      _upcomingIndex = index;
+      if (index == null) return;
+      final exercises = ExerciseRepository.instance.byModule(
+        OnboardingOption.ecualizacionFrecuencias.name,
+      );
+      if (index < exercises.length) {
+        ExerciseAudioPlayer.prefetch(exercises[index].assetPaths);
+      }
+    });
   }
 
   @override
   void dispose() {
+    _prefetchTimer?.cancel();
     _mockPlaybackTimer?.cancel();
     _resyncTimer?.cancel();
     _disposeVideo();
@@ -529,7 +554,10 @@ class _DemoExperienceScreenState extends State<DemoExperienceScreen>
     // Registered at the limit: the gate already went home. "Ahora no":
     // stay on the result.
     if (!await ensureCanPractice(context) || !mounted) return;
-    final next = EqInitialPractice.pickIndex(avoidId: _currentExerciseId);
+    // The one chosen ahead (its sounds are already downloading).
+    final next =
+        _upcomingIndex ??
+        EqInitialPractice.pickIndex(avoidId: _currentExerciseId);
     if (next == null) {
       Navigator.maybePop(context);
       return;

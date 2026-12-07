@@ -13,7 +13,9 @@ import '../../../demo/models/demo_experience_args.dart';
 import '../../../onboarding/models/onboarding_option.dart';
 import '../../data/training_context.dart';
 import '../../models/eq_practice.dart';
+import '../../models/practice_path.dart';
 import '../widgets/module_screen_layout.dart';
+import '../widgets/shaded_practice_card.dart';
 import '../widgets/training_context_dialog.dart';
 import 'eq_advanced_screen.dart';
 import 'tone_screen.dart';
@@ -26,6 +28,9 @@ class FrecuenciasScreen extends StatefulWidget {
 }
 
 class _FrecuenciasScreenState extends State<FrecuenciasScreen> {
+  static const _advancedDetail =
+      'Ruido rosa, filtros, shelves, resonancias y problemas reales.';
+
   /// Inicial: explanation, then straight into a random unlocked comparison.
   Future<void> _startInitial() async {
     if (!await ensureCanPractice(context) || !mounted) return;
@@ -52,6 +57,8 @@ class _FrecuenciasScreenState extends State<FrecuenciasScreen> {
         practice: true,
       ),
     );
+    // Completing EQ Inicial opens Avanzado.
+    if (mounted) setState(() {});
   }
 
   Future<void> _open(Widget screen, String routeName) {
@@ -78,13 +85,20 @@ class _FrecuenciasScreenState extends State<FrecuenciasScreen> {
               'Graves, agudos y una guitarra fuera de balance, en lenguaje cotidiano.',
           onOpen: () => unawaited(_startInitial()),
         ),
-        _LevelCard(
-          title: 'Avanzado',
-          detail:
-              'Identifica la frecuencia y el ajuste en el ruido rosa.',
-          onOpen: () =>
-              _open(const EqAdvancedScreen(), '/module/frecuencias/avanzado'),
-        ),
+        // Its first practice (ruido rosa) opens with EQ Inicial.
+        if (!Practice.pink.isOpen)
+          ShadedPracticeCard(
+            title: 'Avanzado',
+            detail: _advancedDetail,
+            requirement: Practice.pink.requires!.title,
+          )
+        else
+          _LevelCard(
+            title: 'Avanzado',
+            detail: _advancedDetail,
+            onOpen: () =>
+                _open(const EqAdvancedScreen(), '/module/frecuencias/avanzado'),
+          ),
         _LevelCard(
           title: 'Tonos puros',
           detail:

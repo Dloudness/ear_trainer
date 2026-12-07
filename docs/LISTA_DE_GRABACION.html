@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Lista de grabación</title>
+<meta name="claude:search" content="Hoja de sesión para grabar sonidos de una app de entrenamiento auditivo. Se marcan casillas a medida que se graba cada voz, objeto, instrumento, ruido y ambiente, con micrófono, distancia y duración. Incluye textos para leer y nombres de archivo. Parecida a una hoja de pistas o lista de tomas de estudio.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Kalam:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool, used standing up in a studio
+   IDEA the track sheet and the masking tape on a mixing desk
+   PICTURE the checklist itself; a distance drawing inside block 2
+   COLOUR white paper, ink, tape yellow, record red
+   TYPE Archivo + Kalam only on the tape
+   LAYOUT title and progress, sticky block links, then one column of blocks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#171614);--ink:light-dark(#191714,#f3efe6);--soft:light-dark(#5d584e,#b8b1a2);--line:light-dark(#ddd8cc,#3a372f);--tape:light-dark(#f7df6b,#d9bd3f);--tapeink:#1d1a10;--rec:light-dark(#c81e1e,#ff6a5c);--tint:light-dark(#faf6e6,#211f1a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+main,header{max-width:860px;margin:auto;padding:0 max(16px,3vw)}
+header{padding-top:28px}
+h1{font-size:clamp(32px,6vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:800;text-wrap:balance}
+h3{font-size:19px;margin:26px 0 6px;line-height:1.25}
+p{margin:0 0 12px;max-width:68ch}
+a{color:inherit}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink);margin-top:18px}
+.bar div{max-width:860px;margin:auto;padding:8px max(16px,3vw);display:flex;gap:6px;align-items:center;overflow-x:auto}
+.bar a{flex:none;min-height:40px;padding:8px 12px;text-decoration:none;font-weight:600;font-size:14px;border-radius:4px}
+.bar a:hover,.bar a:focus-visible{background:var(--tape);color:var(--tapeink);outline:0}
+.bar b{flex:none;order:-1;color:var(--rec);font-size:15px;white-space:nowrap;padding-right:6px}
+.diag{background:var(--tape);color:var(--tapeink);padding:16px 18px;margin:20px 0 4px}
+.diag p:last-child,.diag ul:last-child{margin-bottom:0}
+.diag ul{margin:8px 0 0;padding-left:20px}
+section{padding:34px 0 6px}
+h2{display:inline-block;background:var(--tape);color:var(--tapeink);font:700 25px/1.2 Kalam,cursive;margin:0 0 12px;padding:7px 18px 3px;transform:rotate(-.6deg)}
+.meta{color:var(--soft);font-size:15px}
+.why{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin:12px 0 4px}
+.why strong{color:var(--rec)}
+ul.take{list-style:none;margin:8px 0 0;padding:0}
+.take li{border-bottom:1px solid var(--line)}
+.take label{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:12px 0;cursor:pointer}
+.take input{appearance:none;width:24px;height:24px;margin:1px 0 0;border:2px solid var(--ink);border-radius:3px;background:var(--bg)}
+.take input:checked{background:var(--rec);border-color:var(--rec);box-shadow:inset 0 0 0 4px var(--bg)}
+.take input:focus-visible{outline:3px solid var(--tape);outline-offset:2px}
+.take input:checked+span{color:var(--soft);text-decoration:line-through;text-decoration-thickness:1px}
+.take span b{display:block}
+.take code{font:600 14px/1.5 ui-monospace,Consolas,monospace;color:var(--soft);overflow-wrap:anywhere}
+blockquote{margin:10px 0 16px;padding:14px 16px;background:var(--tint)}
+blockquote b{display:block;margin-bottom:4px}
+blockquote p{margin:0;font-size:17px}
+.fig{margin:14px 0 6px}
+.fig svg{width:100%;height:auto;display:block}
+.fig text{fill:var(--ink);font:600 24px Archivo,sans-serif}
+.rules{columns:2;column-gap:32px;padding-left:20px;margin:8px 0}
+.rules li{break-inside:avoid;margin-bottom:8px}
+footer{padding:30px 0 60px;color:var(--soft);font-size:15px}
+button{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:4px;cursor:pointer}
+button:hover,button:focus-visible{background:var(--tape);color:var(--tapeink);outline:0}
+@media(max-width:600px){.rules{columns:1}}
+</style>
+</head>
+<body>
+<header>
+<h1>Lista de grabación de la semana</h1>
+<p>Qué grabar, con qué micrófono, a qué distancia y para qué ejercicio sirve. Marca cada toma al terminarla: las casillas se guardan en este celular o computador.</p>
+<div class="diag">
+<p><strong>Por qué todo suena igual.</strong> La app tiene 1.412 ejercicios activos, pero muy pocas fuentes:</p>
+<ul>
+<li><strong>Diseño sonoro:</strong> casi todas las voces salen de dos narraciones, una de 8 segundos y otra de 31. Los ambientes son 8 grabaciones.</li>
+<li><strong>Ecualización:</strong> 212 ejercicios salen de 4 audios: una salsa, una pieza musical, una voz y una guitarra.</li>
+<li><strong>Conclusión:</strong> no faltan ejercicios, faltan fuentes. Diez minutos de material variado valen más que una hora de lo mismo.</li>
+</ul>
+</div>
+</header>
+<nav class="bar" aria-label="Bloques"><div>
+<a href="#antes">Antes</a><a href="#voces">Voces</a><a href="#distancia">Distancia</a><a href="#dinamica">Dinámica y EQ</a><a href="#sala">Salas y ruidos</a><a href="#calle">Ambientes</a><a href="#web">De la web</a>
+<b id="count" aria-live="polite"></b></div></nav>
+<main>
+
+<section id="antes">
+<h2>Antes de grabar</h2>
+<p class="meta">10 minutos. Vale para todos los bloques.</p>
+<ul class="rules">
+<li>WAV, 48 kHz y 24 bits. Nunca MP3.</li>
+<li>Picos entre -12 y -6 dBFS.</li>
+<li>Sin compresor, ecualizador, limitador ni reducción de ruido, ni en el equipo ni después.</li>
+<li>Dos segundos de silencio antes y después de cada toma.</li>
+<li>En los DJI, apaga la cancelación de ruido y la ganancia automática.</li>
+<li>No cambies la ganancia dentro de una misma serie de distancias.</li>
+</ul>
+<ul class="take" data-g="antes">
+<li>Busca el chillido del estudio|Graba 10 segundos de silencio con el condensador y escúchalos fuerte. En la narración anterior se coló un tono cerca de 6,5 kHz. Apaga de a uno cargadores, luces LED, pantallas y computador hasta que desaparezca.|</li>
+</ul>
+</section>
+
+<section id="voces">
+<h2>1. Voces nuevas</h2>
+<p class="meta">Estudio. Unos 25 minutos por persona. Lo más importante de toda la lista.</p>
+<div class="why"><strong>Para qué:</strong> ¿Qué ajustarías en esta toma?, ¿Natural o comprimida?, ¿Se nota el corte?, y resonancias y problemas en ecualización. Una voz nueva multiplica todas a la vez.</div>
+<p><strong>Cómo:</strong> condensador a 20 cm con antipop y, al mismo tiempo, un DJI en la solapa a unos 20 cm de la boca. Cada lectura da dos archivos. Cada persona lee los cuatro textos, con un segundo de pausa entre frases y marcando la diferencia entre partes suaves y fuertes.</p>
+<ul class="take" data-g="voces">
+<li>Tú: los cuatro textos|Condensador y DJI a la vez.|voz_diego_podcast_cond.wav, voz_diego_podcast_dji.wav</li>
+<li>Una mujer: los cuatro textos|Es la voz que más variedad aporta.|voz_mujer1_podcast_cond.wav</li>
+<li>Otra persona, con un timbre muy distinto al tuyo|Muy grave, muy aguda, joven o mayor.|voz_persona3_podcast_cond.wav</li>
+<li>Una conversación de dos personas, 40 segundos|Sin guion, como un podcast. Un DJI para cada una, en archivos separados.|voz_charla_a.wav, voz_charla_b.wav</li>
+</ul>
+<h3>Textos para leer</h3>
+<blockquote><b>Podcast, cercano y relajado</b><p>Hola, qué bueno tenerte de vuelta. Hoy vengo con una historia que me pasó el martes. Iba tarde, llovía, y el bus no aparecía por ningún lado. ¿Y sabes qué hice? Me puse a escuchar la calle.</p></blockquote>
+<blockquote><b>Documental, pausado</b><p>A tres mil metros de altura, el frío lo decide todo. Aquí crecen plantas que tardan cien años en alcanzar un metro. Cada mañana, la niebla baja despacio. Y por unos minutos, la montaña desaparece.</p></blockquote>
+<blockquote><b>Escena actuada, de susurro a grito</b><p>Baja la voz, que nos oyen. ¿Quién te dijo que vinieras? No, no me expliques nada. ¡Te pedí una sola cosa! Una. Está bien, siéntate. Vamos a hablar con calma.</p></blockquote>
+<blockquote><b>Comercial, con energía</b><p>¡Este sábado, todo cambia! Música, comida y la mejor gente de la ciudad. Trae a tu familia, trae a tus amigos, trae hasta al perro. Entrada libre desde las diez. ¡Te esperamos!</p></blockquote>
+</section>
+
+<section id="distancia">
+<h2>2. Objetos a cuatro distancias</h2>
+<p class="meta">Estudio o una sala de tu casa. Una hora y media.</p>
+<div class="why"><strong>Para qué:</strong> ¿Cerca o lejos? Hoy solo hay una voz y un reloj.</div>
+<div class="fig"><svg viewBox="0 0 760 155" role="img" aria-label="El micrófono queda fijo y la fuente se coloca a 5 centímetros, 30 centímetros, 1 metro y 3 metros">
+<rect x="20" y="40" width="22" height="46" rx="11" fill="var(--rec)"/><rect x="28" y="86" width="6" height="24" fill="var(--ink)"/><rect x="16" y="108" width="30" height="5" fill="var(--ink)"/>
+<path d="M46 63H740" stroke="var(--ink)" stroke-width="2"/>
+<g fill="var(--tape)" stroke="var(--ink)" stroke-width="2"><circle cx="86" cy="63" r="13"/><circle cx="216" cy="63" r="13"/><circle cx="420" cy="63" r="13"/><circle cx="716" cy="63" r="13"/></g>
+<g text-anchor="middle"><text x="90" y="104">5 cm</text><text x="216" y="104">30 cm</text><text x="420" y="104">1 m</text><text x="706" y="104">3 m</text></g>
+<text x="60" y="146" style="font-weight:400">Dibujo sin escala</text></svg></div>
+<p><strong>Cómo:</strong> un solo DJI fijo en un trípode, siempre con la misma ganancia. Ajústala a 5 cm y no la vuelvas a tocar. Mueve la fuente, no el micrófono. Graba 20 segundos en cada distancia, con el mismo gesto y la misma fuerza.</p>
+<ul class="take" data-g="dist">
+<li>Voz leyendo el texto del documental|Usa una voz distinta a la narración de siempre. Cuatro distancias.|dist_voz_5cm.wav, dist_voz_30cm.wav, dist_voz_1m.wav, dist_voz_3m.wav</li>
+<li>Llaves: sacudirlas y dejarlas en la mesa|Cada 2 segundos. Cuatro distancias.|dist_llaves_5cm.wav</li>
+<li>Guitarra acústica: el mismo arpegio|Cuatro distancias.|dist_guitarra_5cm.wav</li>
+<li>Pasos sobre piso duro, en el mismo sitio|Cuatro distancias.|dist_pasos_5cm.wav</li>
+<li>Vaso o taza: ponerla en la mesa y revolver con cuchara|Cuatro distancias.|dist_taza_5cm.wav</li>
+<li>Papel: pasar hojas y arrugar|Cuatro distancias.|dist_papel_5cm.wav</li>
+<li>Puerta: girar la manija, abrir y cerrar|Cuatro distancias.|dist_puerta_5cm.wav</li>
+<li>Teclado de computador: escribir a ritmo normal|Cuatro distancias.|dist_teclado_5cm.wav</li>
+</ul>
+</section>
+
+<section id="dinamica">
+<h2>3. Dinámica y ecualización</h2>
+<p class="meta">Estudio, más material que ya tienes en tus proyectos. Dos horas.</p>
+<div class="why"><strong>Para qué:</strong> ¿Natural o comprimida?, filtros, shelves, resonancias, problemas y EQ Inicial.</div>
+<h3>De tus proyectos: sin grabar nada y con el mayor impacto</h3>
+<p>Exporta 30 segundos de la parte más llena de cada canción, dos veces: <strong>antes del máster</strong> (sin compresor ni limitador en el canal principal) y <strong>masterizada</strong>. Así el ejercicio compara música real, con una diferencia real. Solo música tuya o con permiso para usarla en la app.</p>
+<ul class="take" data-g="mezclas">
+<li>Salsa o tropical|Las dos versiones.|mix_salsa_premaster.wav, mix_salsa_master.wav</li>
+<li>Urbano o reguetón|Las dos versiones.|mix_urbano_premaster.wav</li>
+<li>Rock o pop con batería|Las dos versiones.|mix_rock_premaster.wav</li>
+<li>Electrónica|Las dos versiones.|mix_electronica_premaster.wav</li>
+<li>Balada o acústico con voz|Las dos versiones.|mix_balada_premaster.wav</li>
+<li>Música para imagen: tensión, emoción y acción|Tres piezas, solo antes del máster. Reemplazan las cuatro que se repiten debajo de la voz.|cine_tension.wav, cine_emocion.wav, cine_accion.wav</li>
+</ul>
+<h3>Instrumentos solos, secos</h3>
+<p>Entre 12 y 15 segundos, sin efectos. Toca frases con <strong>golpes fuertes y notas suaves mezcladas</strong>: sin esa diferencia no se puede escuchar la compresión.</p>
+<ul class="take" data-g="instr">
+<li>Piano: tres melodías cortas|Sin pedal largo. Reemplazan el piano que te suena digital.|inst_piano_1.wav</li>
+<li>Batería: dos ritmos completos|Uno a 90 y otro a 120 BPM. Puede salir de un proyecto, sin compresión.|inst_bateria_90.wav</li>
+<li>Percusión: congas, cajón o tambora|Dos ritmos con acentos claros.|inst_percusion_1.wav</li>
+<li>Bajo por línea: dos frases|Una pulsada suave y otra con ataque.|inst_bajo_1.wav</li>
+<li>Guitarra acústica: un rasgueo y un arpegio|Condensador a 25 cm, apuntando al traste 12.|inst_acustica_rasgueo.wav</li>
+<li>Guitarra eléctrica: limpia y con distorsión||inst_electrica_limpia.wav</li>
+<li>Voz cantada: dos frases, una masculina y una femenina|Que empiecen suave y terminen fuerte. Condensador a 20 cm.|inst_canto_mujer.wav</li>
+<li>Saxo, trompeta u otro viento, si tienes a alguien|Dos frases.|inst_viento_1.wav</li>
+</ul>
+</section>
+
+<section id="sala">
+<h2>4. Salas y ruidos reales</h2>
+<p class="meta">Tu casa y el estudio. Una hora.</p>
+<div class="why"><strong>Para qué:</strong> ¿Se nota el corte? necesita la misma voz en lugares distintos. ¿Qué ajustarías en esta toma? necesita ruidos que no sean el extractor de siempre.</div>
+<h3>La misma lectura en cuatro lugares</h3>
+<p><strong>Cómo:</strong> el DJI en la solapa, a 20 cm, con la misma ganancia en todos. En cada lugar lee el texto del podcast y después graba <strong>60 segundos sin hablar ni moverte</strong>.</p>
+<ul class="take" data-g="salas">
+<li>Estudio|Es la referencia seca.|sala_estudio_voz.wav, sala_estudio_fondo.wav</li>
+<li>Baño o cocina con baldosa|Muchas reflexiones.|sala_bano_voz.wav</li>
+<li>Habitación con cama y cortinas|Sala apagada.|sala_habitacion_voz.wav</li>
+<li>Pasillo, escalera o salón grande vacío|Cola larga.|sala_escalera_voz.wav</li>
+</ul>
+<h3>Ruidos que se cuelan en un rodaje</h3>
+<p><strong>Cómo:</strong> DJI a 1 metro, 60 segundos, sin voces.</p>
+<ul class="take" data-g="ruidos">
+<li>Nevera, incluyendo cuando arranca o se apaga el motor||ruido_nevera.wav</li>
+<li>Ventilador||ruido_ventilador.wav</li>
+<li>Lavadora||ruido_lavadora.wav</li>
+<li>Lámpara fluorescente, dimmer o transformador que zumbe|Este sí, a 10 cm.|ruido_lampara.wav</li>
+<li>Computador trabajando, con los ventiladores altos|A 30 cm.|ruido_computador.wav</li>
+<li>Tráfico desde adentro, con la ventana cerrada||ruido_trafico_interior.wav</li>
+<li>Interferencia de celular|Pon el celular junto al cable del condensador mientras recibe una llamada. Puede no aparecer con equipos nuevos: si no sale, sigue adelante.|ruido_celular.wav</li>
+<li>Roce de ropa en el DJI de solapa|Lee el texto del podcast mientras te mueves y la camisa toca el micrófono.|ruido_roce_voz.wav</li>
+</ul>
+</section>
+
+<section id="calle">
+<h2>5. Ambientes</h2>
+<p class="meta">En la calle. Se puede repartir en varios días.</p>
+<div class="why"><strong>Para qué:</strong> ¿Qué ambiente es? Además sirven de fondo en las tomas. Estos lugares ya aparecen como respuestas falsas: falta que también puedan ser la correcta.</div>
+<p><strong>Cómo:</strong> dos minutos por lugar, quieto, con el DJI a la altura del pecho y su protector de viento. Aléjate al menos 3 metros de cualquier conversación, que no se entienda lo que dicen, y evita la música de fondo.</p>
+<ul class="take" data-g="amb">
+<li>Cocina con fritura|DJI a 1 metro de la sartén, lejos de las salpicaduras. Se confunde con la lluvia.|amb_fritura.wav</li>
+<li>Río, quebrada o fuente|A 3 metros del agua.|amb_rio.wav</li>
+<li>Avenida con tráfico|A unos 5 metros de la vía.|amb_avenida.wav</li>
+<li>Terminal o estación de bus||amb_terminal.wav</li>
+<li>Oficina o sala de cómputo con gente trabajando||amb_oficina.wav</li>
+<li>Salón de clase antes de empezar|Murmullo general, desde una esquina.|amb_salon.wav</li>
+<li>Plaza de mercado||amb_mercado.wav</li>
+<li>Restaurante a la hora del almuerzo||amb_restaurante.wav</li>
+<li>Parque de barrio con niños y perros|A más de 10 metros de los juegos.|amb_parque.wav</li>
+<li>Centro comercial||amb_centro_comercial.wav</li>
+<li>Iglesia o auditorio casi vacío||amb_iglesia.wav</li>
+<li>Obra en construcción, desde la calle||amb_obra.wav</li>
+<li>Campo de día, sin viento|Pájaros. Hoy hay una sola grabación.|amb_campo.wav</li>
+<li>Lluvia contra una ventana, desde adentro||amb_lluvia_ventana.wav</li>
+</ul>
+</section>
+
+<section id="web">
+<h2>6. Lo que puedes traer de la web</h2>
+<p class="meta">Una hora frente al computador.</p>
+<div class="why"><strong>Cuidado con la licencia:</strong> la app distribuye los sonidos. Busca licencia <strong>CC0</strong>; la CC-BY sirve dando el crédito. Nada que diga NC, que es no comercial. Guarda el enlace de cada archivo.</div>
+<ul class="take" data-g="web">
+<li>Mar con oleaje y playa con gaviotas|En freesound.org, filtra por licencia Creative Commons 0 y formato WAV.|web_mar.wav, web_playa.wav</li>
+<li>Tormenta, bosque tropical y selva de noche|Mismo filtro, más de 60 segundos cada uno.|web_tormenta.wav</li>
+<li>Metro o tren, aeropuerto y estadio|Mismo filtro.|web_metro.wav</li>
+<li>Dos o tres voces en español|Busca "spanish speech" o "voz" con el mismo filtro. Solo WAV y de una persona que haya autorizado su voz.|web_voz_1.wav</li>
+</ul>
+<p>No uses clips de podcasts, YouTube ni películas: tienen dueño y ya vienen comprimidos, así que no sirven como versión natural. Los audiolibros de dominio público de LibriVox se pueden usar, pero vienen en MP3: sirven para practicar el equilibrio con la música, no para ecualización ni compresión.</p>
+</section>
+
+<section id="orden">
+<h2>Si el tiempo no alcanza</h2>
+<p><strong>Una tarde:</strong> las mezclas de tus proyectos (bloque 3), tú y una mujer leyendo los cuatro textos (bloque 1), y llaves, guitarra y pasos a cuatro distancias (bloque 2). Eso solo ya cambia cómo se siente Diseño sonoro y ecualización.</p>
+<p><strong>Un segundo día:</strong> las salas, los ruidos y los instrumentos.</p>
+<p><strong>De paso, en la semana:</strong> los ambientes, de a uno o dos por día.</p>
+<h3>Cómo entregarlo</h3>
+<p>Copia todo en <code>audio_masters/recordings/nuevas</code> dentro del proyecto, con los nombres de esta lista: minúsculas, sin tildes ni espacios. Quien preste su voz debe autorizar por escrito que se use en la app. Un mensaje de WhatsApp con su nombre y para qué la autoriza sirve como constancia inicial.</p>
+</section>
+<footer><button type="button" id="reset">Desmarcar todo</button></footer>
+</main>
+<script>
+{
+const KEY='lista-grabacion-v1';
+let done={};
+try{done=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
+const boxes=[];
+const count=document.getElementById('count');
+const paint=()=>{const n=boxes.filter(b=>b.checked).length;count.textContent=n+' de '+boxes.length};
+document.querySelectorAll('ul.take').forEach(ul=>{
+  [...ul.children].forEach((li,i)=>{
+    const [title,how,file]=li.textContent.split('|');
+    const id=ul.dataset.g+'-'+i;
+    const label=document.createElement('label'),box=document.createElement('input'),text=document.createElement('span'),b=document.createElement('b');
+    box.type='checkbox';box.id=id;box.checked=!!done[id];
+    b.textContent=title;text.append(b);
+    if(how)text.append(how);
+    if(file){const c=document.createElement('code');c.textContent=file;if(how)text.append(document.createElement('br'));text.append(c)}
+    label.append(box,text);li.replaceChildren(label);
+    box.addEventListener('change',()=>{if(box.checked)done[id]=1;else delete done[id];save();paint()});
+    boxes.push(box);
+  });
+});
+const reset=document.getElementById('reset');
+let armed=false;
+reset.addEventListener('click',()=>{
+  if(!armed){armed=true;reset.textContent='Toca otra vez para confirmar';setTimeout(()=>{armed=false;reset.textContent='Desmarcar todo'},4000);return}
+  armed=false;reset.textContent='Desmarcar todo';done={};boxes.forEach(b=>b.checked=false);save();paint();
+});
+paint();
+}
+</script>
+</body>
+</html>

@@ -24,6 +24,8 @@ import '../../../exercises/models/exercise.dart';
 import '../../../onboarding/models/onboarding_option.dart';
 import '../../../modules/data/training_context.dart';
 import '../../../modules/models/eq_practice.dart';
+import '../../../modules/models/practice_path.dart';
+import '../../../modules/presentation/widgets/answer_summary.dart';
 import '../../../modules/presentation/widgets/training_context_dialog.dart';
 import '../../models/category_demo_content.dart';
 import '../../models/demo_experience_args.dart';
@@ -478,6 +480,9 @@ class _DemoExperienceScreenState extends State<DemoExperienceScreen>
     });
   }
 
+  /// The listener's progress, for the answer screen (EQ Inicial).
+  String? _progressNote;
+
   Future<void> _selectOption(String option) async {
     await _stopAllPlayback();
     if (!mounted) return;
@@ -486,6 +491,12 @@ class _DemoExperienceScreenState extends State<DemoExperienceScreen>
       exerciseId: _currentExerciseId,
       correct: option == _content.correctOption,
     );
+    if (widget.practice && _isEqCategory) {
+      final outcome = await Practice.eqInitial.record(
+        correct: option == _content.correctOption,
+      );
+      _progressNote = outcome.note;
+    }
     Future.delayed(const Duration(milliseconds: 420), () {
       if (mounted) _goToPhase(_DemoPhase.feedback);
     });
@@ -601,9 +612,7 @@ class _DemoExperienceScreenState extends State<DemoExperienceScreen>
                               Navigator.maybePop(context);
                             } else {
                               _goToPhase(
-                                _hasVideo
-                                    ? _DemoPhase.video
-                                    : _DemoPhase.intro,
+                                _hasVideo ? _DemoPhase.video : _DemoPhase.intro,
                               );
                             }
                           case _DemoPhase.feedback:
@@ -650,7 +659,9 @@ class _DemoExperienceScreenState extends State<DemoExperienceScreen>
         ],
         OrbPlayer(
           sources: _content.singleListen
-              ? const [OrbSource(id: 'A', tab: 'A', title: 'Escucha el fragmento')]
+              ? const [
+                  OrbSource(id: 'A', tab: 'A', title: 'Escucha el fragmento'),
+                ]
               : const [
                   OrbSource(id: 'A', tab: 'A', title: 'Versión A'),
                   OrbSource(id: 'B', tab: 'B', title: 'Versión B'),
@@ -693,6 +704,8 @@ class _DemoExperienceScreenState extends State<DemoExperienceScreen>
         content: _content,
         accent: _category.accent,
         isCorrect: _isCorrectAnswer,
+        chosen: 'Versión ${_selectedOption ?? ''}',
+        note: _progressNote,
         player: _listenStack(),
       ),
       _DemoPhase.reveal => _AnswerRevealPhase(
@@ -992,6 +1005,8 @@ class _FeedbackPhase extends StatelessWidget {
     required this.content,
     required this.accent,
     required this.isCorrect,
+    required this.chosen,
+    this.note,
     required this.player,
   });
 
@@ -999,6 +1014,10 @@ class _FeedbackPhase extends StatelessWidget {
   final CategoryDemoContent content;
   final Color accent;
   final bool isCorrect;
+
+  /// What the listener chose.
+  final String chosen;
+  final String? note;
   final Widget player;
 
   @override
@@ -1037,7 +1056,10 @@ class _FeedbackPhase extends StatelessWidget {
           textAlign: TextAlign.center,
           style: AppTypography.display(26),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
+        // The right version stays behind VER RESPUESTA.
+        AnswerSummary(chosen: chosen, isCorrect: isCorrect),
+        const SizedBox(height: 16),
         Text(
           isCorrect ? content.feedbackBody : content.feedbackIncorrectBody,
           textAlign: TextAlign.center,
@@ -1045,6 +1067,10 @@ class _FeedbackPhase extends StatelessWidget {
             15,
           ).copyWith(color: AppColors.textSecondary),
         ),
+        if (note case final text?) ...[
+          const SizedBox(height: 16),
+          ProgressNote(text),
+        ],
         const SizedBox(height: 28),
         player,
       ],

@@ -9,8 +9,10 @@ import '../../../../core/widgets/glass_panel.dart';
 import '../../../../core/widgets/gradient_button.dart';
 import '../../data/training_context.dart';
 import '../../models/eq_practice.dart';
+import '../../models/practice_path.dart';
 import '../widgets/level_selector.dart';
 import '../widgets/module_screen_layout.dart';
+import '../widgets/shaded_practice_card.dart';
 import '../widgets/training_context_dialog.dart';
 import 'eq_band_exercise_screen.dart';
 import 'pink_intro_screen.dart';
@@ -75,7 +77,9 @@ class _EqAdvancedScreenState extends State<EqAdvancedScreen> {
         ),
       ),
     );
-    if (!mounted || ladder == null) return;
+    if (!mounted) return;
+    // Completing one practice opens the next.
+    if (ladder == null) return setState(() {});
     // A level unlocked during the practice becomes the selected one.
     setState(() {
       final now = ladder.playable;
@@ -91,7 +95,15 @@ class _EqAdvancedScreenState extends State<EqAdvancedScreen> {
           'Identifica la frecuencia y el nivel. El cambio de tono ya está en el ejemplo.',
       children: [
         for (final source in EqSource.values)
-          if (EqPractice.of(source).isNotEmpty)
+          if (EqPractice.of(source).isEmpty)
+            ...const <Widget>[]
+          else if (!Practice.ofEq(source).isOpen)
+            ShadedPracticeCard(
+              title: EqPractice.title(source),
+              detail: EqPractice.detail(source),
+              requirement: Practice.ofEq(source).requires!.title,
+            )
+          else
             _SourceCard(
               source: source,
               onOpen: () => _open(source),

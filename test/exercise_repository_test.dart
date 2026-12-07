@@ -60,7 +60,7 @@ void main() {
     }
   });
 
-  test('sound design: six practices, part free and the rest Premium', () {
+  test('sound design: five practices, part free and the rest Premium', () {
     final all = ExerciseRepository.instance.byModule(
       SoundDesignPractice.module,
     );
@@ -69,9 +69,8 @@ void main() {
         drill: all.where((e) => e.tags['drill'] == drill.name).toList(),
     };
     expect(byDrill[SoundDesignDrill.ambience], hasLength(24));
-    expect(byDrill[SoundDesignDrill.take], hasLength(62));
+    expect(byDrill[SoundDesignDrill.take], hasLength(107));
     expect(byDrill[SoundDesignDrill.distance], hasLength(31));
-    expect(byDrill[SoundDesignDrill.mix], hasLength(21));
     expect(byDrill[SoundDesignDrill.compression], hasLength(44));
     expect(byDrill[SoundDesignDrill.continuity], hasLength(22));
     for (final exercise in all) {
@@ -95,8 +94,8 @@ void main() {
         expect(exercise.tags['level'], '1', reason: exercise.id);
       }
     }
-    // Free to try: 10 ambiences, Básico of Cerca o lejos and 5 mixes. The
-    // toma, compression and the cut are Premium.
+    // Free: 10 ambiences, Básico of Cerca o lejos, a provisional part of
+    // compression and the cut, and a pair of takes to try.
     int free(SoundDesignDrill d) =>
         byDrill[d]!.where((e) => e.access == 'free').length;
     expect(free(SoundDesignDrill.ambience), 10);
@@ -107,10 +106,9 @@ void main() {
           .every((e) => e.tags['level'] == '1'),
       isTrue,
     );
-    expect(free(SoundDesignDrill.mix), 5);
-    expect(free(SoundDesignDrill.take), 0);
-    expect(free(SoundDesignDrill.compression), 0);
-    expect(free(SoundDesignDrill.continuity), 0);
+    expect(free(SoundDesignDrill.take), 2);
+    expect(free(SoundDesignDrill.compression), 10);
+    expect(free(SoundDesignDrill.continuity), 8);
     expect(
       byDrill[SoundDesignDrill.ambience]!.map((e) => e.tags['material']),
       isNot(contains('ambient_field_cold_rain_01')),
@@ -162,64 +160,51 @@ void main() {
     expect(track['drill'], 'compression');
     expect(File(track['audio'] as String).existsSync(), isTrue);
     expect(track['cues'] as List, hasLength(9));
-    // Each music level appears once per piece and fragment.
-    final mix = byDrill[SoundDesignDrill.mix]!;
-    for (final level in ['lower', 'fine', 'raise']) {
-      expect(mix.where((e) => e.correct == level), hasLength(7));
-    }
-    // Each problem is shown next to
-    // the one it is easiest to confuse with, plus "clean".
+    // The take: one thing to fix or nothing, alone or over a bed.
     final takes = byDrill[SoundDesignDrill.take]!;
-    expect(takes.where((e) => e.correct == 'clean'), hasLength(9));
-    // Clean takes come only from voice_narration_01 (the condenser has a hum).
-    expect(
-      takes
-          .where((e) => e.correct == 'clean')
-          .every((e) => e.tags['material'] == 'voice_narration_01'),
-      isTrue,
-    );
-    // Three levels: Básico plays on a phone speaker, the others go lower.
     expect(SoundDesignPractice.ladder(SoundDesignDrill.take)?.maxLevel, 3);
-    for (final (level, count) in [(1, 18), (2, 21), (3, 23)]) {
-      final inLevel = takes.where((e) => e.tags['level'] == '$level');
-      expect(inLevel, hasLength(count), reason: 'nivel $level');
-      expect(inLevel.where((e) => e.correct == 'clean'), hasLength(3));
-    }
-    expect(
-      takes.where(
-        (e) => e.tags['level'] == '1' && ListeningDevice.needsFullRange(e),
-      ),
-      isEmpty,
-    );
-    // Electrical noise: a low hum is shown next to a boomy voice; a high
-    // whine or computer noise, next to ventilation.
-    final electrical = takes.where((e) => e.correct == 'hum').toList();
-    expect(electrical, hasLength(17));
-    for (final exercise in electrical) {
-      // Added noise goes on voice_narration_01; the real hum of the condenser
-      // narration is only in Profesional.
-      if (exercise.tags['material'] != 'voice_narration_01') {
-        expect(exercise.tags['level'], '3', reason: exercise.id);
-      }
-      final ids = exercise.options.map((o) => o.id);
-      expect(ids.contains('boomy') || ids.contains('air'), isTrue);
-    }
-    const twins = {
-      'boomy': 'hum',
-      'air': 'rain',
-      'rain': 'air',
-      'dull': 'distorted',
-      'distorted': 'dull',
-      'wind': 'boomy',
-    };
     for (final exercise in takes) {
       final ids = exercise.options.map((o) => o.id).toSet();
       expect(ids, hasLength(4), reason: exercise.id);
-      expect(ids, contains('clean'), reason: exercise.id);
-      for (final MapEntry(:key, :value) in twins.entries) {
-        if (exercise.correct == key) {
-          expect(ids, containsAll([key, value]), reason: exercise.id);
-        }
+      expect(ids, contains('fine'), reason: exercise.id);
+      final bed = exercise.tags['bed'];
+      // With music or a place under the voice, changing its level is always
+      // an option: hearing it does not give the answer away.
+      expect(
+        ids.any((id) => id.startsWith('bed')),
+        bed != 'none',
+        reason: exercise.id,
+      );
+      // Rain sounds like a fan or like wind: never both in doubt.
+      if (bed == 'rain') {
+        expect(ids.intersection({'vent', 'wind'}), isEmpty);
+      }
+      // Básico plays on a phone speaker.
+      if (exercise.tags['level'] == '1') {
+        expect(ListeningDevice.needsFullRange(exercise), isFalse);
+      }
+      // The frequency is asked only in Profesional.
+      final asksHz = exercise.options.any((o) => o.label.contains('Hz'));
+      if (exercise.tags['level'] != '3') expect(asksHz, isFalse);
+    }
+    // Over music, every kind of answer can be the right one.
+    final overMusic = takes.where((e) => e.tags['bed'] == 'music');
+    expect(
+      overMusic.map((e) => e.correct).toSet(),
+      containsAll(['fine', 'bed_loud', 'bed_quiet', 'hum_low', 'boomy']),
+    );
+    // The frequency in the explanation is the one that sounds.
+    for (final (id, hz) in [
+      ('hum_60', '60 Hz'),
+      ('hum_400', '400 Hz'),
+      ('whine_3000', '3 kHz'),
+      ('whine_6500', '6,5 kHz'),
+    ]) {
+      final list = takes.where((e) => e.correct == id);
+      expect(list, isNotEmpty);
+      for (final e in list) {
+        expect(e.explanation.split('.').first, contains(hz));
+        expect(e.labelOf(id), contains(hz));
       }
     }
     // Every ambience shows lookalikes, never only easy wrong answers.
@@ -232,9 +217,9 @@ void main() {
     // Without Premium: the free part opens, the Premium-only practices are
     // locked and the rest say there is more in Premium.
     expect(SoundDesignPractice.of(SoundDesignDrill.ambience), hasLength(10));
-    expect(SoundDesignPractice.isLocked(SoundDesignDrill.take), isTrue);
+    expect(SoundDesignPractice.of(SoundDesignDrill.take), hasLength(2));
     expect(SoundDesignPractice.isLocked(SoundDesignDrill.ambience), isFalse);
-    expect(SoundDesignPractice.hasMoreInPremium(SoundDesignDrill.mix), isTrue);
+    expect(SoundDesignPractice.hasMoreInPremium(SoundDesignDrill.take), isTrue);
     MockSession.hasPremium = true;
     expect(SoundDesignPractice.pick(SoundDesignDrill.compression), isNotNull);
     MockSession.hasPremium = false;
@@ -264,7 +249,7 @@ void main() {
       expect(lows.where((e) => e.module == 'entrenamientoMusical'), isEmpty);
       // The takes with a 60 Hz hum or a 110-150 Hz boomy voice are marked
       // (Intermedio and Profesional).
-      expect(lows.where((e) => e.tags['drill'] == 'take'), hasLength(10));
+      expect(lows.where((e) => e.tags['drill'] == 'take'), hasLength(9));
 
       await MockSession.setListeningDevice('phone');
       NoRepeatPicker.reset();

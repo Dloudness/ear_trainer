@@ -1,8 +1,19 @@
 # Ear Trainer: estado del proyecto
 
-**Última sesión:** 4 de diciembre de 2026, en el estudio (ffmpeg instalado en los dos computadores).
+**Última sesión:** 7 de diciembre de 2026, en el computador de la casa (ffmpeg instalado en los dos computadores).
 
 ## >>> PARA ARRANCAR LA PRÓXIMA VEZ <<<
+
+**Sesión del 7 de diciembre (casa): ajustes tras usar la app.**
+
+- **Acordes** igualados a -25 LUFS.
+- **"¿Qué ajustarías en esta toma?"** une la toma y la mezcla: 107 ejercicios en tres niveles, con respuestas engañosas. Zumbidos y chillidos mucho más bajos en Profesional y con la frecuencia correcta.
+- **Pantalla de respuesta:** muestra lo que eligió el usuario y un aviso corto de progreso.
+- **Desbloqueo por avance** en las tres secciones: lo siguiente se ve sombreado; con Premium todo está abierto.
+- **Falta:**
+  - Que el dueño escuche los tres niveles de la práctica unida.
+  - Grabar el material de `docs/LISTA_DE_GRABACION.html` y ponerlo en `audio_masters/recordings/nuevas`.
+  - Con ese material: ampliar ambientes, cerca o lejos, compresión, corte y ecualización, y decidir qué queda gratis en "¿Natural o comprimida?" y "¿Se nota el corte?" (hoy es provisional).
 
 **Sesión del 4 de diciembre (estudio): niveles de "¿Qué le pasa a esta toma?".**
 

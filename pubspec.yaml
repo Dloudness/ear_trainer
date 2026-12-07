@@ -78,7 +78,6 @@ flutter:
     - assets/eq/eq_problems/
     - assets/sound_design/ambience/
     - assets/sound_design/take/
-    - assets/sound_design/mix/
     - assets/sound_design/continuity/
     - assets/sound_design/distance/
     - assets/sound_design/compression/

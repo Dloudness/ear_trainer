@@ -19,6 +19,8 @@ import '../../../../core/widgets/premium_back_button.dart';
 import '../../../exercises/models/exercise.dart';
 import '../../models/musical_pool.dart';
 import '../../models/musical_sections.dart';
+import '../../models/practice_path.dart';
+import '../widgets/answer_summary.dart';
 import '../widgets/training_context_dialog.dart';
 import 'interval_intro_screen.dart';
 
@@ -156,17 +158,19 @@ class _MusicalExerciseScreenState extends State<MusicalExerciseScreen> {
       exerciseId: exercise.id,
       correct: correct,
     );
-    final ladder = MusicalPools.ladder(widget.pool), level = widget.level;
-    if (ladder != null && level != null) {
-      _unlockedLevel = await ladder.record(level: level, correct: correct);
-    }
+    _outcome = await Practice.ofPool(widget.pool).record(
+      correct: correct,
+      ladder: MusicalPools.ladder(widget.pool),
+      level: widget.level,
+    );
     await Future<void>.delayed(const Duration(milliseconds: 420));
     if (!mounted) return;
     setState(() => _showFeedback = true);
   }
 
-  /// Level unlocked by the latest answer, if any.
-  int? _unlockedLevel;
+  /// What the latest answer changed: a new level, how close it is…
+  PracticeOutcome _outcome = const PracticeOutcome();
+  int? get _unlockedLevel => _outcome.unlockedLevel;
 
   String? get _levelNote {
     final ladder = MusicalPools.ladder(widget.pool), level = widget.level;
@@ -256,12 +260,8 @@ class _MusicalExerciseScreenState extends State<MusicalExerciseScreen> {
                   : _showFeedback
                   ? _FeedbackView(
                       exercise: exercise,
-                      correct: _selectedId == exercise.correct,
-                      note: _unlockedLevel == null
-                          ? null
-                          : MusicalPools.ladder(
-                              widget.pool,
-                            )?.unlockedNote(_unlockedLevel!),
+                      selectedId: _selectedId,
+                      note: _outcome.note,
                       player: _listenCard(),
                     )
                   : _ListenView(
@@ -367,16 +367,16 @@ class _ListenView extends StatelessWidget {
 class _FeedbackView extends StatelessWidget {
   const _FeedbackView({
     required this.exercise,
-    required this.correct,
+    required this.selectedId,
     required this.player,
     this.note,
   });
 
   final Exercise exercise;
-  final bool correct;
+  final String? selectedId;
   final Widget player;
 
-  /// Extra line, e.g. a newly unlocked level.
+  /// The listener's progress: a streak, a level about to open…
   final String? note;
 
   @override
@@ -384,6 +384,7 @@ class _FeedbackView extends StatelessWidget {
     final accent = MusicalSections.accent;
     final tip = exercise.tip;
     final extra = note;
+    final correct = selectedId == exercise.correct;
 
     return ListView(
       children: [
@@ -399,7 +400,13 @@ class _FeedbackView extends StatelessWidget {
           textAlign: TextAlign.center,
           style: AppTypography.display(26),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
+        AnswerSummary(
+          chosen: exercise.labelOf(selectedId),
+          answer: exercise.labelOf(exercise.correct),
+          isCorrect: correct,
+        ),
+        const SizedBox(height: 16),
         Text(
           exercise.explanation,
           textAlign: TextAlign.center,
@@ -407,14 +414,7 @@ class _FeedbackView extends StatelessWidget {
             15,
           ).copyWith(color: AppColors.textSecondary),
         ),
-        if (extra != null) ...[
-          const SizedBox(height: 16),
-          Text(
-            extra,
-            textAlign: TextAlign.center,
-            style: AppTypography.tagline(15).copyWith(color: AppColors.cyan),
-          ),
-        ],
+        if (extra != null) ...[const SizedBox(height: 16), ProgressNote(extra)],
         if (tip != null && tip.isNotEmpty) ...[
           const SizedBox(height: 20),
           Text(

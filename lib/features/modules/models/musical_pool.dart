@@ -37,6 +37,15 @@ abstract final class MusicalPools {
     };
   }
 
+  static String detail(MusicalPool pool) => switch (pool) {
+    MusicalPool.intervals => 'Reconoce la distancia entre dos notas.',
+    MusicalPool.chords => 'Reconoce el color de cada acorde.',
+    MusicalPool.tuning =>
+      'Compara dos notas: ¿la segunda está afinada, alta o baja?',
+    MusicalPool.tuningContext =>
+      'Encuentra la nota desafinada dentro de una melodía o un acorde.',
+  };
+
   static String lockMessage(MusicalPool pool) {
     return switch (pool) {
       MusicalPool.intervals => 'Se desbloquea con una cuenta.',
@@ -109,7 +118,8 @@ abstract final class MusicalPools {
       return switch (level) {
         1 => '2da menor, 3ra mayor, 4ta, 5ta y octava, solo subiendo.',
         2 => 'Los 12 intervalos de la octava, subiendo y bajando.',
-        _ => 'Hasta la 10ma, también con las notas juntas y opciones que se parecen.',
+        _ =>
+          'Hasta la 10ma, también con las notas juntas y opciones que se parecen.',
       };
     }
     return switch (level) {

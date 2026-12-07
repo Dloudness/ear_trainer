@@ -177,6 +177,14 @@ class Exercise {
     return List<ExerciseOption>.unmodifiable(selected);
   }
 
+  /// Text of the option [id] (empty if there is none).
+  String labelOf(String? id) {
+    for (final option in options) {
+      if (option.id == id) return option.label;
+    }
+    return '';
+  }
+
   Iterable<String> get assetPaths sync* {
     if (audio.isAsset) yield audio.path;
     final reference = referencePath;

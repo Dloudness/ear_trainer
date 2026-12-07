@@ -211,6 +211,10 @@ class MockSession {
   /// Highest level unlocked in [ladder] (see `LevelLadder`); 1 at first.
   static int levelOf(String ladder) => _progress.levels[ladder] ?? 1;
 
+  /// Latest answers that count toward the next level of [ladder].
+  static List<bool> levelRecentOf(String ladder) =>
+      _progress.levelRecent[ladder] ?? const [];
+
   /// Records an answer given at [level] of [ladder]. Only answers at the
   /// highest unlocked level count. Returns the newly unlocked level, if any.
   static Future<int?> recordLevelResult({

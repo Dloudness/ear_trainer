@@ -13,14 +13,10 @@ import 'generate_filters.dart' show Wav, lufs, readWav, runSection, writeWav24;
 ///
 /// * ¿Qué ambiente es? (ambience): 8 s of a place; the wrong options are
 ///   places that sound alike.
-/// * ¿Qué le pasa a esta toma? (take): a narration phrase with ONE problem,
-///   or clean (a quarter). Real noises (extractor, rain on a roof, wind on
-///   the mic) and exact ones by code (hum, boomy and dull EQ at the gain of
-///   the clean take, saturation in three degrees).
 /// * ¿Cerca o lejos? (distance, two levels): the same narration recorded
 ///   close, at 30 cm and at 1 m, and the clock close and at 1 m.
-/// * ¿Qué ajustarías en esta mezcla? (mix): voice over music at -3, -15 or
-///   -26 dB → lower the music, fine, raise it.
+/// * ¿Qué ajustarías en esta toma? (take) is made by
+///   generate_sound_take.dart.
 /// * ¿Natural o comprimida? (compression): voice, piano, guitar (rendered by
 ///   render_dynamic_phrases.dart) and the clock, as recorded or with a heavy
 ///   compressor by code; plus the DJI's own limiter, recorded. With a guided
@@ -40,7 +36,7 @@ import 'generate_filters.dart' show Wav, lufs, readWav, runSection, writeWav24;
 ///   dart run tools/compress_audio.dart
 const catalogPath = 'assets/data/exercises.json';
 const module = 'disenoSonoro';
-const idPrefix = 'SD_';
+const idPrefixes = ['SD_AMB_', 'SD_DIST_', 'SD_COMP_', 'SD_CONT_'];
 const targetLufs = -23.0;
 const rate = 48000;
 const recordings = 'audio_masters/recordings';
@@ -155,9 +151,18 @@ void main() {
   Wav load(String path) => cache.putIfAbsent(path, () => loadAt48k(path));
   Wav rec(String name) => load('$recordings/$name.wav');
 
-  // Everything under audio_masters/sound_design is generated here.
-  final masters = Directory('audio_masters/sound_design');
-  if (masters.existsSync()) masters.deleteSync(recursive: true);
+  // These folders are generated here (take belongs to
+  // generate_sound_take.dart).
+  for (final drill in const [
+    'ambience',
+    'distance',
+    'compression',
+    'continuity',
+    'reference',
+  ]) {
+    final masters = Directory('audio_masters/sound_design/$drill');
+    if (masters.existsSync()) masters.deleteSync(recursive: true);
+  }
 
   final usedNames = <String>{};
   final written = <String, String>{};
@@ -295,287 +300,6 @@ void main() {
     }
   }
 
-  // 2 · ¿Qué le pasa a esta toma? ─────────────────────────────────────────
-  /// [noise] (a random stretch of it) [lu] LU under [voice].
-  List<Float64List> under(List<Float64List> voice, Wav noise, double lu) {
-    final len = voice[0].length;
-    final total = noise.channels[0].length / rate;
-    final bed = cut(
-      noise,
-      _rng.nextDouble() * max(0, total - len / rate),
-      len / rate,
-    );
-    final scale = pow(
-      10,
-      (lufs(voice, rate) - lu - lufs(bed, rate)) / 20,
-    ).toDouble();
-    return mixInto(voice, bed, scale);
-  }
-
-  List<Float64List> each(
-    List<Float64List> voice,
-    List<double> Function(Float64List) f,
-  ) => [for (final c in voice) Float64List.fromList(f(c))];
-
-  const takeLabels = {
-    'hum': 'Ruido eléctrico (zumbido o chillido de equipos)',
-    'boomy': 'Voz retumbante: le sobran graves',
-    'air': 'Ruido de ventilación (extractor o aire acondicionado)',
-    'rain': 'Lluvia de fondo',
-    'wind': 'Viento golpeando el micrófono',
-    'dull': 'Voz apagada: le faltan agudos',
-    'distorted': 'Voz saturada (distorsión)',
-    'clean': 'Nada, la toma está limpia',
-  };
-  // The option each problem is easiest to confuse with.
-  const twins = {
-    'hum': 'boomy',
-    'boomy': 'hum',
-    'air': 'rain',
-    'rain': 'air',
-    'wind': 'boomy',
-    'dull': 'distorted',
-    'distorted': 'dull',
-  };
-  const takeExplain = {
-    'hum':
-        'Hay un zumbido grave y constante de 60 Hz, el de la red eléctrica: un tono fijo que no cambia con la voz. Suele venir de cables, luces o una mala tierra. La voz retumbante también suena grave, pero solo cuando la persona habla.',
-    'hum_buzz':
-        'Hay un zumbido eléctrico áspero: 60 Hz con muchos armónicos, como el de un dimmer o una mala tierra. Es un sonido fijo que no cambia con la voz y se nota en las pausas. La voz retumbante también suena grave, pero solo cuando la persona habla.',
-    'hum_whine':
-        'Hay un chillido eléctrico agudo, de unos 3 kHz: el que hacen fuentes de poder, cargadores o computadores bajo carga (bobinas que vibran). Es un tono fijo que no sigue a la voz y se nota en las pausas. El ruido de ventilación es un soplido ancho, sin tono.',
-    'hum_computer':
-        'Hay ruido eléctrico de computador: un chillido agudo con chasquidos y ráfagas que cambian con la actividad del equipo, repartido en muchas frecuencias. Se cuela por cables mal blindados o tierras compartidas. La ventilación sería un soplido parejo, sin tono ni chasquidos.',
-    'boomy':
-        'A la voz le sobran graves (entre 100 y 150 Hz): cada sílaba retumba en el pecho, como si el micrófono estuviera pegado a la boca o en una sala pequeña. Los agudos siguen ahí: no es una voz apagada. A diferencia del zumbido, el exceso desaparece cuando la persona calla.',
-    'air':
-        'Hay un ruido continuo de ventilación (un extractor real): un soplido parejo, con el tono del motor. Se nota sobre todo en las pausas. La lluvia tendría gotas, pequeños golpes irregulares.',
-    'rain':
-        'Hay lluvia de fondo: un ruido ancho hecho de muchas gotas irregulares. La ventilación sería un soplido parejo, sin gotas.',
-    'wind':
-        'El viento golpea el micrófono: ráfagas graves e irregulares que retumban y aparecen y desaparecen, incluso en medio de las palabras. Se evita con un protector peludo. Una voz retumbante también suena grave, pero solo cuando la persona habla y sin ráfagas.',
-    'hum_real':
-        'Hay un zumbido eléctrico real, muy bajo, que se coló durante la grabación: un tono grave y constante (alrededor de 120 Hz) que se nota en las pausas, cuando nadie habla. Así aparecen en la vida real: sutiles, y hay que buscarlos con audífonos antes de dar una toma por buena. La voz retumbante también suena grave, pero solo cuando la persona habla.',
-    'boomy_upper':
-        'A la voz le sobran graves (alrededor de 200 Hz): suena retumbante y encajonada, como dentro de una caja o con el micrófono muy pegado a la boca. Los agudos siguen ahí: no es una voz apagada. A diferencia de un ruido, el exceso desaparece cuando la persona calla.',
-    'dull':
-        'A la voz le faltan agudos: suena apagada, como detrás de una tela o con el micrófono mal orientado. No hay distorsión: el sonido es limpio, solo opaco.',
-    'distorted':
-        'La voz está saturada: en las sílabas fuertes aparece una aspereza, el sonido "se rompe". Puede ser leve (solo se rompen los picos más fuertes) o tan fuerte que toda la voz suena áspera. Pasa cuando la ganancia de entrada está muy alta. Una voz apagada pierde brillo, pero no se rompe.',
-    'clean':
-        'La toma está limpia: no hay ruidos debajo y la voz tiene sus graves y agudos naturales. Saber reconocer una toma buena es tan importante como detectar un problema.',
-  };
-
-  // (problem, variant, how to make it), per level:
-  // * Básico: obvious and audible on a phone speaker. No 60 Hz hum, and the
-  //   boomy voice sits around 200 Hz, where a phone still plays.
-  // * Intermedio: noises 18-27 LU under the voice, as on a real set.
-  // * Profesional: noises about 6 dB lower, gentle EQ, light distortion.
-  // The electrical noises go on the old narration (voice_narration_01): low
-  // hum and buzz, and high whine and computer noise, whose tempting twin is
-  // ventilation, not a boomy voice.
-  double lu(double low, double high) => low + _rng.nextDouble() * (high - low);
-  List<Float64List> Function(List<Float64List>) electric(
-    List<Float64List> Function(int length) make,
-    double low,
-    double high,
-  ) => (v) {
-    final noise = make(v[0].length);
-    return mixInto(v, noise, levelFor(v, noise, lu(low, high)));
-  };
-  List<Float64List> Function(List<Float64List>) bed(
-    Wav noise,
-    double low,
-    double high,
-  ) =>
-      (v) => under(v, noise, lu(low, high));
-  List<Float64List> Function(List<Float64List>) eq(
-    List<double> Function(Float64List) f,
-  ) =>
-      (v) => each(v, f);
-  List<Float64List> Function(int) humOf(bool buzz) =>
-      (n) => hum(n, buzz: buzz);
-  List<Float64List> Function(int) whineOf(double f) =>
-      (n) => whine(n, f);
-  List<Float64List> Function(int) computerOf(int seed) =>
-      (n) => computerNoise(n, seed: seed);
-  final extractor1m = rec('rec_roomtone_extractor_1m');
-  final extractor5cm = rec('rec_roomtone_extractor_5cm');
-  final rainRoof = rec('rec_rain_roof');
-  final rainCity = load(ambiences[1].path);
-  final windMic = rec('rec_wind_mic');
-  final problemsByLevel =
-      <
-        int,
-        List<(String, String, List<Float64List> Function(List<Float64List>))>
-      >{
-        1: [
-          ('hum', 'hum_buzz', electric(humOf(true), 12, 14)),
-          ('hum', 'hum_whine', electric(whineOf(3150), 13, 15)),
-          ('hum', 'hum_computer', electric(computerOf(3), 11, 13)),
-          ('boomy', 'boomy_upper', eq((c) => peaking(c, 180, 1.0, 12))),
-          ('boomy', 'boomy_upper', eq((c) => peaking(c, 220, 1.0, 12))),
-          ('air', 'air', bed(extractor1m, 11, 13)),
-          ('air', 'air', bed(extractor5cm, 12, 14)),
-          ('rain', 'rain', bed(rainRoof, 10, 12)),
-          ('rain', 'rain', bed(rainCity, 11, 13)),
-          ('wind', 'wind', bed(windMic, 8, 10)),
-          ('wind', 'wind', bed(windMic, 9, 11)),
-          ('dull', 'dull', eq((c) => lowpass(lowpass(c, 1500), 1500))),
-          ('dull', 'dull', eq((c) => highShelf(c, 2000, -20))),
-          ('distorted', 'distorted', eq((c) => saturate(c, 10))),
-          ('distorted', 'distorted', eq((c) => hardClip(c, 0.08))),
-        ],
-        2: [
-          ('hum', 'hum', electric(humOf(false), 22, 26)),
-          ('hum', 'hum_buzz', electric(humOf(true), 24, 27)),
-          ('hum', 'hum_whine', electric(whineOf(3150), 20, 22)),
-          ('hum', 'hum_whine', electric(whineOf(4700), 21, 23)),
-          ('hum', 'hum_computer', electric(computerOf(3), 18, 20)),
-          ('hum', 'hum_computer', electric(computerOf(8), 19, 21)),
-          ('boomy', 'boomy', eq((c) => peaking(c, 110, 2.0, 12))),
-          ('boomy', 'boomy', eq((c) => peaking(c, 140, 2.0, 12))),
-          ('air', 'air', bed(extractor1m, 18, 22)),
-          ('air', 'air', bed(extractor5cm, 20, 24)),
-          ('rain', 'rain', bed(rainRoof, 18, 22)),
-          ('rain', 'rain', bed(rainCity, 20, 23)),
-          ('wind', 'wind', bed(windMic, 14, 18)),
-          ('wind', 'wind', bed(windMic, 16, 20)),
-          ('dull', 'dull', eq((c) => lowpass(lowpass(c, 2500), 2500))),
-          ('dull', 'dull', eq((c) => highShelf(c, 3000, -14))),
-          ('distorted', 'distorted', eq((c) => saturate(c, 4))),
-          ('distorted', 'distorted', eq((c) => saturate(c, 6))),
-        ],
-        3: [
-          ('hum', 'hum', electric(humOf(false), 28, 31)),
-          ('hum', 'hum_buzz', electric(humOf(true), 30, 32)),
-          ('hum', 'hum_whine', electric(whineOf(4700), 26, 28)),
-          ('hum', 'hum_computer', electric(computerOf(8), 24, 26)),
-          ('boomy', 'boomy', eq((c) => peaking(c, 120, 2.0, 7))),
-          ('boomy', 'boomy', eq((c) => peaking(c, 150, 2.0, 7))),
-          ('air', 'air', bed(extractor1m, 25, 28)),
-          ('air', 'air', bed(extractor5cm, 26, 29)),
-          ('rain', 'rain', bed(rainRoof, 25, 28)),
-          ('rain', 'rain', bed(rainCity, 26, 29)),
-          ('wind', 'wind', bed(windMic, 21, 24)),
-          ('wind', 'wind', bed(windMic, 22, 25)),
-          ('dull', 'dull', eq((c) => lowpass(c, 5000))),
-          ('dull', 'dull', eq((c) => highShelf(c, 4000, -8))),
-          ('distorted', 'distorted', eq((c) => saturate(c, 2))),
-          ('distorted', 'distorted', eq((c) => saturate(c, 2.5))),
-        ],
-      };
-  final kinds = twins.keys.toList();
-  var takeIndex = 0;
-  void takeExercise(
-    String correct,
-    String path,
-    String material, {
-    required int level,
-    String? variant,
-  }) {
-    takeIndex++;
-    final twin =
-        const {'hum_whine': 'air', 'hum_computer': 'air'}[variant] ??
-        twins[correct];
-    final others = kinds
-        .where((id) => id != correct && id != twin && twins[id] != correct)
-        .toList();
-    final shown = correct == 'clean'
-        ? () {
-            final a = kinds[_rng.nextInt(kinds.length)];
-            final b = twins[a]!;
-            final rest = kinds.where((k) => k != a && k != b).toList();
-            return [a, b, rest[_rng.nextInt(rest.length)], 'clean'];
-          }()
-        : [correct, twin!, others[_rng.nextInt(others.length)], 'clean'];
-    exercises.add(
-      exercise(
-        id: 'SD_TAKE_${pad(takeIndex)}',
-        drill: 'take',
-        path: path,
-        intro: 'Una toma de diálogo recién grabada. Escúchala como sonidista.',
-        question: '¿Qué le pasa a esta toma?',
-        options: [
-          for (final id in shown) {'id': id, 'label': takeLabels[id]!},
-        ],
-        correct: correct,
-        explanation: takeExplain[variant ?? correct]!,
-        // A phone speaker cannot play a 60 or 120 Hz hum or a boomy
-        // 110-150 Hz.
-        playback: const {'hum', 'hum_real', 'boomy'}.contains(variant)
-            ? 'full'
-            : null,
-        tip:
-            'Escucha las pausas entre frases: lo que sigue sonando cuando nadie habla es ruido; lo que cambia con la voz es la voz misma.',
-        material: material,
-        level: level,
-      ),
-    );
-  }
-
-  for (final MapEntry(key: level, value: problems) in problemsByLevel.entries) {
-    for (final (k, (kind, variant, make)) in problems.indexed) {
-      final (material, voice) = kind == 'hum'
-          ? voices.first
-          : voices[k % voices.length];
-      final out = make(copy(voice));
-      // An EQ problem keeps the gain of the clean take: the bands it does
-      // not touch stay exactly as in the clean take. Evening out the
-      // loudness would lower the highs of a boomy voice (it would sound
-      // dull) and raise the lows of a dull one (it would sound boomy).
-      final eqOnly = kind == 'boomy' || kind == 'dull';
-      final target = eqOnly
-          ? targetLufs + lufs(out, rate) - lufs(voice, rate)
-          : targetLufs;
-      takeExercise(
-        kind,
-        write('take', faded(out, 0.05), target: target),
-        material,
-        level: level,
-        variant: variant,
-      );
-    }
-    // Clean takes come only from voice_narration_01: the condenser
-    // narration has a faint real hum (about 120 Hz in the pauses). Three
-    // cuts at its pauses (2.8-3.2 s and 7.0-7.2 s): the whole narration,
-    // the first two sentences and the last two.
-    final narration = voices.first.$2;
-    for (final (name, from, to) in [
-      ('whole', 0.0, 99.0),
-      ('first', 0.0, 7.1),
-      ('last', 3.0, 99.0),
-    ]) {
-      final a = (from * rate).round();
-      final b = min((to * rate).round(), narration[0].length);
-      takeExercise(
-        'clean',
-        write(
-          'take',
-          faded([
-            for (final c in narration) Float64List.fromList(c.sublist(a, b)),
-          ], 0.05),
-          key: 'clean_narration_$name',
-        ),
-        'voice_narration_01',
-        level: level,
-      );
-    }
-    // Profesional: the condenser phrases as they were recorded, with the
-    // real hum that slipped in.
-    if (level == 3) {
-      for (final (material, voice) in voices.skip(1)) {
-        takeExercise(
-          'hum',
-          write('take', faded(copy(voice), 0.05), key: 'real_hum_$material'),
-          material,
-          level: level,
-          variant: 'hum_real',
-        );
-      }
-    }
-  }
-
   // 3 · ¿Cerca o lejos? ───────────────────────────────────────────────────
   // Same narration recorded at three distances with the DJI. Even at the
   // same loudness the distance shows in the room and the background.
@@ -690,75 +414,6 @@ void main() {
         clock: true,
         material: 'rec_ticktock_$distance',
       );
-    }
-  }
-
-  // 4 · ¿Qué ajustarías en esta mezcla? ───────────────────────────────────
-  const lead = 1.0, tail = 1.5;
-  const balance = [
-    ('lower', 'Bajar la música', -3.0),
-    ('fine', 'Está bien así', -15.0),
-    ('raise', 'Subir la música', -26.0),
-  ];
-  const balanceExplain = {
-    'lower':
-        'La música está solo 3 dB por debajo de la voz: compite con las palabras y hay que esforzarse para entender. En cine y TV, la música bajo el diálogo suele ir entre 12 y 18 dB por debajo de la voz. Había que bajarla unos 12 dB.',
-    'fine':
-        'La música está 15 dB por debajo de la voz, dentro del rango habitual en cine y TV (entre 12 y 18 dB por debajo del diálogo): acompaña la escena y la voz se entiende sin esfuerzo.',
-    'raise':
-        'La música está 26 dB por debajo de la voz: casi desaparece y la escena pierde emoción. En cine y TV suele ir entre 12 y 18 dB por debajo del diálogo. Había que subirla unos 10 dB.',
-  };
-  var mixIndex = 0;
-  final longest = voices.map((v) => v.$2[0].length).reduce(max) / rate;
-  for (final piece in musicPieces) {
-    final music = load('audio_masters/music/$piece.wav');
-    final seconds = music.channels[0].length / rate;
-    final need = longest + lead + tail;
-    final starts = seconds - need >= 5 ? [0.0, seconds - need] : [0.0];
-    for (final start in starts) {
-      for (final (id, _, relative) in balance) {
-        final (material, voice) = voices[mixIndex % voices.length];
-        final voiceLen = voice[0].length;
-        final mixLen = voiceLen + ((lead + tail) * rate).round();
-        final bed = faded(cut(music, start, mixLen / rate), 0.4);
-        final scale = pow(
-          10,
-          (lufs(voice, rate) + relative - lufs(bed, rate)) / 20,
-        ).toDouble();
-        final offset = (lead * rate).round();
-        final mix = [
-          for (var c = 0; c < 2; c++)
-            Float64List.fromList([
-              for (var i = 0; i < mixLen; i++)
-                bed[c][i] * scale +
-                    (i >= offset && i - offset < voiceLen
-                        ? voice[c][i - offset]
-                        : 0.0),
-            ]),
-        ];
-        mixIndex++;
-        exercises.add(
-          exercise(
-            id: 'SD_MIX_${pad(mixIndex)}',
-            drill: 'mix',
-            path: write('mix', mix),
-            intro: 'Diálogo con música de fondo. Escúchalo como editor.',
-            question: '¿Qué ajustarías en esta mezcla?',
-            options: [
-              for (final (oid, label, _) in balance)
-                {'id': oid, 'label': label},
-            ],
-            correct: id,
-            explanation: balanceExplain[id]!,
-            tip:
-                'La voz manda: si tienes que esforzarte para entender una palabra, la música está muy alta. Si la música no se siente, no está aportando.',
-            ordered: true,
-            material: '$piece+$material',
-            // The first five (lower, fine and raise) are free to try.
-            access: mixIndex <= 5 ? 'free' : 'premium',
-          ),
-        );
-      }
     }
   }
 
@@ -1153,8 +808,11 @@ void main() {
   final catalog =
       jsonDecode(File(catalogPath).readAsStringSync()) as Map<String, dynamic>;
   final list = (catalog['exercises'] as List).cast<Map<String, dynamic>>();
-  list.removeWhere((e) => (e['id'] as String).startsWith(idPrefix));
+  list.removeWhere(
+    (e) => idPrefixes.any((p) => (e['id'] as String).startsWith(p)),
+  );
   list.addAll(exercises);
+  markFreeSamples(list);
   File(catalogPath).writeAsStringSync(
     '${const JsonEncoder.withIndent('  ').convert(catalog)}\n',
   );
@@ -1166,14 +824,7 @@ void main() {
     '${exercises.length} ejercicios de Diseño sonoro, ${peaks.length} audios. '
     'Pico máximo: ${worst.toStringAsFixed(1)} dBFS.',
   );
-  for (final drill in [
-    'ambience',
-    'take',
-    'distance',
-    'mix',
-    'compression',
-    'continuity',
-  ]) {
+  for (final drill in ['ambience', 'distance', 'compression', 'continuity']) {
     final list = exercises.where((e) => (e['tags'] as Map)['drill'] == drill);
     final byLevel = <String, int>{};
     for (final e in list) {
@@ -1184,6 +835,39 @@ void main() {
   }
   for (final line in report.where((l) => !l.contains('pico '))) {
     stdout.writeln('  $line');
+  }
+}
+
+/// What can be practised without Premium in the two drills whose split is
+/// still to be decided (7 Dec 2026: it waits for the new recordings). Enough
+/// of every sound and every answer to complete them, since ¿Se nota el
+/// corte? opens ¿Cerca o lejos? Change it here and run either generator.
+const freeCompression = {
+  'condenser_1',
+  'rec_voice_dji_close_2',
+  'rec_piano_dyn_1',
+  'rec_guitar_dyn_1',
+  'rec_ticktock_close_1',
+};
+const freeCutsPerAnswer = 2;
+
+void markFreeSamples(List<Map<String, dynamic>> catalog) {
+  final cuts = <String, int>{};
+  for (final e in catalog) {
+    final tags = e['tags'] as Map;
+    switch (tags['drill']) {
+      case 'compression' when e['module'] == module:
+        e['access'] = freeCompression.contains(tags['material'])
+            ? 'free'
+            : 'premium';
+      case 'continuity' when e['module'] == module:
+        final n = cuts.update(
+          '${e['correct']}',
+          (v) => v + 1,
+          ifAbsent: () => 1,
+        );
+        e['access'] = n <= freeCutsPerAnswer ? 'free' : 'premium';
+    }
   }
 }
 

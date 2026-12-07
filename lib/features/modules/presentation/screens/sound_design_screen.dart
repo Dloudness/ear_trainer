@@ -7,9 +7,11 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_motion.dart';
 import '../../../../core/widgets/glass_panel.dart';
 import '../../../../core/widgets/gradient_button.dart';
+import '../../models/practice_path.dart';
 import '../../models/sound_design_practice.dart';
 import '../widgets/level_selector.dart';
 import '../widgets/module_screen_layout.dart';
+import '../widgets/shaded_practice_card.dart';
 import 'eq_band_exercise_screen.dart';
 import 'sound_reference_screen.dart';
 
@@ -72,7 +74,15 @@ class _SoundDesignScreenState extends State<SoundDesignScreen> {
       subtitle: 'Sonido para cine, video y podcast.',
       children: [
         for (final drill in SoundDesignDrill.values)
-          if (SoundDesignPractice.all(drill).isNotEmpty)
+          if (SoundDesignPractice.all(drill).isEmpty)
+            ...const <Widget>[]
+          else if (!Practice.ofSound(drill).isOpen)
+            ShadedPracticeCard(
+              title: SoundDesignPractice.title(drill),
+              detail: SoundDesignPractice.detail(drill),
+              requirement: Practice.ofSound(drill).requires!.title,
+            )
+          else
             GlassPanel(
               accent: SoundDesignScreen.accent,
               padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
@@ -102,7 +112,8 @@ class _SoundDesignScreenState extends State<SoundDesignScreen> {
                       height: 1.35,
                     ),
                   ),
-                  if (SoundDesignPractice.ladder(drill) case final ladder?) ...[
+                  if (SoundDesignPractice.ladder(drill) case final ladder?
+                      when !SoundDesignPractice.isSample(drill)) ...[
                     const SizedBox(height: 10),
                     LevelSelector(
                       ladder: ladder,
@@ -125,11 +136,15 @@ class _SoundDesignScreenState extends State<SoundDesignScreen> {
                           color: AppColors.amber,
                         ),
                         const SizedBox(width: 4),
-                        Text(
-                          'Más ejercicios en Premium',
-                          style: AppTypography.caption.copyWith(
-                            fontSize: 11.5,
-                            color: AppColors.amber,
+                        Flexible(
+                          child: Text(
+                            SoundDesignPractice.isSample(drill)
+                                ? 'Prueba un par. La práctica completa, con sus tres niveles, está en Premium.'
+                                : 'Más ejercicios en Premium',
+                            style: AppTypography.caption.copyWith(
+                              fontSize: 11.5,
+                              color: AppColors.amber,
+                            ),
                           ),
                         ),
                       ],

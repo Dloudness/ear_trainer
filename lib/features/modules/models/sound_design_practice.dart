@@ -5,19 +5,19 @@ import '../../exercises/data/exercise_repository.dart';
 import '../../exercises/models/exercise.dart';
 import 'practice_levels.dart';
 
-/// Diseño sonoro practices. Ambientes, Cerca o lejos (Básico) and part of
-/// the mix are free; the rest is Premium. Exercises come from
-/// tools/generate_sound_design.dart; tags.drill says which practice.
-enum SoundDesignDrill { ambience, take, distance, mix, compression, continuity }
+/// Diseño sonoro practices, in the order they are shown. Which opens which
+/// is in `Practice`; what is free is in the catalog (access). Exercises come
+/// from tools/generate_sound_design.dart and, for [take],
+/// tools/generate_sound_take.dart; tags.drill says which practice.
+enum SoundDesignDrill { ambience, compression, continuity, distance, take }
 
 abstract final class SoundDesignPractice {
   static const module = 'disenoSonoro';
 
   static String title(SoundDesignDrill drill) => switch (drill) {
     SoundDesignDrill.ambience => '¿Qué ambiente es?',
-    SoundDesignDrill.take => '¿Qué le pasa a esta toma?',
+    SoundDesignDrill.take => '¿Qué ajustarías en esta toma?',
     SoundDesignDrill.distance => '¿Cerca o lejos?',
-    SoundDesignDrill.mix => '¿Qué ajustarías en esta mezcla?',
     SoundDesignDrill.compression => '¿Natural o comprimida?',
     SoundDesignDrill.continuity => '¿Se nota el corte?',
   };
@@ -26,11 +26,9 @@ abstract final class SoundDesignPractice {
     SoundDesignDrill.ambience =>
       'Escucha un lugar y reconócelo entre otros que suenan parecido.',
     SoundDesignDrill.take =>
-      'Una toma de diálogo con un problema, o limpia. Escúchala como sonidista.',
+      'Una voz sola, con música o en un lugar. Decide qué arreglar: lo que más se oye no siempre es el problema.',
     SoundDesignDrill.distance =>
       'Una voz o un reloj grabados a distintas distancias del micrófono, con el volumen igualado.',
-    SoundDesignDrill.mix =>
-      'Diálogo con música de cine: ¿bajarías la música, la subirías o está bien?',
     SoundDesignDrill.compression =>
       'Voz, piano, guitarra o un reloj, tal como se grabaron o aplastados por un compresor.',
     SoundDesignDrill.continuity =>
@@ -69,7 +67,7 @@ abstract final class SoundDesignPractice {
         'Problemas evidentes, que se oyen incluso en el altavoz del celular.',
       2 => 'Problemas moderados, como en un rodaje real. Mejor con audífonos.',
       _ =>
-        'Problemas sutiles: ruidos muy bajos, ecualización leve y distorsión apenas audible. Con audífonos.',
+        'Problemas sutiles, y los zumbidos se reconocen por su frecuencia. Con audífonos.',
     },
     _ => null,
   };
@@ -80,10 +78,19 @@ abstract final class SoundDesignPractice {
     return [
       for (final exercise in all(drill))
         if ((level == null || exercise.tags['level'] == '$level') &&
-            MockSession.allowsAccess(exercise.access))
+            MockSession.allowsAccess(exercise.access) &&
+            !(isSample(drill) && _answered(exercise)))
           exercise,
     ];
   }
+
+  /// Without Premium, [take] is only a pair of exercises to try: each comes
+  /// once, and after them the plans.
+  static bool isSample(SoundDesignDrill drill) =>
+      drill == SoundDesignDrill.take && !MockSession.hasPremium;
+
+  static bool _answered(Exercise exercise) =>
+      MockSession.completedExercises.any((item) => item.id == exercise.id);
 
   /// Every playable exercise of [drill], whatever its access.
   static List<Exercise> all(SoundDesignDrill drill) => [

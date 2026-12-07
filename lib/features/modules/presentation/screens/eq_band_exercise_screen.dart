@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/audio/exercise_audio_player.dart';
 import '../../../../core/auth/account_prompt.dart';
+import '../../../../core/router/app_routes.dart';
 import '../../../../core/session/mock_session.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -19,7 +20,9 @@ import '../../../../core/widgets/premium_back_button.dart';
 import '../../../exercises/models/exercise.dart';
 import '../../models/eq_practice.dart';
 import '../../models/practice_levels.dart';
+import '../../models/practice_path.dart';
 import '../../models/sound_design_practice.dart';
+import '../widgets/answer_summary.dart';
 
 /// One listen, several answers: advanced EQ bands, pure tones and the
 /// Diseño sonoro practices that are only heard.
@@ -28,6 +31,8 @@ class EqBandExerciseScreen extends StatefulWidget {
     super.key,
     required this.exercise,
     required this.pickNext,
+    this.practice,
+    this.routeWhenDone,
     this.routeName = '/module/frecuencias/banda',
     this.ladder,
     this.level,
@@ -41,6 +46,12 @@ class EqBandExerciseScreen extends StatefulWidget {
   /// avoiding [avoidId].
   final Exercise? Function(String? avoidId, int? level) pickNext;
   final String routeName;
+
+  /// Which practice the answers count for.
+  final Practice? practice;
+
+  /// Where to go when there are no more exercises (null: back).
+  final String? routeWhenDone;
 
   /// Levels of this practice, if it has them, and the one being played.
   /// Answers count toward unlocking the next level.
@@ -67,6 +78,7 @@ class EqBandExerciseScreen extends StatefulWidget {
       exercise: exercise,
       pickNext: (avoidId, level) =>
           EqPractice.pick(source, level: level, avoidId: avoidId),
+      practice: Practice.ofEq(source),
       ladder: ladder,
       level: ladder == null ? null : level,
       pink: source == EqSource.pink && ladder != null,
@@ -87,6 +99,7 @@ class EqBandExerciseScreen extends StatefulWidget {
       exercise: exercise,
       pickNext: (avoidId, level) =>
           TonePractice.pick(drill, level: level, avoidId: avoidId),
+      practice: Practice.ofTone(drill),
       routeName: '/module/frecuencias/tonos',
       ladder: ladder,
       level: ladder == null ? null : level,
@@ -106,6 +119,11 @@ class EqBandExerciseScreen extends StatefulWidget {
       exercise: exercise,
       pickNext: (avoidId, level) =>
           SoundDesignPractice.pick(drill, level: level, avoidId: avoidId),
+      practice: Practice.ofSound(drill),
+      // After the pair to try, the plans.
+      routeWhenDone: SoundDesignPractice.isSample(drill)
+          ? AppRoutes.plans
+          : null,
       routeName: '/module/diseno-sonoro/practica',
       ladder: ladder,
       level: ladder == null ? null : level,
@@ -132,8 +150,9 @@ class _EqBandExerciseScreenState extends State<EqBandExerciseScreen> {
   /// second tab.
   String _orbSlot = 'processed';
 
-  /// Level unlocked by the latest answer, if any.
-  int? _unlockedLevel;
+  /// What the latest answer changed: a new level, how close it is…
+  PracticeOutcome _outcome = const PracticeOutcome();
+  int? get _unlockedLevel => _outcome.unlockedLevel;
 
   bool get _unlimited => _selectedId != null;
 
@@ -307,9 +326,13 @@ class _EqBandExerciseScreenState extends State<EqBandExerciseScreen> {
       exerciseId: exercise.id,
       correct: correct,
     );
-    final ladder = widget.ladder, level = widget.level;
-    if (ladder != null && level != null) {
-      _unlockedLevel = await ladder.record(level: level, correct: correct);
+    final practice = widget.practice;
+    if (practice != null) {
+      _outcome = await practice.record(
+        correct: correct,
+        ladder: widget.ladder,
+        level: widget.level,
+      );
     }
     await Future<void>.delayed(const Duration(milliseconds: 420));
     if (!mounted) return;
@@ -323,12 +346,6 @@ class _EqBandExerciseScreenState extends State<EqBandExerciseScreen> {
     final detail =
         widget.levelDetail?.call(level) ?? TonePractice.levelDetail(level);
     return '${ladder.name(level)} · $detail';
-  }
-
-  /// Shown after answering when the answer unlocked a new level.
-  String? get _unlockNote {
-    final level = _unlockedLevel;
-    return level == null ? null : widget.ladder?.unlockedNote(level);
   }
 
   Future<void> _goNext() async {
@@ -346,7 +363,12 @@ class _EqBandExerciseScreenState extends State<EqBandExerciseScreen> {
         widget.pickNext(_exercise?.id, level);
     if (!mounted) return;
     if (next == null) {
-      Navigator.pop(context);
+      final route = widget.routeWhenDone;
+      if (route == null) {
+        Navigator.pop(context);
+      } else {
+        unawaited(Navigator.pushReplacementNamed(context, route));
+      }
       return;
     }
     Navigator.pushReplacement(
@@ -356,6 +378,8 @@ class _EqBandExerciseScreenState extends State<EqBandExerciseScreen> {
         screen: EqBandExerciseScreen(
           exercise: next,
           pickNext: widget.pickNext,
+          practice: widget.practice,
+          routeWhenDone: widget.routeWhenDone,
           routeName: widget.routeName,
           ladder: widget.ladder,
           level: level,
@@ -387,8 +411,8 @@ class _EqBandExerciseScreenState extends State<EqBandExerciseScreen> {
                   : _showFeedback
                   ? _FeedbackView(
                       exercise: exercise,
-                      correct: _selectedId == exercise.correct,
-                      note: _unlockNote,
+                      selectedId: _selectedId,
+                      note: _outcome.note,
                       player: _player(exercise),
                     )
                   : _ListenView(
@@ -489,9 +513,7 @@ class _ListenView extends StatelessWidget {
             _ when exercise.tags['skill'] == 'ambience' =>
               'Solo el ambiente: no hay voz ni música.',
             _ when exercise.tags['skill'] == 'take' =>
-              'Puede tener un problema, o estar limpia.',
-            _ when exercise.tags['skill'] == 'mix' =>
-              'La voz es siempre la misma. Solo cambia el volumen de la música.',
+              'Hay una sola cosa por ajustar, o ninguna.',
             _ when exercise.tags['skill'] == 'distance' =>
               'El volumen está igualado. Solo cambia la distancia del micrófono.',
             _ when exercise.tags['skill'] == 'compression' =>
@@ -533,21 +555,22 @@ class _ListenView extends StatelessWidget {
 class _FeedbackView extends StatelessWidget {
   const _FeedbackView({
     required this.exercise,
-    required this.correct,
+    required this.selectedId,
     required this.player,
     this.note,
   });
 
   final Exercise exercise;
-  final bool correct;
+  final String? selectedId;
   final Widget player;
 
-  /// Extra line, e.g. a newly unlocked level.
+  /// The listener's progress: a streak, a level about to open…
   final String? note;
 
   @override
   Widget build(BuildContext context) {
     final extra = note;
+    final correct = selectedId == exercise.correct;
     return ListView(
       children: [
         const SizedBox(height: 24),
@@ -562,7 +585,13 @@ class _FeedbackView extends StatelessWidget {
           textAlign: TextAlign.center,
           style: AppTypography.display(26),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
+        AnswerSummary(
+          chosen: exercise.labelOf(selectedId),
+          answer: exercise.labelOf(exercise.correct),
+          isCorrect: correct,
+        ),
+        const SizedBox(height: 16),
         Text(
           exercise.explanation,
           textAlign: TextAlign.center,
@@ -570,14 +599,7 @@ class _FeedbackView extends StatelessWidget {
             15,
           ).copyWith(color: AppColors.textSecondary),
         ),
-        if (extra != null) ...[
-          const SizedBox(height: 16),
-          Text(
-            extra,
-            textAlign: TextAlign.center,
-            style: AppTypography.tagline(15).copyWith(color: AppColors.cyan),
-          ),
-        ],
+        if (extra != null) ...[const SizedBox(height: 16), ProgressNote(extra)],
         const SizedBox(height: 28),
         player,
       ],

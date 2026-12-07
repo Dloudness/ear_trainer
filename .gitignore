@@ -46,3 +46,6 @@ app.*.map.json
 
 # Archivos temporales de Word/Office
 ~$*
+
+# Se rehacen con: dart run tools/generate_sound_take.dart
+/audio_masters/sound_design/take/

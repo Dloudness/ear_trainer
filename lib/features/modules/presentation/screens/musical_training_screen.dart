@@ -10,8 +10,10 @@ import '../../../../core/widgets/gradient_button.dart';
 import '../../../../core/session/mock_session.dart';
 import '../../models/musical_pool.dart';
 import '../../models/musical_sections.dart';
+import '../../models/practice_path.dart';
 import '../widgets/level_selector.dart';
 import '../widgets/module_screen_layout.dart';
+import '../widgets/shaded_practice_card.dart';
 import '../widgets/training_context_dialog.dart';
 import 'interval_intro_screen.dart';
 import 'musical_exercise_screen.dart';
@@ -125,18 +127,25 @@ class _MusicalTrainingScreenState extends State<MusicalTrainingScreen> {
       subtitle: 'Intervalos, acordes y percepción armónica.',
       children: [
         for (final pool in MusicalPool.values)
-          _PoolCard(
-            pool: pool,
-            onOpen: () => _open(pool),
-            level: switch (MusicalPools.ladder(pool)) {
-              final ladder? => _levels[pool] ?? ladder.playable,
-              null => null,
-            },
-            onLevel: (level) => setState(() => _levels[pool] = level),
-            onReference: MusicalPools.introId(pool) == null
-                ? null
-                : () => _openIntro(pool, beforePractice: false),
-          ),
+          if (!Practice.ofPool(pool).isOpen)
+            ShadedPracticeCard(
+              title: MusicalPools.title(pool),
+              detail: MusicalPools.detail(pool),
+              requirement: Practice.ofPool(pool).requires!.title,
+            )
+          else
+            _PoolCard(
+              pool: pool,
+              onOpen: () => _open(pool),
+              level: switch (MusicalPools.ladder(pool)) {
+                final ladder? => _levels[pool] ?? ladder.playable,
+                null => null,
+              },
+              onLevel: (level) => setState(() => _levels[pool] = level),
+              onReference: MusicalPools.introId(pool) == null
+                  ? null
+                  : () => _openIntro(pool, beforePractice: false),
+            ),
       ],
     );
   }

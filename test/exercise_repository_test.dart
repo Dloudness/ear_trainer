@@ -739,7 +739,7 @@ void main() {
     final free = musical
         .where(
           (exercise) =>
-              exercise.access == 'free' && exercise.type != 'pitch_tuning',
+              exercise.access == 'free' && exercise.type == 'interval_quality',
         )
         .map((exercise) => exercise.id)
         .toSet();
@@ -779,12 +779,14 @@ void main() {
           .length,
       459,
     );
-    expect(
-      musical
-          .where((exercise) => exercise.type == 'chord_quality')
-          .every((exercise) => exercise.access == 'premium'),
-      isTrue,
-    );
+    // Free chords: only major and minor, in root position (Básico).
+    for (final chord in musical.where((e) => e.type == 'chord_quality')) {
+      final basic =
+          {'maj', 'min'}.contains(chord.correct) &&
+          chord.tags['inversion'] == 'root';
+      expect(chord.access, basic ? 'free' : 'premium', reason: chord.id);
+      expect(chord.tags['level'] == '1', basic, reason: chord.id);
+    }
     expect(
       musical
           .where((exercise) => exercise.type == 'interval_quality')
@@ -920,7 +922,8 @@ void main() {
 
     expect(find.text('Intervalos'), findsOneWidget);
     expect(find.text('Acordes'), findsOneWidget);
-    expect(find.text('Se desbloquea con premium.'), findsOneWidget);
+    // Major and minor chords are free.
+    expect(find.text('Se desbloquea con premium.'), findsNothing);
     expect(find.text('Intervalos ascendentes'), findsNothing);
     expect(find.text('Acordes · tríadas'), findsNothing);
     expect(find.text('3ª mayor'), findsNothing);
@@ -1000,6 +1003,13 @@ void main() {
     await tester.tap(find.text('500 Hz · +6 dB'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
+
+    // The floating notice first; then the result.
+    expect(find.text('¡Acertaste!'), findsOneWidget);
+    expect(find.text('Buen oído.'), findsNothing);
+    await tester.pump(const Duration(milliseconds: 900));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
 
     expect(find.text('Buen oído.'), findsOneWidget);
     expect(

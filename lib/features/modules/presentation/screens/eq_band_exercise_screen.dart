@@ -23,6 +23,7 @@ import '../../models/practice_levels.dart';
 import '../../models/practice_path.dart';
 import '../../models/sound_design_practice.dart';
 import '../widgets/answer_summary.dart';
+import '../widgets/floating_notice.dart';
 
 /// One listen, several answers: advanced EQ bands, pure tones and the
 /// Diseño sonoro practices that are only heard.
@@ -336,7 +337,20 @@ class _EqBandExerciseScreenState extends State<EqBandExerciseScreen> {
     }
     await Future<void>.delayed(const Duration(milliseconds: 420));
     if (!mounted) return;
-    setState(() => _showFeedback = true);
+    final notice = _outcome.notice;
+    if (notice == null) return _showResult();
+    setState(() => _notice = notice);
+  }
+
+  /// After the floating notice (or a short pause without one), the result.
+  ProgressNotice? _notice;
+
+  void _showResult() {
+    if (!mounted) return;
+    setState(() {
+      _notice = null;
+      _showFeedback = true;
+    });
   }
 
   /// Shown under the question: the level and what it means.
@@ -394,49 +408,56 @@ class _EqBandExerciseScreenState extends State<EqBandExerciseScreen> {
   Widget build(BuildContext context) {
     final exercise = _exercise;
     return CinematicScreen(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
-        child: Column(
-          children: [
-            CinematicNavBar(
-              backLabel: 'Back',
-              onBack: () => Navigator.maybePop(context),
-            ),
-            const SizedBox(height: 8),
-            Expanded(
-              child: exercise == null
-                  ? const Center(
-                      child: Text('Este ejercicio no está disponible.'),
-                    )
-                  : _showFeedback
-                  ? _FeedbackView(
-                      exercise: exercise,
-                      selectedId: _selectedId,
-                      note: _outcome.note,
-                      player: _player(exercise),
-                    )
-                  : _ListenView(
-                      exercise: exercise,
-                      options: _options,
-                      selectedId: _selectedId,
-                      withReference: _hasDistinctReference(exercise),
-                      levelNote: _levelNote,
-                      player: _player(exercise),
-                      onSelect: (id) => unawaited(_answer(id)),
-                    ),
-            ),
-            if (exercise != null && _showFeedback)
-              SizedBox(
-                width: double.infinity,
-                child: GradientButton(
-                  label: 'SIGUIENTE EJERCICIO',
-                  onPressed: () => unawaited(_goNext()),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+            child: Column(
+              children: [
+                CinematicNavBar(
+                  backLabel: 'Back',
+                  onBack: () => Navigator.maybePop(context),
                 ),
-              )
-            else
-              const SizedBox(height: 50),
-          ],
-        ),
+                const SizedBox(height: 8),
+                Expanded(
+                  child: exercise == null
+                      ? const Center(
+                          child: Text('Este ejercicio no está disponible.'),
+                        )
+                      : _showFeedback
+                      ? _FeedbackView(
+                          exercise: exercise,
+                          selectedId: _selectedId,
+                          note: _outcome.note,
+                          player: _player(exercise),
+                        )
+                      : _ListenView(
+                          exercise: exercise,
+                          options: _options,
+                          selectedId: _selectedId,
+                          withReference: _hasDistinctReference(exercise),
+                          levelNote: _levelNote,
+                          player: _player(exercise),
+                          onSelect: (id) => unawaited(_answer(id)),
+                        ),
+                ),
+                if (exercise != null && _showFeedback)
+                  SizedBox(
+                    width: double.infinity,
+                    child: GradientButton(
+                      label: 'SIGUIENTE EJERCICIO',
+                      onPressed: () => unawaited(_goNext()),
+                    ),
+                  )
+                else
+                  const SizedBox(height: 50),
+              ],
+            ),
+          ),
+          if (_notice case final notice?)
+            FloatingNotice(notice: notice, onDone: _showResult),
+        ],
       ),
     );
   }
@@ -574,12 +595,8 @@ class _FeedbackView extends StatelessWidget {
     return ListView(
       children: [
         const SizedBox(height: 24),
-        Icon(
-          correct ? Icons.check_rounded : Icons.auto_awesome_rounded,
-          size: 34,
-          color: AppColors.cyan,
-        ),
-        const SizedBox(height: 28),
+        ResultIcon(isCorrect: correct),
+        const SizedBox(height: 20),
         Text(
           correct ? 'Buen oído.' : 'No acertaste esta vez.',
           textAlign: TextAlign.center,

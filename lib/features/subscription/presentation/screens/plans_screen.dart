@@ -52,8 +52,8 @@ abstract final class Plans {
 
   /// What Premium unlocks, in the listener's words.
   static const benefits = [
-    'Todos los niveles: Intermedio y Profesional en Frecuencias, Intervalos y Afinación',
-    'Acordes y Diseño sonoro para cine, video y podcast',
+    'Todos los niveles: Intermedio y Profesional en Frecuencias, Intervalos, Acordes y Afinación',
+    'Acordes con séptima e inversiones, y Diseño sonoro completo para cine, video y podcast',
     'Seguimiento detallado de tu progreso y recomendaciones',
     'La app se actualiza constantemente: tu suscripción incluye los nuevos ejercicios, áreas y herramientas que vamos sumando',
   ];
@@ -142,10 +142,9 @@ class _PlansScreenState extends State<PlansScreen> {
                     Expanded(
                       child: Text(
                         benefit,
-                        style: AppTypography.tagline(14).copyWith(
-                          color: AppColors.textPrimary,
-                          height: 1.45,
-                        ),
+                        style: AppTypography.tagline(
+                          14,
+                        ).copyWith(color: AppColors.textPrimary, height: 1.45),
                       ),
                     ),
                   ],
@@ -343,7 +342,11 @@ class _Cta extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(27),
                 gradient: const LinearGradient(
-                  colors: [AppColors.cyan, AppColors.blue, AppColors.purpleDeep],
+                  colors: [
+                    AppColors.cyan,
+                    AppColors.blue,
+                    AppColors.purpleDeep,
+                  ],
                 ),
                 boxShadow: [
                   BoxShadow(

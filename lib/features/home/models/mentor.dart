@@ -30,8 +30,7 @@ enum SkillArea {
     AppRoutes.moduleMusical,
     CategoryGlyph.musical,
     [Color(0xFFDDD6FE), Color(0xFF6D28D9)],
-    null,
-    premium: true,
+    LevelLadder.chords,
   ),
   tuning(
     'Afinación',
@@ -58,15 +57,8 @@ enum SkillArea {
     this.route,
     this.glyph,
     this.colors,
-    this.ladder, {
-    this.premium = false,
-  });
-
-  /// Needs a Premium subscription.
-  final bool premium;
-
-  /// Premium area the listener cannot open yet.
-  bool get locked => premium && !MockSession.hasPremium;
+    this.ladder,
+  );
 
   final String title;
   final List<String> prefixes;
@@ -158,7 +150,9 @@ class MentorAdvice {
     final all = records ?? MockSession.records;
     final today = now ?? DateTime.now();
 
-    final byArea = {for (final area in SkillArea.values) area: <CompletedExerciseRecord>[]};
+    final byArea = {
+      for (final area in SkillArea.values) area: <CompletedExerciseRecord>[],
+    };
     for (final record in all) {
       final area = SkillArea.of(record.id);
       if (area != null) byArea[area]!.add(record);
@@ -191,17 +185,18 @@ class MentorAdvice {
       for (final report in reports)
         if (report.enough && report.ratio >= 0.8)
           'Muy bien en ${report.area.title}: aciertas ${report.outOfTen} de cada 10.',
-      if (days >= 4) 'Practicaste $days días esta semana. Esa constancia es lo que entrena el oído.',
+      if (days >= 4)
+        'Practicaste $days días esta semana. Esa constancia es lo que entrena el oído.',
     ];
 
     final judged = [
       for (final report in reports)
         if (report.enough) report,
     ]..sort((a, b) => a.ratio.compareTo(b.ratio));
-    // Never suggest an area the listener cannot open yet.
+    // Every area has a free part, so any of them can be suggested.
     final untried = [
       for (final report in reports)
-        if (!report.started && !report.area.locked) report,
+        if (!report.started) report,
     ];
 
     final String headline;
@@ -235,10 +230,8 @@ class MentorAdvice {
           'apunta al siguiente nivel en ${focus.title}.';
     } else {
       // Every area started but none with enough answers yet.
-      final least = [
-        for (final report in reports)
-          if (!report.area.locked) report,
-      ]..sort((a, b) => a.answered.compareTo(b.answered));
+      final least = [...reports]
+        ..sort((a, b) => a.answered.compareTo(b.answered));
       focus = least.first.area;
       headline = 'Sigue explorando';
       message =

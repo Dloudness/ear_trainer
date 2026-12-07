@@ -49,7 +49,7 @@ abstract final class MusicalPools {
   static String lockMessage(MusicalPool pool) {
     return switch (pool) {
       MusicalPool.intervals => 'Se desbloquea con una cuenta.',
-      MusicalPool.chords => 'Se desbloquea con premium.',
+      MusicalPool.chords => 'Se desbloquea con una cuenta.',
       MusicalPool.tuning => 'Se desbloquea con una cuenta.',
       MusicalPool.tuningContext => 'Se desbloquea con una cuenta.',
     };
@@ -106,9 +106,10 @@ abstract final class MusicalPools {
         drawable(pool).isEmpty;
   }
 
-  /// Levels of the pool, if it has them (intervals, tuning in context).
+  /// Levels of the pool, if it has them.
   static LevelLadder? ladder(MusicalPool pool) => switch (pool) {
     MusicalPool.intervals => LevelLadder.intervals,
+    MusicalPool.chords => LevelLadder.chords,
     MusicalPool.tuningContext => LevelLadder.tuning,
     _ => null,
   };
@@ -120,6 +121,13 @@ abstract final class MusicalPools {
         2 => 'Los 12 intervalos de la octava, subiendo y bajando.',
         _ =>
           'Hasta la 10ma, también con las notas juntas y opciones que se parecen.',
+      };
+    }
+    if (pool == MusicalPool.chords) {
+      return switch (level) {
+        1 => 'Mayores y menores, con la fundamental en el bajo.',
+        2 => 'Mayores y menores invertidos, y acordes con séptima.',
+        _ => 'Acordes con séptima invertidos.',
       };
     }
     return switch (level) {

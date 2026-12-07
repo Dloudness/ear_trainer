@@ -3,8 +3,36 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 
-/// On the answer screen: what the listener chose and, when it was wrong,
-/// what it was.
+/// On top of the answer screen: a green check or a red cross.
+class ResultIcon extends StatelessWidget {
+  const ResultIcon({super.key, required this.isCorrect});
+
+  final bool isCorrect;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = isCorrect ? AppColors.right : AppColors.wrong;
+    return Center(
+      child: Container(
+        width: 60,
+        height: 60,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: color.withValues(alpha: 0.14),
+          border: Border.all(color: color.withValues(alpha: 0.6)),
+        ),
+        child: Icon(
+          isCorrect ? Icons.check_rounded : Icons.close_rounded,
+          size: 34,
+          color: color,
+        ),
+      ),
+    );
+  }
+}
+
+/// On the answer screen: what the listener chose (green if right, red with a
+/// cross if wrong) and, when it was wrong, what it was, in green.
 class AnswerSummary extends StatelessWidget {
   const AnswerSummary({
     super.key,
@@ -25,32 +53,14 @@ class AnswerSummary extends StatelessWidget {
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 460),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            color: Colors.white.withValues(alpha: 0.04),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-          ),
-          child: Column(
-            children: [
-              _Line(
-                icon: isCorrect ? Icons.check_rounded : Icons.close_rounded,
-                color: isCorrect ? AppColors.cyan : AppColors.orange,
-                caption: 'Elegiste',
-                text: chosen,
-              ),
-              if (answer != null) ...[
-                const SizedBox(height: 10),
-                _Line(
-                  icon: Icons.check_rounded,
-                  color: AppColors.cyan,
-                  caption: 'Era',
-                  text: answer,
-                ),
-              ],
+        child: Column(
+          children: [
+            _Line(right: isCorrect, caption: 'Elegiste', text: chosen),
+            if (answer != null) ...[
+              const SizedBox(height: 8),
+              _Line(right: true, caption: 'Era', text: answer),
             ],
-          ),
+          ],
         ),
       ),
     );
@@ -58,49 +68,57 @@ class AnswerSummary extends StatelessWidget {
 }
 
 class _Line extends StatelessWidget {
-  const _Line({
-    required this.icon,
-    required this.color,
-    required this.caption,
-    required this.text,
-  });
+  const _Line({required this.right, required this.caption, required this.text});
 
-  final IconData icon;
-  final Color color;
+  final bool right;
   final String caption;
   final String text;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, size: 18, color: color),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(
-                  text: '$caption: ',
-                  style: TextStyle(color: AppColors.textSecondary),
-                ),
-                TextSpan(
-                  text: text,
-                  style: TextStyle(color: AppColors.textPrimary),
-                ),
-              ],
-            ),
-            style: AppTypography.caption.copyWith(fontSize: 14, height: 1.35),
+    final color = right ? AppColors.right : AppColors.wrong;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        color: color.withValues(alpha: 0.12),
+        border: Border.all(color: color.withValues(alpha: 0.55)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            right ? Icons.check_rounded : Icons.close_rounded,
+            size: 22,
+            color: color,
           ),
-        ),
-      ],
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: '$caption: '),
+                  TextSpan(
+                    text: text,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ],
+              ),
+              style: AppTypography.caption.copyWith(
+                fontSize: 15.5,
+                height: 1.4,
+                color: color,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
-/// One discreet line about the listener's progress (streak, how close the
-/// next level is). Only on the answer screen, never while listening.
+/// What an answer opened (a level, a practice), kept on the answer screen
+/// after its floating notice leaves.
 class ProgressNote extends StatelessWidget {
   const ProgressNote(this.text, {super.key});
 
@@ -116,7 +134,7 @@ class ProgressNote extends StatelessWidget {
           const Padding(
             padding: EdgeInsets.only(top: 1),
             child: Icon(
-              Icons.trending_up_rounded,
+              Icons.lock_open_rounded,
               size: 16,
               color: AppColors.cyan,
             ),
@@ -126,7 +144,7 @@ class ProgressNote extends StatelessWidget {
             child: Text(
               text,
               style: AppTypography.caption.copyWith(
-                fontSize: 13,
+                fontSize: 13.5,
                 height: 1.35,
                 color: AppColors.cyan,
               ),

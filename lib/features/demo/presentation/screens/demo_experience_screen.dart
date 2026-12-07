@@ -26,6 +26,7 @@ import '../../../modules/data/training_context.dart';
 import '../../../modules/models/eq_practice.dart';
 import '../../../modules/models/practice_path.dart';
 import '../../../modules/presentation/widgets/answer_summary.dart';
+import '../../../modules/presentation/widgets/floating_notice.dart';
 import '../../../modules/presentation/widgets/training_context_dialog.dart';
 import '../../models/category_demo_content.dart';
 import '../../models/demo_experience_args.dart';
@@ -480,25 +481,43 @@ class _DemoExperienceScreenState extends State<DemoExperienceScreen>
     });
   }
 
+  /// Floats between the answer and the result.
+  ProgressNotice? _notice;
+
+  void _afterNotice() {
+    if (!mounted) return;
+    setState(() => _notice = null);
+    _goToPhase(_DemoPhase.feedback);
+  }
+
   /// The listener's progress, for the answer screen (EQ Inicial).
   String? _progressNote;
 
   Future<void> _selectOption(String option) async {
+    // One answer per exercise, even with a double tap.
+    if (_selectedOption != null) return;
+    setState(() => _selectedOption = option);
     await _stopAllPlayback();
     if (!mounted) return;
-    setState(() => _selectedOption = option);
     await MockSession.recordExerciseResult(
       exerciseId: _currentExerciseId,
       correct: option == _content.correctOption,
     );
+    ProgressNotice? pending;
     if (widget.practice && _isEqCategory) {
       final outcome = await Practice.eqInitial.record(
         correct: option == _content.correctOption,
       );
       _progressNote = outcome.note;
+      pending = outcome.notice;
     }
     Future.delayed(const Duration(milliseconds: 420), () {
-      if (mounted) _goToPhase(_DemoPhase.feedback);
+      if (!mounted) return;
+      if (pending == null) {
+        _goToPhase(_DemoPhase.feedback);
+      } else {
+        setState(() => _notice = pending);
+      }
     });
   }
 
@@ -593,46 +612,55 @@ class _DemoExperienceScreenState extends State<DemoExperienceScreen>
   @override
   Widget build(BuildContext context) {
     return CinematicScreen(
-      child: FadeTransition(
-        opacity: _fade,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
-          child: Column(
-            children: [
-              CinematicNavBar(
-                backLabel: 'Back',
-                onBack: _phase == _DemoPhase.intro
-                    ? null
-                    : () {
-                        switch (_phase) {
-                          case _DemoPhase.video:
-                            _goToPhase(_DemoPhase.intro);
-                          case _DemoPhase.listen:
-                            if (widget.practice) {
-                              Navigator.maybePop(context);
-                            } else {
-                              _goToPhase(
-                                _hasVideo ? _DemoPhase.video : _DemoPhase.intro,
-                              );
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          FadeTransition(
+            opacity: _fade,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+              child: Column(
+                children: [
+                  CinematicNavBar(
+                    backLabel: 'Back',
+                    onBack: _phase == _DemoPhase.intro
+                        ? null
+                        : () {
+                            switch (_phase) {
+                              case _DemoPhase.video:
+                                _goToPhase(_DemoPhase.intro);
+                              case _DemoPhase.listen:
+                                if (widget.practice) {
+                                  Navigator.maybePop(context);
+                                } else {
+                                  _goToPhase(
+                                    _hasVideo
+                                        ? _DemoPhase.video
+                                        : _DemoPhase.intro,
+                                  );
+                                }
+                              case _DemoPhase.feedback:
+                                Navigator.maybePop(context);
+                              case _DemoPhase.reveal:
+                                _goToPhase(_DemoPhase.feedback);
+                              case _DemoPhase.intro:
+                                Navigator.maybePop(context);
                             }
-                          case _DemoPhase.feedback:
-                            Navigator.maybePop(context);
-                          case _DemoPhase.reveal:
-                            _goToPhase(_DemoPhase.feedback);
-                          case _DemoPhase.intro:
-                            Navigator.maybePop(context);
-                        }
-                      },
+                          },
+                  ),
+                  if (_isEqCategory) ...[
+                    const TrainingContextLink(contextId: TrainingContextIds.eq),
+                    const SizedBox(height: 8),
+                  ],
+                  Expanded(child: _buildPhaseContent()),
+                  _buildBottomAction(),
+                ],
               ),
-              if (_isEqCategory) ...[
-                const TrainingContextLink(contextId: TrainingContextIds.eq),
-                const SizedBox(height: 8),
-              ],
-              Expanded(child: _buildPhaseContent()),
-              _buildBottomAction(),
-            ],
+            ),
           ),
-        ),
+          if (_notice case final notice?)
+            FloatingNotice(notice: notice, onDone: _afterNotice),
+        ],
       ),
     );
   }
@@ -702,7 +730,6 @@ class _DemoExperienceScreenState extends State<DemoExperienceScreen>
       _DemoPhase.feedback => _FeedbackPhase(
         pulse: _pulse,
         content: _content,
-        accent: _category.accent,
         isCorrect: _isCorrectAnswer,
         chosen: 'Versión ${_selectedOption ?? ''}',
         note: _progressNote,
@@ -1003,7 +1030,6 @@ class _FeedbackPhase extends StatelessWidget {
   const _FeedbackPhase({
     required this.pulse,
     required this.content,
-    required this.accent,
     required this.isCorrect,
     required this.chosen,
     this.note,
@@ -1012,7 +1038,6 @@ class _FeedbackPhase extends StatelessWidget {
 
   final Animation<double> pulse;
   final CategoryDemoContent content;
-  final Color accent;
   final bool isCorrect;
 
   /// What the listener chose.
@@ -1028,26 +1053,7 @@ class _FeedbackPhase extends StatelessWidget {
         Center(
           child: ScaleTransition(
             scale: pulse,
-            child: Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: accent.withValues(alpha: 0.12),
-                border: Border.all(color: accent.withValues(alpha: 0.45)),
-                boxShadow: [
-                  BoxShadow(
-                    color: accent.withValues(alpha: 0.2),
-                    blurRadius: 24,
-                  ),
-                ],
-              ),
-              child: Icon(
-                isCorrect ? Icons.check_rounded : Icons.auto_awesome_rounded,
-                size: 34,
-                color: accent,
-              ),
-            ),
+            child: ResultIcon(isCorrect: isCorrect),
           ),
         ),
         const SizedBox(height: 28),
@@ -1131,7 +1137,7 @@ class _AnswerRevealPhase extends StatelessWidget {
         Text(
           'La respuesta correcta era ${content.correctChoiceLabel}.',
           textAlign: TextAlign.center,
-          style: AppTypography.cardTitle.copyWith(color: accent),
+          style: AppTypography.cardTitle.copyWith(color: AppColors.right),
         ),
         const SizedBox(height: 12),
         Text(

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/auth/account_prompt.dart';
-import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_motion.dart';
@@ -28,12 +27,7 @@ class MusicalTrainingScreen extends StatefulWidget {
 class _MusicalTrainingScreenState extends State<MusicalTrainingScreen> {
   Future<void> _open(MusicalPool pool) async {
     if (MusicalPools.isCardLocked(pool)) {
-      // Premium pools open the plans; the others ask for the free account.
-      if (pool == MusicalPool.chords) {
-        await Navigator.pushNamed(context, AppRoutes.plans);
-      } else {
-        await promptRegister(context);
-      }
+      await promptRegister(context);
       if (!mounted) return;
       setState(() {});
       if (MusicalPools.isCardLocked(pool)) return;

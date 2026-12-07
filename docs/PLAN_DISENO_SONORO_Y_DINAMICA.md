@@ -392,7 +392,7 @@ En el ruido rosa los 28 ejercicios son los mismos en los tres niveles. Lo que ca
 | Práctica | Básico | Intermedio | Profesional | Acceso |
 |---|---|---|---|---|
 | Intervalos (462) | 30: solo ascendentes | 144: ascendentes y descendentes | 288: armónicos y compuestos | Básico con cuenta (3 libres: octava, 5ta justa y 2da menor); resto Premium |
-| Acordes (61) | Sin niveles | — | — | Toda Premium |
+| Acordes (61) | 24: mayores y menores | 20: tríadas invertidas y séptimas | 17: séptimas invertidas | Básico libre; resto Premium |
 | Afinación de notas (28) | Sin niveles | — | — | Libre |
 | Afinación en contexto, piano (276) | 84: nota fuera de la escala | 96: 50 cents | 96: 25, 15 y 10 cents | Básico con cuenta; resto Premium |
 
@@ -408,7 +408,7 @@ Hay además 276 ejercicios de afinación en contexto con guitarra en el catálog
 ### En números
 
 - **1.460 ejercicios** en el catálogo, de los cuales **1.184 están activos**. Los otros 276 son los de guitarra apagados.
-- **Libres o con cuenta (nivel Básico y prácticas sin niveles):** 286. De Frecuencias son 144 y de Musical 142.
-- **Solo Premium:** 898. Son los niveles Intermedio y Profesional, más los 61 de Acordes.
+- **Libres o con cuenta (nivel Básico y prácticas sin niveles):** 310. De Frecuencias son 144 y de Musical 166.
+- **Solo Premium:** 874. Son los niveles Intermedio y Profesional.
 
 Recuerda que en la app nunca se muestran estas cantidades: la idea es que los ejercicios se sientan infinitos.

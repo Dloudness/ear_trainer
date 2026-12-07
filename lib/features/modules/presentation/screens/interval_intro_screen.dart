@@ -23,11 +23,15 @@ class IntervalIntroScreen extends StatefulWidget {
   const IntervalIntroScreen({
     super.key,
     this.beforePractice = true,
+    this.fromExercise = false,
     this.level = 1,
   });
 
   /// Opened on the way to the exercises (shows "Omitir" and "Empezar").
   final bool beforePractice;
+
+  /// Opened in the middle of an exercise (shows "Volver al ejercicio").
+  final bool fromExercise;
 
   /// Level whose guide is shown first.
   final int level;
@@ -222,6 +226,16 @@ class _IntervalIntroScreenState extends State<IntervalIntroScreen> {
               icon: const Icon(Icons.skip_next_rounded, size: 18),
               label: const Text('Omitir e ir al ejercicio'),
             )
+          : widget.fromExercise
+          ? Align(
+              alignment: Alignment.centerLeft,
+              child: GradientButton(
+                label: 'VOLVER AL EJERCICIO',
+                compact: true,
+                dense: true,
+                onPressed: _leave,
+              ),
+            )
           : null,
       // In two columns: player | now playing, then the list.
       children: [
@@ -320,12 +334,14 @@ class _IntervalIntroScreenState extends State<IntervalIntroScreen> {
                 ),
             ],
           ),
-        if (widget.beforePractice)
+        if (widget.beforePractice || widget.fromExercise)
           SizedBox(
             width: double.infinity,
             child: GradientButton(
-              label: 'EMPEZAR A ENTRENAR',
-              icon: Icons.play_arrow_rounded,
+              label: widget.fromExercise
+                  ? 'VOLVER AL EJERCICIO'
+                  : 'EMPEZAR A ENTRENAR',
+              icon: widget.fromExercise ? null : Icons.play_arrow_rounded,
               onPressed: _leave,
             ),
           ),

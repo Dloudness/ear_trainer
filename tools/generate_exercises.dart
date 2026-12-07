@@ -112,7 +112,9 @@ void main() {
   final seenIds = <String>{...keptIds};
 
   for (final folder in _folders) {
-    final dir = Directory(_join([root.path, 'audio_masters', 'musical', folder]));
+    final dir = Directory(
+      _join([root.path, 'audio_masters', 'musical', folder]),
+    );
     if (!dir.existsSync()) {
       skipped.add('$folder/ — la carpeta no existe');
       continue;
@@ -140,12 +142,17 @@ void main() {
   generated.sort((a, b) => (a['id']! as String).compareTo(b['id']! as String));
   final encoder = const JsonEncoder.withIndent('  ');
   jsonFile.writeAsStringSync(
-    '${encoder.convert({'exercises': [...kept, ...generated]})}\n',
+    '${encoder.convert({
+      'exercises': [...kept, ...generated],
+    })}\n',
   );
 
-  final chordCount = generated.where((e) => e['type'] == 'chord_quality').length;
-  final intervalCount =
-      generated.where((e) => e['type'] == 'interval_quality').length;
+  final chordCount = generated
+      .where((e) => e['type'] == 'chord_quality')
+      .length;
+  final intervalCount = generated
+      .where((e) => e['type'] == 'interval_quality')
+      .length;
   stdout.writeln('Conservados: ${kept.length}');
   stdout.writeln('chord_quality: $chordCount');
   stdout.writeln('interval_quality: $intervalCount');
@@ -176,14 +183,19 @@ Map<String, dynamic>? _exerciseFor(String folder, String name) {
     final position = inversion ?? 'root';
     final inverted = position != 'root';
     final copy = _chords[quality]!;
+    // Básico (free): major and minor in root position. Intermedio: their
+    // inversions and the sevenths. Profesional: inverted sevenths.
+    final triad = quality == 'maj' || quality == 'min';
+    final level = triad && !inverted
+        ? 1
+        : triad || !inverted
+        ? 2
+        : 3;
     return {
       'id': name.substring(0, name.length - 4),
       'module': 'entrenamientoMusical',
       'type': 'chord_quality',
-      'audio': {
-        'source': 'asset',
-        'path': 'assets/musical/$folder/$name',
-      },
+      'audio': {'source': 'asset', 'path': 'assets/musical/$folder/$name'},
       'intro': _chordIntro,
       'question': quality == 'maj' || quality == 'min'
           ? '¿Este acorde es mayor o menor?'
@@ -199,8 +211,9 @@ Map<String, dynamic>? _exerciseFor(String folder, String name) {
         'root': root,
         'inversion': position,
         'voicing': inverted ? 'bass_inverted' : 'root',
+        'level': '$level',
       },
-      'access': 'premium',
+      'access': level == 1 ? 'free' : 'premium',
     };
   }
 
@@ -217,17 +230,16 @@ Map<String, dynamic>? _exerciseFor(String folder, String name) {
       'id': id,
       'module': 'entrenamientoMusical',
       'type': 'interval_quality',
-      'audio': {
-        'source': 'asset',
-        'path': 'assets/musical/$folder/$name',
-      },
+      'audio': {'source': 'asset', 'path': 'assets/musical/$folder/$name'},
       'intro': _intervalIntro,
       'question': '¿Qué intervalo escuchas?',
       'options': fixedOptions == null
           ? _intervalOptions
           : [
               for (final optionId in fixedOptions)
-                _intervalOptions.firstWhere((option) => option['id'] == optionId),
+                _intervalOptions.firstWhere(
+                  (option) => option['id'] == optionId,
+                ),
             ],
       if (fixedOptions == null) 'maxOptions': 4,
       'correct': kind,
@@ -239,10 +251,7 @@ Map<String, dynamic>? _exerciseFor(String folder, String name) {
       },
       'explanation': _intervalExplanation(kind, mode),
       'tip': copy.tipFor(mode),
-      'tags': {
-        'mode': mode,
-        'startNote': startNote,
-      },
+      'tags': {'mode': mode, 'startNote': startNote},
       'access': _intervalAccess(id, mode),
     };
   }
@@ -359,7 +368,9 @@ Directory _projectRoot() {
   ];
   for (final dir in candidates) {
     final pubspec = File(_join([dir.path, 'pubspec.yaml']));
-    final jsonFile = File(_join([dir.path, 'assets', 'data', 'exercises.json']));
+    final jsonFile = File(
+      _join([dir.path, 'assets', 'data', 'exercises.json']),
+    );
     if (pubspec.existsSync() && jsonFile.existsSync()) return dir;
   }
   stderr.writeln('Ejecuta el script desde la raíz del proyecto ear_trainer.');

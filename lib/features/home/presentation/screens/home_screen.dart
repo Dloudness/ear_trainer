@@ -151,12 +151,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const _SectionTitle('Cómo va tu oído'),
               const SizedBox(height: 12),
               for (final report in advice.reports) ...[
-                _SkillRow(
-                  report: report,
-                  onTap: () => report.area.locked
-                      ? _go(AppRoutes.plans)
-                      : _go(report.area.route),
-                ),
+                _SkillRow(report: report, onTap: () => _go(report.area.route)),
                 const SizedBox(height: 10),
               ],
               if (hasAccount && !MockSession.hasPremium) ...[
@@ -260,10 +255,9 @@ class _MentorCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             message,
-            style: AppTypography.tagline(14.5).copyWith(
-              color: const Color(0xFFCBD5E1),
-              height: 1.5,
-            ),
+            style: AppTypography.tagline(
+              14.5,
+            ).copyWith(color: const Color(0xFFCBD5E1), height: 1.5),
           ),
           const SizedBox(height: 18),
           _PrimaryButton(label: action, colors: colors, onPressed: onAction),
@@ -390,10 +384,7 @@ class _SkillRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final area = report.area;
     final level = report.levelReached;
-    final locked = area.locked;
-    final detail = locked
-        ? 'Disponible con Premium.'
-        : !report.started
+    final detail = !report.started
         ? 'Aún no lo has practicado.'
         : !report.enough
         ? 'Haz unos ejercicios más para ver tu avance.'
@@ -432,30 +423,27 @@ class _SkillRow extends StatelessWidget {
                               ),
                             ),
                           ),
-                          if (locked)
-                            const _PremiumChip()
-                          else
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(999),
-                                color: _statusColor.withValues(alpha: 0.14),
-                                border: Border.all(
-                                  color: _statusColor.withValues(alpha: 0.4),
-                                ),
-                              ),
-                              child: Text(
-                                report.status,
-                                style: TextStyle(
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: _statusColor,
-                                ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(999),
+                              color: _statusColor.withValues(alpha: 0.14),
+                              border: Border.all(
+                                color: _statusColor.withValues(alpha: 0.4),
                               ),
                             ),
+                            child: Text(
+                              report.status,
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w600,
+                                color: _statusColor,
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 6),
@@ -491,37 +479,6 @@ class _SkillRow extends StatelessWidget {
   }
 }
 
-class _PremiumChip extends StatelessWidget {
-  const _PremiumChip();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(999),
-        color: AppColors.amber.withValues(alpha: 0.14),
-        border: Border.all(color: AppColors.amber.withValues(alpha: 0.5)),
-      ),
-      child: const Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.lock_rounded, size: 11, color: AppColors.amber),
-          SizedBox(width: 4),
-          Text(
-            'Premium',
-            style: TextStyle(
-              fontSize: 10.5,
-              fontWeight: FontWeight.w600,
-              color: AppColors.amber,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// Invitation to the subscription, shown to accounts without Premium.
 class _PremiumCard extends StatelessWidget {
   const _PremiumCard({required this.onTap});
@@ -549,7 +506,9 @@ class _PremiumCard extends StatelessWidget {
                   AppColors.purpleDeep.withValues(alpha: 0.12),
                 ],
               ),
-              border: Border.all(color: AppColors.amber.withValues(alpha: 0.45)),
+              border: Border.all(
+                color: AppColors.amber.withValues(alpha: 0.45),
+              ),
             ),
             child: Row(
               children: [
@@ -578,7 +537,7 @@ class _PremiumCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Todos los niveles, Acordes, Diseño sonoro y todo lo nuevo: la app se actualiza constantemente.',
+                        'Todos los niveles, acordes con séptima e inversiones, Diseño sonoro completo y todo lo nuevo: la app se actualiza constantemente.',
                         style: AppTypography.caption.copyWith(fontSize: 12),
                       ),
                     ],
@@ -624,10 +583,9 @@ class _PraiseLine extends StatelessWidget {
         Expanded(
           child: Text(
             text,
-            style: AppTypography.tagline(14).copyWith(
-              color: AppColors.textPrimary,
-              height: 1.45,
-            ),
+            style: AppTypography.tagline(
+              14,
+            ).copyWith(color: AppColors.textPrimary, height: 1.45),
           ),
         ),
       ],
@@ -661,10 +619,9 @@ class _TipCard extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: AppTypography.tagline(14).copyWith(
-                color: const Color(0xFFCBD5E1),
-                height: 1.5,
-              ),
+              style: AppTypography.tagline(
+                14,
+              ).copyWith(color: const Color(0xFFCBD5E1), height: 1.5),
             ),
           ),
         ],

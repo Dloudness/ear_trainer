@@ -126,7 +126,7 @@ void main() {
       question: '¿Cuál suena más delgada?',
       correct: 'strong',
       explanation:
-          'Esa versión recorta más los graves. La otra conserva más peso en la zona baja y el brillo es parecido.',
+          'La más delgada recorta más los graves. La otra conserva más peso en la zona baja y el brillo es parecido.',
       options: [
         {'id': 'gentle', 'label': 'Versión con más cuerpo', 'path': hpf150},
         {'id': 'strong', 'label': 'Versión más delgada', 'path': hpf500},

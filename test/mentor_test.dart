@@ -52,9 +52,8 @@ void main() {
     expect(advice.focus, isNot(SkillArea.equalization));
   });
 
-  test('it never suggests a Premium area the listener cannot open', () {
-    // Everything tried and going well except Acordes (Premium, locked) and
-    // Diseño sonoro (not tried yet).
+  test('Acordes has a free part, so it is suggested without Premium', () {
+    // Everything tried and going well except Acordes and Diseño sonoro.
     final advice = MentorAdvice.build(
       records: [
         ...answers('EQ_', 5, 0),
@@ -64,12 +63,7 @@ void main() {
       ],
       now: now,
     );
-    expect(SkillArea.chords.locked, isTrue);
-    // Diseño sonoro is no longer Premium as a whole: part of it is free.
-    expect(SkillArea.soundDesign.locked, isFalse);
-    expect(advice.focus, isNot(SkillArea.chords));
-    // Diseño sonoro is open (part free) and not tried: it is suggested.
-    expect(advice.focus, SkillArea.soundDesign);
+    expect(advice.focus, SkillArea.chords);
     expect(advice.headline, 'Vas por buen camino');
   });
 

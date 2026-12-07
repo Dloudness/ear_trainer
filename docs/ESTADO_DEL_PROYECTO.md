@@ -8,9 +8,13 @@
 
 - **Acordes** igualados a -25 LUFS.
 - **"¿Qué ajustarías en esta toma?"** une la toma y la mezcla: 107 ejercicios en tres niveles, con respuestas engañosas. Zumbidos y chillidos mucho más bajos en Profesional y con la frecuencia correcta.
-- **Pantalla de respuesta:** muestra lo que eligió el usuario y un aviso corto de progreso.
+- **Pantalla de respuesta:** lo correcto en verde con check y lo incorrecto en rojo con X.
+- **Avisos flotantes** entre la respuesta y el resultado (acierto, racha, ya casi, nivel completo), en todos los ejercicios.
+- **Acordes con tres niveles:** Básico (mayores y menores) gratis; inversiones y séptimas, Premium.
+- **Referencia de intervalos:** botón "Volver al ejercicio", y "Repasar la referencia" ya no queda fijo al bajar.
 - **Desbloqueo por avance** en las tres secciones: lo siguiente se ve sombreado; con Premium todo está abierto.
 - **Falta:**
+  - Acordes con novena y treceava (Premium): todavía no hay audios.
   - Que el dueño escuche los tres niveles de la práctica unida.
   - Grabar el material de `docs/LISTA_DE_GRABACION.html` y ponerlo en `audio_masters/recordings/nuevas`.
   - Con ese material: ampliar ambientes, cerca o lejos, compresión, corte y ecualización, y decidir qué queda gratis en "¿Natural o comprimida?" y "¿Se nota el corte?" (hoy es provisional).
@@ -163,13 +167,14 @@ Abre PowerShell en la carpeta del proyecto y ejecuta, en este orden:
 
 ### Acceso y Premium
 - **Sin cuenta:** máximo 5 respuestas, contando las repeticiones. Después se pide crear la cuenta.
-- **Cuenta gratis:** el nivel **Básico** es ilimitado en las tres secciones gratis:
+- **Cuenta gratis:** el nivel **Básico** es ilimitado en las secciones gratis:
   - Frecuencias (EQ, ruido rosa y tonos puros).
   - Intervalos.
   - Afinación.
+  - Acordes mayores y menores (desde el 7 de diciembre).
 - **Premium:**
   - Los niveles **Intermedio y Profesional**.
-  - Las secciones **Acordes** y **Diseño sonoro**.
+  - La mayor parte de **Diseño sonoro**.
   - Más adelante, **Dinámica**.
 - Cuando alguien sin Premium gana el siguiente nivel, ve el mensaje "¡Lo lograste! El nivel X te espera en Premium".
 - Las secciones Premium solo llevan un **candado discreto**, sin sombreado.

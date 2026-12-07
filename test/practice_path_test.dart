@@ -5,6 +5,7 @@ import 'package:ear_trainer/features/modules/models/practice_path.dart';
 import 'package:ear_trainer/features/modules/models/sound_design_practice.dart';
 import 'package:ear_trainer/features/modules/presentation/screens/eq_band_exercise_screen.dart';
 import 'package:ear_trainer/features/modules/presentation/screens/sound_design_screen.dart';
+import 'package:ear_trainer/features/modules/presentation/widgets/floating_notice.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -42,10 +43,7 @@ void main() {
         last = await Practice.ambience.record(correct: true);
       }
       expect(last!.completed, isTrue);
-      expect(
-        last.note,
-        '¡Completaste "¿Qué ambiente es?"! Se abrió "¿Se nota el corte?".',
-      );
+      expect(last.note, '¡Práctica completa! Se abrió "¿Se nota el corte?".');
       expect(Practice.continuity.isOpen, isTrue);
       expect(Practice.distance.isOpen, isFalse);
     },
@@ -64,31 +62,77 @@ void main() {
   });
 
   test('the notes tell the truth about streaks and the next level', () async {
-    Future<String?> answer(bool correct) async =>
-        (await Practice.filters.record(
-          correct: correct,
-          ladder: LevelLadder.filters,
-          level: 1,
-        )).note;
+    Future<String?> answer(bool correct) async {
+      final outcome = await Practice.filters.record(
+        correct: correct,
+        ladder: LevelLadder.filters,
+        level: 1,
+      );
+      final notice = outcome.notice;
+      // Only what just opened stays written on the result.
+      expect(outcome.note != null, notice?.kind == NoticeKind.unlocked);
+      return notice == null ? null : [notice.title, ?notice.message].join(' ');
+    }
+
     MockSession.hasPremium = true;
-    expect(await answer(true), isNull);
-    expect(await answer(true), isNull);
+    expect(await answer(false), isNull);
+    expect(await answer(true), '¡Acertaste!');
+    expect(await answer(true), '¡Acertaste!');
     expect(
       await answer(true),
-      'Bien, llevas 3 seguidas. Estás cerca: con dos aciertos más, subes a Intermedio.',
+      '¡Bien! Llevas 3 seguidas Con dos aciertos más, subes a Intermedio.',
     );
     expect(
       await answer(true),
-      'Bien, llevas 4 seguidas. Si aciertas la siguiente, subes a Intermedio.',
-    );
-    // A mistake cuts the streak, but 4 of 5 is still one away.
-    expect(
-      await answer(false),
-      'Si aciertas la siguiente, subes a Intermedio.',
+      '¡4 seguidas! Sigue así Si aciertas la siguiente, subes a Intermedio.',
     );
     expect(LevelLadder.filters.unlocked, 1);
-    expect(await answer(true), contains('Desbloqueaste Intermedio'));
+    expect(await answer(true), startsWith('¡Subiste a Intermedio!'));
     expect(LevelLadder.filters.unlocked, 2);
+  });
+
+  test('a mistake one step away still says it is close', () async {
+    for (var i = 0; i < 4; i++) {
+      await Practice.filters.record(
+        correct: true,
+        ladder: LevelLadder.filters,
+        level: 1,
+      );
+    }
+    final miss = await Practice.filters.record(
+      correct: false,
+      ladder: LevelLadder.filters,
+      level: 1,
+    );
+    expect(miss.notice!.title, 'Sigues muy cerca');
+    expect(miss.notice!.message, startsWith('Si aciertas la siguiente'));
+  });
+
+  testWidgets('the floating notice leaves on its own, or with a tap', (
+    tester,
+  ) async {
+    var done = 0;
+    Widget app(Key key) => MaterialApp(
+      home: FloatingNotice(
+        key: key,
+        notice: const ProgressNotice(NoticeKind.streak, '¡Bien!', 'Sigue así'),
+        onDone: () => done++,
+      ),
+    );
+    await tester.pumpWidget(app(const ValueKey(1)));
+    await tester.pump(const Duration(milliseconds: 1500));
+    expect(find.text('¡Bien!'), findsOneWidget);
+    expect(done, 0);
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    expect(done, 1);
+
+    await tester.pumpWidget(app(const ValueKey(2)));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('¡Bien!'));
+    await tester.pumpAndSettle();
+    expect(done, 2);
+    await tester.pumpWidget(const SizedBox());
   });
 
   test('without Premium the take is a pair to try, then the plans', () async {

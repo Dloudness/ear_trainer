@@ -71,7 +71,7 @@ enum Practice {
   };
 
   /// The practice that has to be completed first. The ones that are only
-  /// Premium (Acordes, ¿Qué ajustarías en esta toma?) are not in the path.
+  /// Premium (¿Qué ajustarías en esta toma?) are not in the path.
   Practice? get requires => switch (this) {
     pink => eqInitial,
     filters => pink,
@@ -134,7 +134,7 @@ enum Practice {
     return PracticeOutcome(
       unlockedLevel: ladder == null ? null : unlocked,
       completed: !wasComplete && isComplete,
-      note: _note(
+      notice: _notice(
         correct: correct,
         streak: streak,
         ladder: ladder,
@@ -146,7 +146,7 @@ enum Practice {
     );
   }
 
-  String? _note({
+  ProgressNotice? _notice({
     required bool correct,
     required int streak,
     required LevelLadder? ladder,
@@ -157,26 +157,62 @@ enum Practice {
   }) {
     final premium = MockSession.hasPremium;
     if (unlocked != null) {
-      final door = opened == null ? '' : ' Se abrió "${opened.title}".';
-      if (ladder == null) return '¡Completaste "$title"!$door';
-      return '${ladder.unlockedNote(unlocked)}$door';
+      final door = opened == null ? null : 'Se abrió "${opened.title}".';
+      if (ladder == null) {
+        return ProgressNotice(
+          NoticeKind.unlocked,
+          '¡Práctica completa!',
+          door ?? 'Completaste "$title".',
+        );
+      }
+      final next = ladder.name(unlocked);
+      return premium
+          ? ProgressNotice(
+              NoticeKind.unlocked,
+              '¡Subiste a $next!',
+              ['El siguiente ejercicio ya es de ese nivel.', ?door].join(' '),
+            )
+          : ProgressNotice(
+              NoticeKind.unlocked,
+              '¡Completaste ${ladder.name(level)}!',
+              [?door, 'El nivel $next te espera en Premium.'].join(' '),
+            );
     }
-    // Nothing to announce if the answer does not count toward a goal.
+    // How far the goal is, if this answer counts toward one.
     final pending = level == MockSession.levelOf(progressId) && level < top;
     final missing = pending ? _missing : null;
     final next = opens;
-    final door = next == null || next.isOpen ? '' : ' y se abre "${next.title}"';
+    final door = next == null || next.isOpen
+        ? ''
+        : ' y se abre "${next.title}"';
     final goal = ladder == null
         ? 'completas esta práctica$door'
         : premium
         ? 'subes a ${ladder.name(level + 1)}'
         : 'completas ${ladder.name(level)}$door';
-    final parts = [
-      if (streak >= 3) 'Bien, llevas $streak seguidas.',
-      if (missing == 1) 'Si aciertas la siguiente, $goal.',
-      if (missing == 2 && correct) 'Estás cerca: con dos aciertos más, $goal.',
-    ];
-    return parts.isEmpty ? null : parts.join(' ');
+    final ahead = switch (missing) {
+      1 => 'Si aciertas la siguiente, $goal.',
+      2 => 'Con dos aciertos más, $goal.',
+      _ => null,
+    };
+    if (!correct) {
+      // A mistake is only answered with good news: the goal is still close.
+      return missing == 1
+          ? ProgressNotice(NoticeKind.close, 'Sigues muy cerca', ahead)
+          : null;
+    }
+    if (streak >= 3) {
+      return ProgressNotice(NoticeKind.streak, switch (streak) {
+        3 => '¡Bien! Llevas 3 seguidas',
+        4 => '¡4 seguidas! Sigue así',
+        _ => '¡$streak seguidas! Qué oído',
+      }, ahead);
+    }
+    return switch (missing) {
+      1 => ProgressNotice(NoticeKind.close, '¡Ya casi!', ahead),
+      2 => ProgressNotice(NoticeKind.close, '¡Vas muy bien!', ahead),
+      _ => const ProgressNotice(NoticeKind.right, '¡Acertaste!'),
+    };
   }
 
   /// Right answers in a row still needed to reach the goal.
@@ -191,17 +227,36 @@ enum Practice {
   }
 }
 
-/// What an answer changed, for the answer screen.
+/// What an answer changed.
 class PracticeOutcome {
   const PracticeOutcome({
     this.unlockedLevel,
     this.completed = false,
-    this.note,
+    this.notice,
   });
 
   final int? unlockedLevel;
   final bool completed;
 
-  /// One short line about the listener's progress, or null.
-  final String? note;
+  /// Floats between the answer and the result, or null.
+  final ProgressNotice? notice;
+
+  /// What stays written on the result: only a level or a practice that just
+  /// opened.
+  String? get note {
+    final notice = this.notice;
+    if (notice?.kind != NoticeKind.unlocked) return null;
+    return [notice!.title, ?notice.message].join(' ');
+  }
+}
+
+enum NoticeKind { right, streak, close, unlocked }
+
+/// A short, encouraging line about the listener's progress.
+class ProgressNotice {
+  const ProgressNotice(this.kind, this.title, [this.message]);
+
+  final NoticeKind kind;
+  final String title;
+  final String? message;
 }

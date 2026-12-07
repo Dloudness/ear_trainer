@@ -256,7 +256,7 @@ class _PremiumCodeDialogState extends State<_PremiumCodeDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Acordes e inversiones se desbloquean con un código de invitación.',
+            'Con un código de invitación se desbloquean todos los niveles y prácticas.',
             style: AppTypography.caption.copyWith(
               color: AppColors.textSecondary,
             ),

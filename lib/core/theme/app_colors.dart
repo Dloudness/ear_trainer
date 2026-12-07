@@ -13,6 +13,11 @@ abstract final class AppColors {
   static const orange = Color(0xFFF97316);
   static const amber = Color(0xFFFBBF24);
   static const pink = Color(0xFFEC4899);
+
+  /// A right and a wrong answer.
+  static const right = Color(0xFF4ADE80);
+  static const wrong = Color(0xFFF87171);
+
   static const textPrimary = Color(0xFFF8FAFC);
   static const textSecondary = Color(0xFF94A3B8);
   static const textMuted = Color(0xFF64748B);

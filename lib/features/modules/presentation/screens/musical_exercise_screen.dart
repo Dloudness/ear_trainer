@@ -21,6 +21,7 @@ import '../../models/musical_pool.dart';
 import '../../models/musical_sections.dart';
 import '../../models/practice_path.dart';
 import '../widgets/answer_summary.dart';
+import '../widgets/floating_notice.dart';
 import '../widgets/training_context_dialog.dart';
 import 'interval_intro_screen.dart';
 
@@ -165,7 +166,20 @@ class _MusicalExerciseScreenState extends State<MusicalExerciseScreen> {
     );
     await Future<void>.delayed(const Duration(milliseconds: 420));
     if (!mounted) return;
-    setState(() => _showFeedback = true);
+    final notice = _outcome.notice;
+    if (notice == null) return _showResult();
+    setState(() => _notice = notice);
+  }
+
+  /// After the floating notice (or a short pause without one), the result.
+  ProgressNotice? _notice;
+
+  void _showResult() {
+    if (!mounted) return;
+    setState(() {
+      _notice = null;
+      _showFeedback = true;
+    });
   }
 
   /// What the latest answer changed: a new level, how close it is…
@@ -224,8 +238,30 @@ class _MusicalExerciseScreenState extends State<MusicalExerciseScreen> {
       context,
       AppTransitions.cinematicRoute<bool>(
         settings: const RouteSettings(name: '/module/musical/referencia'),
-        screen: const IntervalIntroScreen(beforePractice: false),
+        screen: const IntervalIntroScreen(
+          beforePractice: false,
+          fromExercise: true,
+        ),
       ),
+    );
+  }
+
+  /// First thing in the page: it scrolls away with the rest.
+  Widget _links() {
+    return Column(
+      children: [
+        TrainingContextLink(contextId: MusicalPools.contextId(widget.pool)),
+        // In Básico the guided reference is one tap away, to review the
+        // intervals between exercises.
+        if (widget.pool == MusicalPool.intervals && widget.level == 1)
+          TextButton.icon(
+            onPressed: _openReference,
+            style: TextButton.styleFrom(foregroundColor: AppColors.cyan),
+            icon: const Icon(Icons.headphones_rounded, size: 16),
+            label: const Text('Repasar la referencia'),
+          ),
+        const SizedBox(height: 8),
+      ],
     );
   }
 
@@ -233,58 +269,56 @@ class _MusicalExerciseScreenState extends State<MusicalExerciseScreen> {
   Widget build(BuildContext context) {
     final exercise = _exercise;
     return CinematicScreen(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
-        child: Column(
-          children: [
-            CinematicNavBar(
-              backLabel: 'Back',
-              onBack: () => Navigator.maybePop(context),
-            ),
-            TrainingContextLink(contextId: MusicalPools.contextId(widget.pool)),
-            // In Básico the guided reference is one tap away, to review the
-            // intervals between exercises.
-            if (widget.pool == MusicalPool.intervals && widget.level == 1)
-              TextButton.icon(
-                onPressed: _openReference,
-                style: TextButton.styleFrom(foregroundColor: AppColors.cyan),
-                icon: const Icon(Icons.headphones_rounded, size: 16),
-                label: const Text('Repasar la referencia'),
-              ),
-            const SizedBox(height: 8),
-            Expanded(
-              child: exercise == null
-                  ? const Center(
-                      child: Text('Este ejercicio no está disponible.'),
-                    )
-                  : _showFeedback
-                  ? _FeedbackView(
-                      exercise: exercise,
-                      selectedId: _selectedId,
-                      note: _outcome.note,
-                      player: _listenCard(),
-                    )
-                  : _ListenView(
-                      exercise: exercise,
-                      options: _options,
-                      selectedId: _selectedId,
-                      levelNote: _levelNote,
-                      player: _listenCard(),
-                      onSelect: (id) => unawaited(_answer(id)),
-                    ),
-            ),
-            if (exercise != null && _showFeedback)
-              SizedBox(
-                width: double.infinity,
-                child: GradientButton(
-                  label: 'SIGUIENTE EJERCICIO',
-                  onPressed: () => unawaited(_goNext()),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+            child: Column(
+              children: [
+                CinematicNavBar(
+                  backLabel: 'Back',
+                  onBack: () => Navigator.maybePop(context),
                 ),
-              )
-            else
-              const SizedBox(height: 50),
-          ],
-        ),
+                Expanded(
+                  child: exercise == null
+                      ? const Center(
+                          child: Text('Este ejercicio no está disponible.'),
+                        )
+                      : _showFeedback
+                      ? _FeedbackView(
+                          links: _links(),
+                          exercise: exercise,
+                          selectedId: _selectedId,
+                          note: _outcome.note,
+                          player: _listenCard(),
+                        )
+                      : _ListenView(
+                          links: _links(),
+                          exercise: exercise,
+                          options: _options,
+                          selectedId: _selectedId,
+                          levelNote: _levelNote,
+                          player: _listenCard(),
+                          onSelect: (id) => unawaited(_answer(id)),
+                        ),
+                ),
+                if (exercise != null && _showFeedback)
+                  SizedBox(
+                    width: double.infinity,
+                    child: GradientButton(
+                      label: 'SIGUIENTE EJERCICIO',
+                      onPressed: () => unawaited(_goNext()),
+                    ),
+                  )
+                else
+                  const SizedBox(height: 50),
+              ],
+            ),
+          ),
+          if (_notice case final notice?)
+            FloatingNotice(notice: notice, onDone: _showResult),
+        ],
       ),
     );
   }
@@ -292,6 +326,7 @@ class _MusicalExerciseScreenState extends State<MusicalExerciseScreen> {
 
 class _ListenView extends StatelessWidget {
   const _ListenView({
+    required this.links,
     required this.exercise,
     required this.options,
     required this.selectedId,
@@ -300,6 +335,7 @@ class _ListenView extends StatelessWidget {
     this.levelNote,
   });
 
+  final Widget links;
   final Exercise exercise;
   final List<ExerciseOption> options;
   final String? selectedId;
@@ -314,6 +350,7 @@ class _ListenView extends StatelessWidget {
 
     return ListView(
       children: [
+        links,
         if (intro != null && intro.isNotEmpty) ...[
           Text(
             intro,
@@ -366,12 +403,14 @@ class _ListenView extends StatelessWidget {
 
 class _FeedbackView extends StatelessWidget {
   const _FeedbackView({
+    required this.links,
     required this.exercise,
     required this.selectedId,
     required this.player,
     this.note,
   });
 
+  final Widget links;
   final Exercise exercise;
   final String? selectedId;
   final Widget player;
@@ -388,13 +427,10 @@ class _FeedbackView extends StatelessWidget {
 
     return ListView(
       children: [
-        const SizedBox(height: 24),
-        Icon(
-          correct ? Icons.check_rounded : Icons.auto_awesome_rounded,
-          size: 34,
-          color: accent,
-        ),
-        const SizedBox(height: 28),
+        links,
+        const SizedBox(height: 12),
+        ResultIcon(isCorrect: correct),
+        const SizedBox(height: 20),
         Text(
           correct ? 'Buen oído.' : 'No acertaste esta vez.',
           textAlign: TextAlign.center,

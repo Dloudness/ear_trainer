@@ -34,6 +34,11 @@ class LevelLadder {
     names: ['Básico', 'Intermedio', 'Profesional'],
   );
 
+  static const chords = LevelLadder(
+    id: 'chords',
+    names: ['Básico', 'Intermedio', 'Profesional'],
+  );
+
   static const shelves = LevelLadder(
     id: 'eq_shelves',
     names: ['Básico', 'Intermedio', 'Profesional'],

@@ -246,8 +246,8 @@
       ],
       "correct": "strong",
       "difficulty": "beginner",
-      "explanation": "Esa versión recorta más los graves. La otra conserva más peso en la zona baja y el brillo es parecido.",
-      "explanationIncorrect": "Esa versión recorta más los graves. La otra conserva más peso en la zona baja y el brillo es parecido.",
+      "explanation": "La más delgada recorta más los graves. La otra conserva más peso en la zona baja y el brillo es parecido.",
+      "explanationIncorrect": "La más delgada recorta más los graves. La otra conserva más peso en la zona baja y el brillo es parecido.",
       "tags": {
         "skill": "filter"
       },
@@ -1432,7 +1432,8 @@
       "tags": {
         "root": "a3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "2"
       },
       "access": "premium"
     },
@@ -1467,7 +1468,8 @@
       "tags": {
         "root": "c3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "2"
       },
       "access": "premium"
     },
@@ -1502,7 +1504,8 @@
       "tags": {
         "root": "dsharp3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "2"
       },
       "access": "premium"
     },
@@ -1537,7 +1540,8 @@
       "tags": {
         "root": "fsharp3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "2"
       },
       "access": "premium"
     },
@@ -1572,7 +1576,8 @@
       "tags": {
         "root": "a3",
         "inversion": "inv1",
-        "voicing": "bass_inverted"
+        "voicing": "bass_inverted",
+        "level": "3"
       },
       "access": "premium"
     },
@@ -1607,7 +1612,8 @@
       "tags": {
         "root": "dsharp3",
         "inversion": "inv1",
-        "voicing": "bass_inverted"
+        "voicing": "bass_inverted",
+        "level": "3"
       },
       "access": "premium"
     },
@@ -1642,7 +1648,8 @@
       "tags": {
         "root": "c3",
         "inversion": "inv2",
-        "voicing": "bass_inverted"
+        "voicing": "bass_inverted",
+        "level": "3"
       },
       "access": "premium"
     },
@@ -1677,7 +1684,8 @@
       "tags": {
         "root": "fsharp3",
         "inversion": "inv2",
-        "voicing": "bass_inverted"
+        "voicing": "bass_inverted",
+        "level": "3"
       },
       "access": "premium"
     },
@@ -1712,7 +1720,8 @@
       "tags": {
         "root": "a3",
         "inversion": "inv3",
-        "voicing": "bass_inverted"
+        "voicing": "bass_inverted",
+        "level": "3"
       },
       "access": "premium"
     },
@@ -1747,7 +1756,8 @@
       "tags": {
         "root": "dsharp3",
         "inversion": "inv3",
-        "voicing": "bass_inverted"
+        "voicing": "bass_inverted",
+        "level": "3"
       },
       "access": "premium"
     },
@@ -1782,7 +1792,8 @@
       "tags": {
         "root": "a3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "2"
       },
       "access": "premium"
     },
@@ -1817,7 +1828,8 @@
       "tags": {
         "root": "c3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "2"
       },
       "access": "premium"
     },
@@ -1852,7 +1864,8 @@
       "tags": {
         "root": "dsharp3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "2"
       },
       "access": "premium"
     },
@@ -1887,7 +1900,8 @@
       "tags": {
         "root": "fsharp3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "2"
       },
       "access": "premium"
     },
@@ -1922,7 +1936,8 @@
       "tags": {
         "root": "c3",
         "inversion": "inv1",
-        "voicing": "bass_inverted"
+        "voicing": "bass_inverted",
+        "level": "3"
       },
       "access": "premium"
     },
@@ -1957,7 +1972,8 @@
       "tags": {
         "root": "fsharp3",
         "inversion": "inv1",
-        "voicing": "bass_inverted"
+        "voicing": "bass_inverted",
+        "level": "3"
       },
       "access": "premium"
     },
@@ -1992,7 +2008,8 @@
       "tags": {
         "root": "a3",
         "inversion": "inv2",
-        "voicing": "bass_inverted"
+        "voicing": "bass_inverted",
+        "level": "3"
       },
       "access": "premium"
     },
@@ -2027,7 +2044,8 @@
       "tags": {
         "root": "dsharp3",
         "inversion": "inv2",
-        "voicing": "bass_inverted"
+        "voicing": "bass_inverted",
+        "level": "3"
       },
       "access": "premium"
     },
@@ -2062,7 +2080,8 @@
       "tags": {
         "root": "c3",
         "inversion": "inv3",
-        "voicing": "bass_inverted"
+        "voicing": "bass_inverted",
+        "level": "3"
       },
       "access": "premium"
     },
@@ -2097,7 +2116,8 @@
       "tags": {
         "root": "fsharp3",
         "inversion": "inv3",
-        "voicing": "bass_inverted"
+        "voicing": "bass_inverted",
+        "level": "3"
       },
       "access": "premium"
     },
@@ -2128,9 +2148,10 @@
       "tags": {
         "root": "a3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "1"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "chord_maj_asharp3_01",
@@ -2159,9 +2180,10 @@
       "tags": {
         "root": "asharp3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "1"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "chord_maj_b3_01",
@@ -2190,9 +2212,10 @@
       "tags": {
         "root": "b3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "1"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "chord_maj_c3_01",
@@ -2221,9 +2244,10 @@
       "tags": {
         "root": "c3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "1"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "chord_maj_csharp3_01",
@@ -2252,9 +2276,10 @@
       "tags": {
         "root": "csharp3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "1"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "chord_maj_d3_01",
@@ -2283,9 +2308,10 @@
       "tags": {
         "root": "d3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "1"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "chord_maj_dsharp3_01",
@@ -2314,9 +2340,10 @@
       "tags": {
         "root": "dsharp3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "1"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "chord_maj_e3_01",
@@ -2345,9 +2372,10 @@
       "tags": {
         "root": "e3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "1"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "chord_maj_f3_01",
@@ -2376,9 +2404,10 @@
       "tags": {
         "root": "f3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "1"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "chord_maj_fsharp3_01",
@@ -2407,9 +2436,10 @@
       "tags": {
         "root": "fsharp3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "1"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "chord_maj_g3_01",
@@ -2438,9 +2468,10 @@
       "tags": {
         "root": "g3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "1"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "chord_maj_gsharp3_01",
@@ -2469,9 +2500,10 @@
       "tags": {
         "root": "gsharp3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "1"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "chord_maj_inv1_a3_01",
@@ -2500,7 +2532,8 @@
       "tags": {
         "root": "a3",
         "inversion": "inv1",
-        "voicing": "bass_inverted"
+        "voicing": "bass_inverted",
+        "level": "2"
       },
       "access": "premium"
     },
@@ -2531,7 +2564,8 @@
       "tags": {
         "root": "dsharp3",
         "inversion": "inv1",
-        "voicing": "bass_inverted"
+        "voicing": "bass_inverted",
+        "level": "2"
       },
       "access": "premium"
     },
@@ -2562,7 +2596,8 @@
       "tags": {
         "root": "c3",
         "inversion": "inv2",
-        "voicing": "bass_inverted"
+        "voicing": "bass_inverted",
+        "level": "2"
       },
       "access": "premium"
     },
@@ -2593,7 +2628,8 @@
       "tags": {
         "root": "fsharp3",
         "inversion": "inv2",
-        "voicing": "bass_inverted"
+        "voicing": "bass_inverted",
+        "level": "2"
       },
       "access": "premium"
     },
@@ -2628,7 +2664,8 @@
       "tags": {
         "root": "a3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "2"
       },
       "access": "premium"
     },
@@ -2663,7 +2700,8 @@
       "tags": {
         "root": "c3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "2"
       },
       "access": "premium"
     },
@@ -2698,7 +2736,8 @@
       "tags": {
         "root": "dsharp3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "2"
       },
       "access": "premium"
     },
@@ -2733,7 +2772,8 @@
       "tags": {
         "root": "fsharp3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "2"
       },
       "access": "premium"
     },
@@ -2768,7 +2808,8 @@
       "tags": {
         "root": "c3",
         "inversion": "inv1",
-        "voicing": "bass_inverted"
+        "voicing": "bass_inverted",
+        "level": "3"
       },
       "access": "premium"
     },
@@ -2803,7 +2844,8 @@
       "tags": {
         "root": "fsharp3",
         "inversion": "inv1",
-        "voicing": "bass_inverted"
+        "voicing": "bass_inverted",
+        "level": "3"
       },
       "access": "premium"
     },
@@ -2838,7 +2880,8 @@
       "tags": {
         "root": "a3",
         "inversion": "inv2",
-        "voicing": "bass_inverted"
+        "voicing": "bass_inverted",
+        "level": "3"
       },
       "access": "premium"
     },
@@ -2873,7 +2916,8 @@
       "tags": {
         "root": "dsharp3",
         "inversion": "inv2",
-        "voicing": "bass_inverted"
+        "voicing": "bass_inverted",
+        "level": "3"
       },
       "access": "premium"
     },
@@ -2908,7 +2952,8 @@
       "tags": {
         "root": "fsharp3",
         "inversion": "inv3",
-        "voicing": "bass_inverted"
+        "voicing": "bass_inverted",
+        "level": "3"
       },
       "access": "premium"
     },
@@ -2939,9 +2984,10 @@
       "tags": {
         "root": "a3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "1"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "chord_min_asharp3_01",
@@ -2970,9 +3016,10 @@
       "tags": {
         "root": "asharp3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "1"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "chord_min_b3_01",
@@ -3001,9 +3048,10 @@
       "tags": {
         "root": "b3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "1"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "chord_min_c3_01",
@@ -3032,9 +3080,10 @@
       "tags": {
         "root": "c3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "1"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "chord_min_csharp3_01",
@@ -3063,9 +3112,10 @@
       "tags": {
         "root": "csharp3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "1"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "chord_min_d3_01",
@@ -3094,9 +3144,10 @@
       "tags": {
         "root": "d3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "1"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "chord_min_dsharp3_01",
@@ -3125,9 +3176,10 @@
       "tags": {
         "root": "dsharp3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "1"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "chord_min_e3_01",
@@ -3156,9 +3208,10 @@
       "tags": {
         "root": "e3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "1"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "chord_min_f3_01",
@@ -3187,9 +3240,10 @@
       "tags": {
         "root": "f3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "1"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "chord_min_fsharp3_01",
@@ -3218,9 +3272,10 @@
       "tags": {
         "root": "fsharp3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "1"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "chord_min_g3_01",
@@ -3249,9 +3304,10 @@
       "tags": {
         "root": "g3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "1"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "chord_min_gsharp3_01",
@@ -3280,9 +3336,10 @@
       "tags": {
         "root": "gsharp3",
         "inversion": "root",
-        "voicing": "root"
+        "voicing": "root",
+        "level": "1"
       },
-      "access": "premium"
+      "access": "free"
     },
     {
       "id": "chord_min_inv1_c3_01",
@@ -3311,7 +3368,8 @@
       "tags": {
         "root": "c3",
         "inversion": "inv1",
-        "voicing": "bass_inverted"
+        "voicing": "bass_inverted",
+        "level": "2"
       },
       "access": "premium"
     },
@@ -3342,7 +3400,8 @@
       "tags": {
         "root": "fsharp3",
         "inversion": "inv1",
-        "voicing": "bass_inverted"
+        "voicing": "bass_inverted",
+        "level": "2"
       },
       "access": "premium"
     },
@@ -3373,7 +3432,8 @@
       "tags": {
         "root": "a3",
         "inversion": "inv2",
-        "voicing": "bass_inverted"
+        "voicing": "bass_inverted",
+        "level": "2"
       },
       "access": "premium"
     },
@@ -3404,7 +3464,8 @@
       "tags": {
         "root": "dsharp3",
         "inversion": "inv2",
-        "voicing": "bass_inverted"
+        "voicing": "bass_inverted",
+        "level": "2"
       },
       "access": "premium"
     },

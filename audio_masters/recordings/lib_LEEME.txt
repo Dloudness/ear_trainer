@@ -1,0 +1,6 @@
+Sonidos de librerías comerciales (no grabados por el profesor). NO van en git
+(el repositorio es público): .gitignore excluye audio_masters/recordings/lib_*.
+En la app solo se usan mezclados debajo de una voz, nunca solos.
+- lib_nevera.wav: librería "FFX 2009" (J.R. Fountain), 2016.
+- lib_zumbido_lampara.wav: Splice / Pro Sound Effects, SPLC-4462_FX_Oneshot_Electric_Buzz_Incadescent.
+Para generar en otro computador, copiar estos archivos a mano a esta carpeta.

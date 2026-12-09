@@ -1,0 +1,16 @@
+Archivo: rec_voice_dji_cuarto_eq.wav
+Origen: rec_voice_dji_cuarto.wav (toma cruda, DJI, cuarto de la casa)
+Proceso: solo ecualización. Sin compresión ni cambios de volumen; ganancia de salida en 0 dB.
+
+Ecualizador 1 (paramétrico):
+1. Filtro pasa altos (high-pass, low cut): 87 Hz, pendiente 12 dB por octava.
+2. Campana (peaking): 300 Hz, -4,0 dB, Q 1,2.
+3. Campana (peaking): 600 Hz, -4,4 dB, Q 1,5.
+4. Campana (peaking): 2750 Hz, -6,0 dB, Q 4,2.
+
+Ecualizador 2 (emulación Pultec), después del paramétrico:
+5. Realce de agudos: 10 kHz, +3,8 dB, ancho predeterminado del Pultec.
+6. Realce de graves: 60 Hz, +2,5 dB.
+
+Problema de la toma cruda: graves, medios bajos y medios en exceso; voz mediosa y opaca, con poca claridad arriba.
+Nota: al ecualizar aparece una leve distorsión digital en los agudos. Revisar si viene de la saturación del Pultec o del micrófono.

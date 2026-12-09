@@ -49,3 +49,7 @@ app.*.map.json
 
 # Se rehacen con: dart run tools/generate_sound_take.dart
 /audio_masters/sound_design/take/
+
+# Commercial library sounds: never in the public repo (see lib_LEEME.txt).
+/audio_masters/recordings/lib_*
+!/audio_masters/recordings/lib_LEEME.txt

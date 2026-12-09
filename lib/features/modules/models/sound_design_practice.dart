@@ -32,7 +32,7 @@ abstract final class SoundDesignPractice {
     SoundDesignDrill.compression =>
       'Voz, piano, guitarra o un reloj, tal como se grabaron o aplastados por un compresor.',
     SoundDesignDrill.continuity =>
-      'Una frase partida en dos tomas: ¿el fondo y el micrófono siguen iguales en el corte?',
+      'Una frase partida en dos tomas: ¿el fondo, el micrófono y la sala siguen iguales en el corte?',
   };
 
   /// Whether [drill] has a guided listening reference.

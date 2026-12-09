@@ -24,8 +24,10 @@ import 'generate_filters.dart' show Wav, lufs, readWav, runSection, writeWav24;
 ///   assets/data/sound_design_reference.json.
 /// * ¿Se nota el corte? (continuity): one phrase cut in two takes over real
 ///   room tone; the background stays, jumps in level, disappears or another
-///   one appears, or the microphone changes (condenser → DJI, the readings
-///   aligned by their loudness contour). The intro says where the cut is.
+///   one appears, the microphone changes (condenser → DJI, the readings
+///   aligned by their loudness contour) or the room changes (the same
+///   reading in a room, a hall and a staircase). The intro says where the
+///   cut is.
 ///
 /// The reverb drill was removed on 1 Dec 2026 (the professor did not find
 /// its purpose); it may come back with real rooms ("¿dónde se grabó?").
@@ -54,6 +56,7 @@ class Ambience {
     this.explain,
     this.lookalikes, {
     this.dir = 'audio_masters/ambient',
+    this.avoid = const [],
   });
   final String file;
   final String id;
@@ -63,6 +66,10 @@ class Ambience {
   /// Places that sound similar: the tempting wrong answers.
   final List<String> lookalikes;
   final String dir;
+
+  /// Stretches (from, to, in seconds) that must not be heard: something
+  /// that slipped in and would point to another place.
+  final List<(double, double)> avoid;
   String get path => '$dir/$file.wav';
 }
 
@@ -129,6 +136,33 @@ const ambiences = [
     'Viento helado',
     'Es viento: ráfagas que crecen y bajan, sin gotas ni cantos. El mar tendría el ritmo de las olas; el tráfico, motores que pasan.',
     ['Mar con oleaje', 'Tráfico lejano', 'Lluvia en la ciudad'],
+  ),
+  // Recorded by the professor on 9 Dec 2026.
+  Ambience(
+    'rec_amb_parque',
+    'park',
+    'Parque en la ciudad',
+    'Es un parque en la ciudad: un espacio abierto y tranquilo, con el tráfico de las calles cercanas suave, de fondo. En el campo no se oiría la ciudad; en una avenida los motores pasarían cerca y lo taparían todo.',
+    ['Campo con pájaros', 'Avenida con tráfico', 'Patio de colegio en recreo'],
+    dir: recordings,
+  ),
+  Ambience(
+    'rec_amb_obra',
+    'construction',
+    'Obra en construcción',
+    'Es una obra en construcción, oída desde la calle: golpes, herramientas y máquinas que trabajan a ratos. Un taller mecánico sonaría más cerrado y cercano; en una avenida dominarían los motores que pasan.',
+    ['Taller mecánico', 'Avenida con tráfico', 'Fábrica'],
+    dir: recordings,
+    // A siren far away, from 0:52 to 1:03.
+    avoid: [(51.5, 63.5)],
+  ),
+  Ambience(
+    'rec_amb_rio',
+    'river',
+    'Río o quebrada',
+    'Es un río: agua que corre sin parar, pareja y envolvente, con burbujas y salpicaduras que no siguen ningún ritmo. La lluvia cae en gotas sueltas sobre superficies; el mar llega en olas que van y vienen; una fritura chisporrotea más agudo y seco.',
+    ['Lluvia en la ciudad', 'Mar con oleaje', 'Fritura en una sartén'],
+    dir: recordings,
   ),
 ];
 
@@ -261,10 +295,18 @@ void main() {
     final seconds = wav.channels[0].length / rate;
     final count = (seconds / 12).floor().clamp(1, 4);
     for (var i = 0; i < count; i++) {
-      final start = count == 1
+      var start = count == 1
           ? (seconds - clip) / 2
           : (seconds - clip) * (i + 0.5) / count;
-      final audio = safeClip(wav, start, clip);
+      // Out of a stretch to avoid: just before it, or just after.
+      for (final (from, to) in ambience.avoid) {
+        if (start < to && start + clip > from) {
+          start = start + clip / 2 < (from + to) / 2 && from - clip >= 0
+              ? from - clip
+              : to;
+        }
+      }
+      final audio = safeClip(wav, start, clip, avoid: ambience.avoid);
       if (audio == null) {
         report.add(
           'ambience/${ambience.file} $i: omitido, sus golpes pasan de -1 dBFS',
@@ -621,6 +663,7 @@ void main() {
     ('level', 'Sí: el fondo cambia de volumen o desaparece'),
     ('other', 'Sí: aparece otro ruido de fondo'),
     ('mic', 'Sí: cambia el micrófono (el timbre de la voz)'),
+    ('room', 'Sí: cambia la sala (cuánto suena el lugar)'),
   ];
   const continuityExplain = {
     'same':
@@ -633,6 +676,10 @@ void main() {
         'El corte se nota: en la segunda toma aparece otro ruido de fondo (por ejemplo, un extractor que se encendió). Por eso se graba room tone en cada locación: para tapar los cortes con el fondo correcto.',
     'mic':
         'El corte se nota: la frase sigue, pero la segunda parte se grabó con otro micrófono (un condensador de estudio y un inalámbrico DJI). El fondo es el mismo; cambia el timbre de la voz: su cuerpo, su brillo y cuánto de la sala se oye. En edición, las tomas que se pegan deben venir del mismo micrófono.',
+    'room':
+        'El corte se nota: la frase sigue, pero la segunda parte se grabó en otro lugar (un cuarto, un hall o una escalera). El micrófono es el mismo; cambia la sala: cuánto rebota la voz en las paredes, la cola que deja al final de las palabras y el color que le da el lugar. En edición, las tomas que se pegan deben venir del mismo sitio, o igualarse con ecualización y reverberación.',
+    'same_room':
+        'El corte no se nota: las dos partes vienen de la misma toma, en el mismo lugar y con el mismo micrófono. La sala suena igual a los dos lados, aunque se oiga su reverberación: lo que delata un corte es el cambio, no que el lugar suene.',
   };
   void continuityExercise({
     required String correct,
@@ -642,6 +689,18 @@ void main() {
     String? explain,
   }) {
     final n = exercises.where((e) => e['tags']['drill'] == 'continuity');
+    // The screen has four answers: the last one is a change of microphone
+    // or of room, taking turns when it is not the answer, so seeing it
+    // never gives the answer away.
+    final String fourth;
+    if (correct == 'mic' || correct == 'room') {
+      fourth = correct;
+    } else if (material.startsWith('rec_voice_dji_')) {
+      // A cut inside one room: the tempting answer is a change of room.
+      fourth = 'room';
+    } else {
+      fourth = n.length.isEven ? 'mic' : 'room';
+    }
     exercises.add(
       exercise(
         id: 'SD_CONT_${pad(n.length + 1)}',
@@ -652,7 +711,8 @@ void main() {
         question: '¿Se nota el corte entre las dos tomas?',
         options: [
           for (final (oid, label) in continuityLabels)
-            {'id': oid, 'label': label},
+            if (oid != (fourth == 'mic' ? 'room' : 'mic'))
+              {'id': oid, 'label': label},
         ],
         correct: correct,
         explanation: continuityExplain[explain ?? correct]!,
@@ -732,29 +792,61 @@ void main() {
     }
   }
 
-  // Microphone change: the narration with the condenser, and from a pause
-  // on, the same narration with the DJI (aligned by its loudness contour),
-  // over one continuous background. Only the microphone changes.
-  final condenserWav = rec('rec_voice_condenser');
-  final micPairs = <(String, Wav)>[
-    ('rec_voice_dji_close', rec('rec_voice_dji_close')),
-    ('rec_voice_dji_30cm', rec('rec_voice_dji_30cm')),
-  ];
-  var micCount = 0;
-  for (final (micName, djiWav) in micPairs) {
-    final bc = pauseBounds(condenserWav.channels[0]);
-    final bd = pauseBounds(djiWav.channels[0]);
-    final map = alignContours(condenserWav.channels[0], djiWav.channels[0]);
-    int? snap(int sample) {
-      final target = map(sample);
-      var best = -1;
-      for (final b in bd) {
-        if (best < 0 || (b - target).abs() < (best - target).abs()) best = b;
+  // Two readings of the same narration: the first up to a pause, and from
+  // there on the second (aligned by its loudness contour), over one
+  // continuous background. Returns how many cuts it made.
+  int crossCuts({
+    required String aName,
+    required Wav aWav,
+    required String bName,
+    required Wav bWav,
+    required String correct,
+    required int limit,
+    String? explain,
+    Wav? guide,
+  }) {
+    var made = 0;
+    final List<int> bc;
+    final int? Function(int) snap;
+    if (guide == null) {
+      bc = pauseBounds(aWav.channels[0]);
+      final bd = pauseBounds(bWav.channels[0]);
+      final map = alignContours(aWav.channels[0], bWav.channels[0]);
+      snap = (sample) {
+        final target = map(sample);
+        var best = -1;
+        for (final b in bd) {
+          if (best < 0 || (b - target).abs() < (best - target).abs()) best = b;
+        }
+        return (best - target).abs() <= 0.5 * rate ? best : null;
+      };
+    } else {
+      // A reverberant room fills its own pauses: they come from [guide],
+      // carried to each take by its loudness contour, at the quietest
+      // moment nearby.
+      int near(Float64List x, int at) {
+        final w = (0.25 * rate).round();
+        final from = (at - w).clamp(0, x.length - 2);
+        final to = (at + w).clamp(from + 2, x.length);
+        return from + quietestPoint(Float64List.sublistView(x, from, to), 0, 1);
       }
-      return (best - target).abs() <= 0.5 * rate ? best : null;
+
+      final g = guide.channels[0];
+      final toA = alignContours(g, aWav.channels[0]);
+      final toB = alignContours(g, bWav.channels[0]);
+      final at = <int, int>{};
+      bc = [
+        for (final s in pauseBounds(g))
+          () {
+            final a = near(aWav.channels[0], toA(s));
+            at[a] = near(bWav.channels[0], toB(s));
+            return a;
+          }(),
+      ];
+      snap = (sample) => at[sample];
     }
 
-    for (var i = 1; i + 1 < bc.length && micCount < 6; i += 2) {
+    for (var i = 1; i + 1 < bc.length && made < limit; i += 2) {
       final a = bc[i - 1], cutC = bc[i], endC = bc[i + 1];
       final cutD = snap(cutC), endD = snap(endC);
       if (cutD == null || endD == null || endD <= cutD) continue;
@@ -765,7 +857,7 @@ void main() {
       }
       if (ratio < 0.8 || ratio > 1.25) {
         report.add(
-          'micrófono: corte ${i + 1} con $micName descartado '
+          'corte ${i + 1} de $aName con $bName descartado '
           '(duraciones no coinciden: ${ratio.toStringAsFixed(2)})',
         );
         continue;
@@ -774,8 +866,8 @@ void main() {
         for (final c in w.channels)
           Float64List.fromList(Float64List.sublistView(c, from, to)),
       ];
-      final first = part(condenserWav, a, cutC);
-      var second = part(djiWav, cutD, endD);
+      final first = part(aWav, a, cutC);
+      var second = part(bWav, cutD, endD);
       // Same loudness on both sides: only the timbre changes.
       final k = pow(10, (lufs(first, rate) - lufs(second, rate)) / 20);
       second = [
@@ -788,20 +880,72 @@ void main() {
         _rng.nextDouble() * 10,
         voiceEdit[0].length / rate,
       );
-      micCount++;
+      made++;
       report.add(
-        'micrófono: condensador ${(a / rate).toStringAsFixed(1)}-'
-        '${(cutC / rate).toStringAsFixed(1)} s + $micName '
+        'corte ($correct): $aName ${(a / rate).toStringAsFixed(1)}-'
+        '${(cutC / rate).toStringAsFixed(1)} s + $bName '
         '${(cutD / rate).toStringAsFixed(1)}-${(endD / rate).toStringAsFixed(1)} s '
         '(escuchar que la frase siga)',
       );
       continuityExercise(
-        correct: 'mic',
+        correct: correct,
         edit: mixInto(voiceEdit, bg, levelFor(first, bg, 24)),
         cutSeconds: firstLen,
-        material: 'condenser+$micName',
+        material: aName == bName ? aName : '$aName+$bName',
+        explain: explain,
       );
     }
+    return made;
+  }
+
+  // Microphone change: the narration with the condenser, then the same
+  // narration with the DJI. Only the microphone changes.
+  final condenserWav = rec('rec_voice_condenser');
+  var micCount = 0;
+  for (final micName in ['rec_voice_dji_close', 'rec_voice_dji_30cm']) {
+    micCount += crossCuts(
+      aName: 'condenser',
+      aWav: condenserWav,
+      bName: micName,
+      bWav: rec(micName),
+      correct: 'mic',
+      limit: 6 - micCount,
+    );
+  }
+
+  // Room change: the same reading with the same DJI in a room of the
+  // house, a hall and a staircase (each one equalized by the professor,
+  // 9 Dec 2026). And cuts inside one room, so hearing a room never gives
+  // the answer away.
+  final rooms = {
+    'rec_voice_dji_cuarto_eq': rec('rec_voice_dji_cuarto_eq'),
+    'rec_voice_dji_hall': rec('rec_voice_dji_hall'),
+    'rec_voice_dji_escalera': rec('rec_voice_dji_escalera'),
+  };
+  final roomNames = rooms.keys.toList();
+  // The room has clear pauses; the hall and the staircase fill them.
+  final pauseGuide = rooms['rec_voice_dji_cuarto_eq']!;
+  for (final (k, aName) in roomNames.indexed) {
+    final bName = roomNames[(k + 1) % roomNames.length];
+    crossCuts(
+      aName: aName,
+      aWav: rooms[aName]!,
+      bName: bName,
+      bWav: rooms[bName]!,
+      correct: 'room',
+      limit: 2,
+      guide: pauseGuide,
+    );
+    crossCuts(
+      aName: aName,
+      aWav: rooms[aName]!,
+      bName: aName,
+      bWav: rooms[aName]!,
+      correct: 'same',
+      limit: 1,
+      explain: 'same_room',
+      guide: pauseGuide,
+    );
   }
 
   // ── Catalog ──────────────────────────────────────────────────────────
@@ -1156,11 +1300,17 @@ List<Float64List> faded(List<Float64List> channels, double seconds) {
 /// at the target loudness: an ambience can hide a loud hit (a car, a
 /// thunder). Moves the start 2 s at a time until one fits; null if none
 /// does (no limiter: it would change the sound).
-List<Float64List>? safeClip(Wav wav, double start, double seconds) {
+List<Float64List>? safeClip(
+  Wav wav,
+  double start,
+  double seconds, {
+  List<(double, double)> avoid = const [],
+}) {
   final total = wav.channels[0].length / rate;
   for (var attempt = 0; attempt < 20; attempt++) {
     var s = start + 2.0 * attempt;
     if (s + seconds > total) s = max(0, s - (total - seconds));
+    if (avoid.any((r) => s < r.$2 && s + seconds > r.$1)) continue;
     final candidate = faded(cut(wav, s, seconds), 0.3);
     final gain = pow(10, (targetLufs - lufs(candidate, rate)) / 20);
     var peak = 0.0;

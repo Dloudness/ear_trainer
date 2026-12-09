@@ -46,6 +46,11 @@ import 'generate_sound_design.dart'
 /// to its level under the voice, or just above what masks it in its critical
 /// band (in the quiet moments) when the bed would hide it.
 ///
+/// From Intermedio on there is also a real problem as it was recorded: the
+/// shirt rubbing the lavalier (rec_voice_dji_roce, 9 Dec 2026). In every level,
+/// noises of the house: a fridge, a washer and a lamp buzz (the fridge and
+/// the lamp from commercial libraries: only under a voice, never alone).
+///
 /// The condenser narration has a faint real whine at about 6.5 kHz that
 /// slipped in while recording: it is notched out of every exercise, except
 /// the ones where it is the answer.
@@ -119,6 +124,16 @@ void main() {
     for (final (k, p) in phrases(rec('rec_voice_dji_close')).indexed)
       ('dji_close_${k + 1}', p),
   ];
+  // The professor reading with the shirt rubbing the lavalier (9 Dec 2026),
+  // as recorded. Loudest rub first: by the level of its pauses against the
+  // voice.
+  final rub = [
+    for (final (k, p) in phrases(rec('rec_voice_dji_roce')).indexed)
+      ('dji_roce_${k + 1}', p, pauseLevel(p[0]) - lufs(p, rate)),
+  ]..sort((a, b) => b.$3.compareTo(a.$3));
+  stdout.writeln(
+    'Roce:${[for (final r in rub) '${r.$1} ${r.$3.toStringAsFixed(1)} dB'].join(', ')}',
+  );
 
   // A round of voices per group, so the same phrase does not come twice in
   // a row.
@@ -171,6 +186,13 @@ void main() {
 
   final extractor = rec('rec_roomtone_extractor_1m');
   final windMic = rec('rec_wind_mic');
+  // Real noises of the house (9 Dec 2026). The fridge and the lamp come
+  // from commercial libraries: only under a voice, never alone (see
+  // audio_masters/recordings/lib_LEEME.txt). The washer from its spin, the
+  // lamp from where its buzz is steady.
+  final fridge = rec('lib_nevera');
+  final washer = Wav(rate, cut(rec('rec_ruido_lavadora'), 4.5, 21.5));
+  final lamp = Wav(rate, looped(cut(rec('lib_zumbido_lampara'), 7.4, 8.0), 30));
   double between(double low, double high) =>
       low + _rng.nextDouble() * (high - low);
 
@@ -192,6 +214,9 @@ void main() {
     'interference': {1: (15, 17), 2: (28, 30), 3: (35, 37)},
     'vent': {1: (12, 14), 2: (22, 25), 3: (30, 32)},
     'wind': {1: (9, 11), 2: (17, 20), 3: (25, 27)},
+    'fridge': {1: (10, 12), 2: (20, 23), 3: (28, 30)},
+    'washer': {1: (12, 14), 2: (22, 25), 3: (30, 32)},
+    'lamp': {1: (14, 16), 2: (25, 27), 3: (32, 34)},
   };
   // Where the bed sits against the voice: right, too loud, too quiet.
   const right = {1: -15.0, 2: -15.0, 3: -15.0};
@@ -270,6 +295,22 @@ void main() {
     ('vent', 'vent', Bed.none),
     ('wind', 'wind', Bed.none),
   ];
+  // The real rub, as recorded: not loud enough for a phone speaker, so
+  // from Intermedio on. Intermedio takes the phrases where it shows most.
+  const rubStrong = <Job>[
+    ('clothes', 'rub_0', Bed.none),
+    ('clothes', 'rub_1', Bed.none),
+  ];
+  const rubSoft = <Job>[
+    ('clothes', 'rub_2', Bed.none),
+    ('clothes', 'rub_3', Bed.none),
+  ];
+  // Noises of the house, in every level.
+  const house = <Job>[
+    ('appliance', 'fridge', Bed.none),
+    ('appliance', 'washer', Bed.none),
+    ('lamp', 'lamp', Bed.none),
+  ];
   const jobs = <int, List<Job>>{
     1: [
       ('hum_low', 'hum_buzz', Bed.none),
@@ -279,6 +320,7 @@ void main() {
       ('whine_high', 'whine_4700', Bed.music),
       ('whine_high', 'whine_3000', Bed.rain),
       ...slipped,
+      ...house,
       ...voiceProblems,
       ...balance,
     ],
@@ -290,6 +332,8 @@ void main() {
       ('whine_high', 'whine_3000', Bed.music),
       ('whine_high', 'whine_4700', Bed.cafe),
       ...slipped,
+      ...house,
+      ...rubStrong,
       ...voiceProblems,
       ...balance,
     ],
@@ -307,6 +351,8 @@ void main() {
       ('whine_6500', 'real_2', Bed.none),
       ('whine_6500', 'real_3', Bed.none),
       ...slipped,
+      ...house,
+      ...rubSoft,
       ...voiceProblems,
       ...balance,
     ],
@@ -344,7 +390,12 @@ void main() {
   for (final MapEntry(key: level, value: list) in jobs.entries) {
     for (final (kind, variant, bed) in list) {
       final real = variant.startsWith('real_');
-      var (voiceName, voice) = voiceFor(kind, bed);
+      var (voiceName, voice) = variant.startsWith('rub_')
+          ? () {
+              final r = rub[int.parse(variant.substring(4))];
+              return (r.$1, r.$2);
+            }()
+          : voiceFor(kind, bed);
       if (real) {
         // Phrases 2, 3 and 4 (in the first one the whine barely stands
         // out), with that narrow band raised 8 dB so it is the one thing
@@ -434,7 +485,13 @@ void main() {
         final sound = switch (variant) {
           'interference' => computerNoise(length, seed: 3 + level),
           _ => () {
-            final wav = variant == 'vent' ? extractor : windMic;
+            final wav = switch (variant) {
+              'vent' => extractor,
+              'fridge' => fridge,
+              'washer' => washer,
+              'lamp' => lamp,
+              _ => windMic,
+            };
             final room = max(0.0, (wav.channels[0].length - length) / rate);
             return cut(wav, _rng.nextDouble() * room, length / rate);
           }(),
@@ -542,6 +599,16 @@ const twins = {
 };
 
 List<String> optionsFor(String kind, int level, Bed bed) {
+  // The rub is taken for wind (a burst on the microphone) and for
+  // interference (crackles).
+  if (kind == 'clothes') {
+    return const ['clothes', 'wind', 'interference', 'fine'];
+  }
+  // A fridge or a washer is taken for the extractor (another motor) and for
+  // an electric hum; the lamp, for a hum and for interference.
+  final hum = level == 3 ? 'hum_60' : 'hum_low';
+  if (kind == 'appliance') return ['appliance', 'vent', hum, 'fine'];
+  if (kind == 'lamp') return ['lamp', hum, 'interference', 'fine'];
   final tones = level == 3
       ? const ['hum_60', 'hum_400', 'whine_3000', 'whine_6500']
       : const ['hum_low', 'whine_high'];
@@ -609,6 +676,9 @@ String labelOf(String id, Bed bed) => switch (id) {
   'interference' => 'Se coló interferencia de un equipo: alejar los cables',
   'vent' => 'Se coló un extractor: apagarlo y regrabar',
   'wind' => 'El viento golpea el micrófono: ponerle protector',
+  'clothes' => 'La ropa roza el micrófono de solapa: volver a fijarlo',
+  'appliance' => 'Se coló una nevera o una lavadora: apagarla y regrabar',
+  'lamp' => 'Se coló el zumbido de una lámpara: apagarla o cambiarla',
   'boomy' => 'La voz retumba: quitarle graves',
   'dull' => 'La voz está apagada: devolverle agudos',
   'distorted' => 'La voz está saturada: regrabar con menos ganancia',
@@ -654,6 +724,14 @@ String explain(String kind, String variant, int level, Bed bed, double? bedDb) {
       'Se coló un extractor: un soplido parejo con el tono del motor, que sigue en las pausas. Como ocupa muchas frecuencias, quitarlo después daña la voz: lo mejor es apagarlo y regrabar.',
     'wind' =>
       'El viento golpea el micrófono: ráfagas graves e irregulares que aparecen incluso en medio de una palabra. Se evita con un protector peludo. Una voz que retumba también suena grave, pero sin ráfagas y solo mientras la persona habla.',
+    'appliance' when variant == 'fridge' =>
+      'Se coló una nevera: un zumbido grave y parejo, con el ruido del motor, que sigue sonando en las pausas. Un extractor sopla más aire; un zumbido eléctrico es un tono puro, sin ese ruido. Hay que apagarla mientras se graba (y acordarse de volver a encenderla).',
+    'appliance' =>
+      'Se coló una lavadora centrifugando: un rugido grave y ancho que gira y no se detiene en las pausas. Un extractor es más parejo y soplado. Como ocupa muchas frecuencias, quitarlo después daña la voz: hay que apagarla y regrabar.',
+    'lamp' =>
+      'Se coló el zumbido de una lámpara: un sonido metálico y áspero, con su fuerza en los medios (cerca de 1,3 kHz), que no sigue a la voz. Lo hacen las bombillas, los dimmers y los balastos. El de la red eléctrica (60 Hz) es mucho más grave; la interferencia de un equipo trae chasquidos y ráfagas. Se apaga o se cambia la lámpara.',
+    'clothes' =>
+      'La ropa roza el micrófono de solapa: un frote áspero e irregular que aparece cuando la persona se mueve, también en las pausas. Este es real: se grabó así. En la edición casi no se puede quitar porque se mezcla con la voz; se evita fijando el micrófono con cinta o un soporte, lejos de la tela. El viento golpea con ráfagas graves; la interferencia trae chasquidos eléctricos.',
     'boomy' =>
       'A la voz le sobran graves (${level == 1 ? 'cerca de 200 Hz' : 'entre 110 y 150 Hz'}): cada sílaba retumba, como con el micrófono muy pegado a la boca. Los agudos siguen ahí, así que no está apagada. En las pausas el exceso desaparece: por eso no es un zumbido.',
     'dull' =>
@@ -689,6 +767,44 @@ double quietBandLevel(Float64List x, double f, double share) {
       }(),
   ]..sort();
   return levels[(levels.length * share).floor()];
+}
+
+/// [channels] repeated with 0.3 s crossfades until it lasts [seconds].
+List<Float64List> looped(List<Float64List> channels, double seconds) {
+  final x = (0.3 * rate).round();
+  final n = (seconds * rate).round();
+  return [
+    for (final c in channels)
+      () {
+        final out = Float64List(n);
+        var pos = 0;
+        while (pos < n) {
+          for (var i = 0; i < c.length && pos + i < n; i++) {
+            final fadeIn = pos > 0 && i < x ? i / x : 1.0;
+            final fadeOut = i >= c.length - x ? (c.length - i) / x : 1.0;
+            out[pos + i] += c[i] * (pos > 0 ? fadeIn : 1.0) * fadeOut;
+          }
+          pos += c.length - x;
+        }
+        return out;
+      }(),
+  ];
+}
+
+/// Level (dB RMS) of [x] in its pauses: its quietest 10 % of 40 ms frames.
+double pauseLevel(Float64List x) {
+  final frame = (0.04 * rate).round();
+  final levels = <double>[
+    for (var i = 0; i + frame <= x.length; i += frame)
+      () {
+        var e = 0.0;
+        for (var j = i; j < i + frame; j++) {
+          e += x[j] * x[j];
+        }
+        return 10 * log(e / frame + 1e-20) / ln10;
+      }(),
+  ]..sort();
+  return levels[(levels.length * 0.1).floor()];
 }
 
 /// RBJ band-pass, 0 dB at [f].

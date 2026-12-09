@@ -68,11 +68,11 @@ void main() {
       for (final drill in SoundDesignDrill.values)
         drill: all.where((e) => e.tags['drill'] == drill.name).toList(),
     };
-    expect(byDrill[SoundDesignDrill.ambience], hasLength(24));
-    expect(byDrill[SoundDesignDrill.take], hasLength(107));
+    expect(byDrill[SoundDesignDrill.ambience], hasLength(36));
+    expect(byDrill[SoundDesignDrill.take], hasLength(120));
     expect(byDrill[SoundDesignDrill.distance], hasLength(31));
     expect(byDrill[SoundDesignDrill.compression], hasLength(44));
-    expect(byDrill[SoundDesignDrill.continuity], hasLength(22));
+    expect(byDrill[SoundDesignDrill.continuity], hasLength(31));
     for (final exercise in all) {
       expect(exercise.id, startsWith('SD_'));
       expect(exercise.access, isIn(['free', 'premium']), reason: exercise.id);
@@ -94,11 +94,11 @@ void main() {
         expect(exercise.tags['level'], '1', reason: exercise.id);
       }
     }
-    // Free: 10 ambiences, Básico of Cerca o lejos, a provisional part of
+    // Free: 13 ambiences, Básico of Cerca o lejos, a provisional part of
     // compression and the cut, and a pair of takes to try.
     int free(SoundDesignDrill d) =>
         byDrill[d]!.where((e) => e.access == 'free').length;
-    expect(free(SoundDesignDrill.ambience), 10);
+    expect(free(SoundDesignDrill.ambience), 13);
     expect(free(SoundDesignDrill.distance), 16);
     expect(
       byDrill[SoundDesignDrill.distance]!
@@ -108,7 +108,7 @@ void main() {
     );
     expect(free(SoundDesignDrill.take), 2);
     expect(free(SoundDesignDrill.compression), 10);
-    expect(free(SoundDesignDrill.continuity), 8);
+    expect(free(SoundDesignDrill.continuity), 10);
     expect(
       byDrill[SoundDesignDrill.ambience]!.map((e) => e.tags['material']),
       isNot(contains('ambient_field_cold_rain_01')),
@@ -137,17 +137,31 @@ void main() {
       compression.map((e) => e.tags['material']!.split('_')[1]).toSet(),
       containsAll(['piano', 'guitar', 'ticktock']),
     );
-    // The cut: four kinds of answer, among them a change of microphone.
+    // The cut: five kinds of answer, among them a change of microphone
+    // and of room.
     final cuts = byDrill[SoundDesignDrill.continuity]!;
     for (final exercise in cuts) {
-      expect(exercise.options.map((o) => o.id), [
-        'same',
-        'level',
-        'other',
-        'mic',
-      ]);
+      final ids = exercise.options.map((o) => o.id).toList();
+      // Four answers on screen: the last one is mic or room, in turns.
+      expect(ids.take(3), ['same', 'level', 'other'], reason: exercise.id);
+      expect(ids.last, isIn(['mic', 'room']), reason: exercise.id);
+      expect(ids, hasLength(4), reason: exercise.id);
     }
     expect(cuts.where((e) => e.correct == 'mic'), isNotEmpty);
+    expect(cuts.where((e) => e.correct == 'room'), hasLength(6));
+    // The real rub of clothes, from Intermedio on.
+    final rub = byDrill[SoundDesignDrill.take]!.where(
+      (e) => e.correct == 'clothes',
+    );
+    expect(rub.map((e) => e.tags['level']), ['2', '2', '3', '3']);
+    // Noises of the house in every level, always under a voice.
+    for (final id in ['appliance', 'lamp']) {
+      final list = byDrill[SoundDesignDrill.take]!.where(
+        (e) => e.correct == id,
+      );
+      expect(list.map((e) => e.tags['level']).toSet(), {'1', '2', '3'});
+      expect(list.every((e) => e.tags['material'] != null), isTrue);
+    }
     // The compression reference exists and has its cues.
     final reference =
         jsonDecode(
@@ -216,7 +230,7 @@ void main() {
     MockSession.hasPremium = false;
     // Without Premium: the free part opens, the Premium-only practices are
     // locked and the rest say there is more in Premium.
-    expect(SoundDesignPractice.of(SoundDesignDrill.ambience), hasLength(10));
+    expect(SoundDesignPractice.of(SoundDesignDrill.ambience), hasLength(13));
     expect(SoundDesignPractice.of(SoundDesignDrill.take), hasLength(2));
     expect(SoundDesignPractice.isLocked(SoundDesignDrill.ambience), isFalse);
     expect(SoundDesignPractice.hasMoreInPremium(SoundDesignDrill.take), isTrue);

@@ -1,8 +1,34 @@
 # Ear Trainer: estado del proyecto
 
-**Última sesión:** 7 de diciembre de 2026, en el computador de la casa (ffmpeg instalado en los dos computadores).
+**Última sesión:** 9 de diciembre de 2026, en el computador de la casa (ffmpeg instalado en los dos computadores).
 
 ## >>> PARA ARRANCAR LA PRÓXIMA VEZ <<<
+
+**Sesión del 9 de diciembre (estudio y casa): grabaciones nuevas y plan contra la repetición.**
+
+- **Grabado y ya en la app** (estudio): ambientes de parque, obra y río; voz con DJI en cuarto, hall y escalera; roce de ropa; lavadora. Nevera y zumbido de lámpara salen de librerías comerciales (`audio_masters/recordings/lib_*`, fuera de git: ver `lib_LEEME.txt`; para rehacer "¿Qué ajustarías en esta toma?" en otro computador hay que copiarlos a mano). Diseño sonoro quedó en 262 ejercicios.
+- **Auditoría en la casa:** todos los audios del catálogo existen, `flutter analyze` sin problemas, 44 pruebas bien, y la web ya tiene los ejercicios nuevos.
+- **El problema que vio el dueño:** salen 4 ejercicios seguidos con la misma voz y la app parece tener poco contenido. Hay muchos ejercicios, pero salen de pocas grabaciones:
+
+| Práctica | Grabación que más pesa | Proporción |
+|---|---|---|
+| ¿Se nota el corte? | Narración de Diego (31 s, un solo texto) | 87 % |
+| ¿Cerca o lejos? | Narración de Diego | 81 % |
+| ¿Qué ajustarías en esta toma? | Narración de Diego (el resto, la narración corta de 8 s) | 61 % |
+| ¿Natural o comprimida? | Narración de Diego | 59 % |
+| Filtros y Shelves (116) | Salsa y `music_attention_competing_01` | 50 % cada una |
+| Resonancias y Problemas | `voice_narration_01` y `guitar_acoustic_01` | 50 % cada una |
+| ¿Qué ambiente es? | 11 grabaciones, máximo 4 ejercicios cada una | Bien |
+
+- **Decisión del dueño (9 dic):** entre dos apariciones de la misma voz o canción deben pasar al menos 3 o 4 ejercicios con otros sonidos; el mismo criterio (por ejemplo, pasa altos exagerado) se repite con otra voz u otra canción. Meta: ninguna grabación por encima del 20-25 % de una práctica, o sea unas 6 voces y unas 10 canciones. **La regla en la app (que el selector no repita la misma grabación en 4 ejercicios) se hace DESPUÉS de grabar**, junto con rehacer los ejercicios repartidos entre todas las fuentes (no hacer más ejercicios, repartirlos).
+- **Pendiente por grabar** (detalle completo, textos y nombres de archivo en `docs/LISTA_DE_GRABACION.html`; versión publicada: https://claude.ai/artifact/FZ4dmf4yGx67rWmFZLK45j):
+  1. **Música para ecualización (lo primero, no depende de nadie):** 8 canciones de los proyectos del dueño, antes del máster y sin limitador, 20-30 s del coro, sin fades, en WAV: salsa, urbano, rock o pop, electrónica, balada, música colombiana, jazz o bossa, hip hop. Si existe, también la versión masterizada del mismo tramo.
+  2. **Voces: cuatro personas** (dos mujeres, un hombre grave o mayor, una persona joven), cada una con autorización firmada. Por persona: A) condensador a 20 cm y DJI en solapa a la vez, tres textos; B) DJI fijo a 5 cm, 30 cm y 1 m; C) DJI en sala con eco más 30 s de fondo. Hay 8 textos en la lista y cada persona lee los suyos.
+  3. **Instrumentos solos** (stems sirven): piano, bajo, voz cantada, guitarra eléctrica, batería, percusión, otra acústica.
+  4. **Música para imagen** debajo de la voz: tensión, emoción, acción y pódcast (hoy son 4 piezas de cuerdas parecidas).
+  5. Menos urgente: objetos a distancias, baño o cocina con baldosa, versión cruda de hall y escalera (vienen ecualizadas), nevera y lámpara propias, ventilador, computador, tráfico, y los ambientes que faltan.
+- **Autorización de voz:** el dueño la ve como lo más difícil. Quien presta la voz debe firmar: uso en la app, web y publicidad; que se puede editar y procesar; cesión de derechos patrimoniales; pago o gratuidad; tratamiento de datos personales; padres si es menor. Pendiente: que Claude redacte el modelo y un abogado lo revise una vez. Las autorizaciones firmadas se guardan fuera del repositorio (es público).
+- **Las casillas de la lista** se guardan solo en el navegador donde se marcan. Lo ya grabado se marca en el archivo mismo (cuarto campo "hecho"): al grabar algo, avisarle a Claude para actualizar la lista y volver a publicarla.
 
 **Sesión del 7 de diciembre (casa): ajustes tras usar la app.**
 
@@ -16,7 +42,7 @@
 - **Falta:**
   - Acordes con novena y treceava (Premium): todavía no hay audios.
   - Que el dueño escuche los tres niveles de la práctica unida.
-  - Grabar el material de `docs/LISTA_DE_GRABACION.html` y ponerlo en `audio_masters/recordings/nuevas`.
+  - Grabar el material de `docs/LISTA_DE_GRABACION.html` y ponerlo en `audio_masters/recordings` (ver la sesión del 9 de diciembre).
   - Con ese material: ampliar ambientes, cerca o lejos, compresión, corte y ecualización, y decidir qué queda gratis en "¿Natural o comprimida?" y "¿Se nota el corte?" (hoy es provisional).
 
 **Sesión del 4 de diciembre (estudio): niveles de "¿Qué le pasa a esta toma?".**

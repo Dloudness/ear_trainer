@@ -56,6 +56,14 @@ const voice = Material(
   10,
   'la voz',
 );
+
+/// A second person (30 Dec 2026): takes turns with [voice].
+const woman = Material(
+  'voz_mujer1',
+  'audio_masters/recordings/voz_mujer1_dji_10cm.wav',
+  10,
+  'la voz',
+);
 const guitar = Material(
   'guitar',
   'audio_masters/source/guitar_acoustic_01.wav',
@@ -284,8 +292,9 @@ void main() {
     return set.sublist(start, start + 4);
   }
 
-  for (final m in [voice, guitar]) {
-    final src = m.id.toUpperCase();
+  for (final base in [voice, guitar]) {
+    final src = base.id.toUpperCase();
+    var turn = 0;
     Map<String, dynamic> res(
       int level,
       String drill,
@@ -296,6 +305,9 @@ void main() {
       String explanation,
     ) {
       final move = Move('bell', freq, 12, 8);
+      // The two voices share the exercises. Under 200 Hz a woman's voice has
+      // little to resonate: those stay with the other one.
+      final m = base == voice && freq >= 200 && (turn++).isEven ? woman : base;
       return exercise(
         id: 'EQ_RES_L${level}_${freq}_$src',
         source: 'resonance',
@@ -335,7 +347,7 @@ void main() {
             ('agudos', 'Agudos'),
           ],
           zone,
-          'La resonancia está en ${hz(freq)}, en los $zone de ${m.label}: un pico angosto '
+          'La resonancia está en ${hz(freq)}, en los $zone de ${base.label}: un pico angosto '
               'de +12 dB que hace sonar esa nota por encima del resto.',
         ),
       );
@@ -467,12 +479,16 @@ void main() {
         ..shuffle(rng);
       final four = [p, ...distractors.take(3)]..shuffle(rng);
       for (final (level, choices) in [(1, pair), (2, four)]) {
+        // Each problem is heard with both voices, one per level.
+        final spoken = m == voice && (list.indexOf(p) + level).isEven
+            ? woman
+            : m;
         exercises.add(
           exercise(
             id: 'EQ_PROB_L${level}_${p.id.toUpperCase()}_$src',
             source: 'problem',
             dir: 'eq_problems',
-            material: m,
+            material: spoken,
             move: p.move,
             level: level,
             drill: 'problem',
@@ -496,12 +512,16 @@ void main() {
     for (final freq in freqs) {
       for (final gain in [6.0, 9.0]) {
         final move = Move('bell', freq, gain, 1.4);
+        final spoken =
+            m == voice && (freqs.indexOf(freq) + (gain > 6 ? 1 : 0)).isEven
+            ? woman
+            : m;
         exercises.add(
           exercise(
             id: 'EQ_PROB_L3_${freq}_P${gain.round()}_$src',
             source: 'problem',
             dir: 'eq_problems',
-            material: m,
+            material: spoken,
             move: move,
             level: 3,
             drill: 'frequency',

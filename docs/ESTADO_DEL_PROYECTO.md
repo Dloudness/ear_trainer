@@ -1,8 +1,16 @@
 # Ear Trainer: estado del proyecto
 
-**Última sesión:** 9 de diciembre de 2026, en el computador de la casa (ffmpeg instalado en los dos computadores).
+**Última sesión:** 30 de diciembre de 2026, en el estudio (ffmpeg instalado en los dos computadores).
 
 ## >>> PARA ARRANCAR LA PRÓXIMA VEZ <<<
+
+**Sesión del 30 de diciembre (estudio): primera voz de mujer y regla contra la repetición.**
+
+- **Voz de mujer 1** (DJI, ecualizada por el dueño, autorización firmada según el dueño): `voz_mujer1_dji_10cm`, `_hall` y `_escalera` en `audio_masters/recordings`. Sin ecualizar, con ganancia fija: `_10cm_noeq` y `_50cm_noeq`. La de 10 cm ecualizada trae además una compresión leve (medida), así que "¿Natural o comprimida?" y "¿Cerca o lejos?" usan las `_noeq`. La de 20 cm y las salas sin EQ están solo en `E:/ear_trainer_grabaciones/recordings` del estudio.
+- **Reparto, sin aumentar ejercicios (1.722):** la toma se turna entre tres personas; la mitad de los cambios de sala, y la mitad de la voz en Resonancias y Problemas, son con ella; en "¿Natural o comprimida?" reemplaza la voz a 30 cm; en "¿Cerca o lejos?" Básico, 6 ejercicios propios (10 cm o medio metro).
+- **Regla en la app** (`NoRepeatPicker`): elige primero la voz o canción que lleva más tiempo sin sonar, en todas las prácticas. Con tres voces todavía no se logran 4 ejercicios de separación.
+- **Nombres de audio de Diseño sonoro:** ahora salen del contenido del audio. Si el sonido cambia, cambia el nombre, y el navegador no toca el viejo con la respuesta nueva.
+- **Falta:** que el dueño escuche los cortes nuevos y la distancia; publicar en la web. El texto que lee está en `audio_masters/recordings/voz_mujer1.txt`.
 
 **Sesión del 9 de diciembre (estudio y casa): grabaciones nuevas y plan contra la repetición.**
 

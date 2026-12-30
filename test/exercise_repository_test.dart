@@ -239,6 +239,43 @@ void main() {
     MockSession.hasPremium = false;
   });
 
+  test('variety: no voice gives an answer away, none comes twice in a row', () {
+    MockSession.hasPremium = true;
+    final takes = ExerciseRepository.instance
+        .byModule(SoundDesignPractice.module)
+        .where((e) => e.tags['drill'] == 'take');
+    // Each noise of a take is heard with more than one voice.
+    for (final id in ['vent', 'wind', 'lamp', 'appliance', 'interference']) {
+      final voices = {
+        for (final e in takes.where((e) => e.correct == id))
+          NoRepeatPicker.sourcesOf(
+            e,
+          ).firstWhere((source) => source.startsWith('voz_')),
+      };
+      expect(voices.length, greaterThan(1), reason: id);
+    }
+    // Voices rest: at the start of a round, never the same one in a row.
+    for (var seed = 0; seed < 20; seed++) {
+      NoRepeatPicker.reset();
+      final random = Random(seed);
+      String? last;
+      for (var i = 0; i < 12; i++) {
+        final e = SoundDesignPractice.pick(
+          SoundDesignDrill.take,
+          level: 1,
+          random: random,
+        )!;
+        final voice = NoRepeatPicker.sourcesOf(
+          e,
+        ).firstWhere((source) => source.startsWith('voz_'));
+        expect(voice, isNot(last), reason: 'seed $seed, $i: ${e.id}');
+        last = voice;
+      }
+    }
+    NoRepeatPicker.reset();
+    MockSession.hasPremium = false;
+  });
+
   test(
     'a phone speaker skips the deep lows, headphones get everything',
     () async {

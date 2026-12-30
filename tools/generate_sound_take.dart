@@ -6,11 +6,13 @@ import 'dart:typed_data';
 import 'generate_filters.dart' show Wav, lufs, runSection, writeWav24;
 import 'generate_sound_design.dart'
     show
+        audioHash,
         computerNoise,
         copy,
         cut,
         faded,
         hardClip,
+        hex6,
         highShelf,
         hum,
         levelFor,
@@ -124,6 +126,11 @@ void main() {
     for (final (k, p) in phrases(rec('rec_voice_dji_close')).indexed)
       ('dji_close_${k + 1}', p),
   ];
+  // A second person, close to the DJI (30 Dec 2026).
+  final woman = <(String, List<Float64List>)>[
+    for (final (k, p) in phrases(rec('voz_mujer1_dji_10cm')).indexed)
+      ('voz_mujer1_${k + 1}', p),
+  ];
   // The professor reading with the shirt rubbing the lavalier (9 Dec 2026),
   // as recorded. Loudest rub first: by the level of its pauses against the
   // voice.
@@ -138,7 +145,7 @@ void main() {
   // A round of voices per group, so the same phrase does not come twice in
   // a row.
   final turns = <String, int>{};
-  (String, List<Float64List>) voiceFor(String kind, Bed bed) {
+  (String, List<Float64List>) voiceFor(String kind, Bed bed, int level) {
     // Nothing to fix and nothing under it: only the truly clean take. The
     // tones too, so there is a single one to hear.
     final tonal = kind.startsWith('hum') || kind.startsWith('whine');
@@ -147,15 +154,19 @@ void main() {
         : (
             'all',
             [
-              for (var i = 0; i < 5; i++) ...[
+              // Three people in turns; the professor alternates microphones.
+              for (var i = 0; i < 30; i++) ...[
                 clean[i % clean.length],
-                condenser[i % condenser.length],
-                dji[i % dji.length],
+                woman[i % woman.length],
+                i.isEven
+                    ? condenser[i ~/ 2 % condenser.length]
+                    : dji[i ~/ 2 % dji.length],
               ],
             ],
           );
     final turn = turns.update(group.$1, (t) => t + 1, ifAbsent: () => 0);
-    return group.$2[turn % group.$2.length];
+    // The turn moves with the level, so a noise is never tied to one voice.
+    return group.$2[(turn + level) % group.$2.length];
   }
 
   // ── Beds ───────────────────────────────────────────────────────────────
@@ -378,11 +389,13 @@ void main() {
       stderr.writeln('Un audio supera -1 dBFS ($peakDb).');
       exit(1);
     }
-    String name;
-    do {
-      name =
-          'sd_take_${_rng.nextInt(1 << 24).toRadixString(16).padLeft(6, '0')}';
-    } while (!names.add(name));
+    // Drawn and not used: see write in generate_sound_design.dart.
+    _rng.nextInt(1 << 24);
+    var hash = audioHash(channels);
+    while (!names.add('sd_take_${hex6(hash)}')) {
+      hash++;
+    }
+    final name = 'sd_take_${hex6(hash)}';
     writeWav24('$mastersDir/$name.wav', channels, rate);
     return '$assetsDir/$name.m4a';
   }
@@ -395,7 +408,7 @@ void main() {
               final r = rub[int.parse(variant.substring(4))];
               return (r.$1, r.$2);
             }()
-          : voiceFor(kind, bed);
+          : voiceFor(kind, bed, level);
       if (real) {
         // Phrases 2, 3 and 4 (in the first one the whine barely stands
         // out), with that narrow band raised 8 dB so it is the one thing

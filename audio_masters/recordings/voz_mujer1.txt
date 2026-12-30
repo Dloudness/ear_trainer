@@ -1,0 +1,17 @@
+Voz de mujer 1. Micrófono: DJI. Autorización firmada (según el dueño, 30 dic 2026).
+voz_mujer1_dji_10cm: en una habitación, a una palma del micrófono. Ecualizada y con una compresión leve.
+voz_mujer1_dji_10cm_noeq y voz_mujer1_dji_50cm_noeq: como se grabaron, con la misma ganancia.
+voz_mujer1_dji_hall y voz_mujer1_dji_escalera: ecualizadas.
+En todas se lee el mismo texto. Entre corchetes, dónde empieza cada frase en la toma de 10 cm (segundos, por sus pausas):
+
+[0,3] Cada tarde, antes de que el cielo se volviera morado,
+[4,0] Tomás encendía la última lámpara del puente.
+[7,5] No era la más brillante ni la más alta,
+[10,5] pero sí la única que miraba directo hacia el río.
+[14,4] Durante años, los vecinos pensaron que era costumbre de viejo;
+[19,0] nadie recordaba por qué empezó.
+[21,9] Hasta que una noche de lluvia cerrada,
+[24,7] una barca sin luces perdió el rumbo y se guio por aquel temblor amarillo.
+[30,1] Al día siguiente,
+[31,7] alguien dejó una taza de café caliente en la baranda.
+[35,8] Desde entonces, el puente nunca volvió a apagarse del todo.

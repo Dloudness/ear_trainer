@@ -120,9 +120,51 @@ class LevelLadder {
 abstract final class NoRepeatPicker {
   static final _seen = <String, Set<String>>{};
 
+  /// Voices, songs and places of the latest exercises, newest first, across
+  /// every practice.
+  static final _recent = <Set<String>>[];
+
+  /// Exercises that should pass before the same recording comes back.
+  static const sourceGap = 4;
+
+  /// Who or what sounds in [exercise]: every take of one person is the same
+  /// source, whatever the microphone or the phrase.
+  @visibleForTesting
+  static Set<String> sourcesOf(Exercise exercise) => {
+    for (final part in (exercise.tags['material'] ?? '').split('+'))
+      if (part.isNotEmpty) _source(part),
+  };
+
+  static String _source(String material) {
+    if (material.startsWith('voz_')) {
+      return material.split('_').take(2).join('_');
+    }
+    if (material.startsWith(RegExp('condenser|dji_|rec_voice_'))) {
+      return 'voz_diego';
+    }
+    if (material.startsWith(RegExp(r'narration|voice_narration|voice$'))) {
+      return 'voz_narracion';
+    }
+    return material.replaceFirst(RegExp(r'(_near|_far|_close)?(_\d+)?$'), '');
+  }
+
+  /// How soon the sources of [exercise] would come back: 0 when none was
+  /// heard in the last [sourceGap] exercises.
+  static int _staleness(Exercise exercise) {
+    var sum = 0;
+    for (final source in sourcesOf(exercise)) {
+      final age = _recent.indexWhere((heard) => heard.contains(source));
+      if (age >= 0) sum += 1 << (sourceGap - age);
+    }
+    return sum;
+  }
+
   /// Forgets what came out, so the next picks start a fresh round.
   @visibleForTesting
-  static void reset() => _seen.clear();
+  static void reset() {
+    _seen.clear();
+    _recent.clear();
+  }
 
   static Exercise? pick(
     String key,
@@ -149,8 +191,14 @@ abstract final class NoRepeatPicker {
       ];
       if (fresh.isEmpty) fresh = list;
     }
-    final picked = fresh[rng.nextInt(fresh.length)];
+    // Among those, the ones whose voice or song has rested the longest.
+    final cost = {for (final e in fresh) e: _staleness(e)};
+    final least = cost.values.reduce(min);
+    final rested = fresh.where((e) => cost[e] == least).toList();
+    final picked = rested[rng.nextInt(rested.length)];
     seen.add(picked.id);
+    _recent.insert(0, sourcesOf(picked));
+    if (_recent.length > sourceGap) _recent.removeLast();
     return picked;
   }
 }

@@ -209,6 +209,7 @@ void main() {
     List<Float64List> channels, {
     String? key,
     double target = targetLufs,
+    bool draw = true,
   }) {
     final known = key == null ? null : written[key];
     if (known != null) return known;
@@ -220,11 +221,14 @@ void main() {
         peak = max(peak, c[i].abs());
       }
     }
-    String name;
-    do {
-      name =
-          'sd_${dir}_${_rng.nextInt(1 << 24).toRadixString(16).padLeft(6, '0')}';
-    } while (!usedNames.add(name));
+    // Drawn and not used: it keeps the backgrounds that follow where they
+    // have always been.
+    if (draw) _rng.nextInt(1 << 24);
+    var hash = audioHash(channels);
+    while (!usedNames.add('sd_${dir}_${hex6(hash)}')) {
+      hash++;
+    }
+    final name = 'sd_${dir}_${hex6(hash)}';
     final peakDb = 20 * log(peak) / ln10;
     report.add('$dir/$name: pico ${peakDb.toStringAsFixed(1)} dBFS');
     if (peakDb > -1) {
@@ -281,10 +285,22 @@ void main() {
   // Voices: the old narration and the professor's condenser narration cut
   // into phrases, so the same sentence is not heard every time.
   final condenser = phrases(rec('rec_voice_condenser'));
+  // A second person (30 Dec 2026, DJI, equalized by the professor): read
+  // close to the microphone, in a hall and in a staircase.
+  final woman = phrases(rec('voz_mujer1_dji_10cm'));
+  final narration = ('voice_narration_01', copy(load(voicePath).channels));
+  // Three people in turns.
   final voices = <(String, List<Float64List>)>[
-    ('voice_narration_01', copy(load(voicePath).channels)),
-    for (final (k, p) in condenser.indexed) ('condenser_${k + 1}', p),
+    for (var k = 0; k < max(condenser.length, woman.length); k++) ...[
+      narration,
+      ('voz_mujer1_${k % woman.length + 1}', woman[k % woman.length]),
+      (
+        'condenser_${k % condenser.length + 1}',
+        condenser[k % condenser.length],
+      ),
+    ],
   ];
+  report.add('Frases de la voz de mujer: ${woman.length}');
   report.add('Frases de la narración con condensador: ${condenser.length}');
 
   // 1 · ¿Qué ambiente es? ─────────────────────────────────────────────────
@@ -364,6 +380,23 @@ void main() {
     'far':
         'El reloj está a un metro: cada tic llega más blando, con menos detalle agudo y con la sala sonando detrás. El volumen está igualado: la distancia se reconoce por el sonido, no por el nivel.',
   };
+  // The second voice: a hand away and half a metre away, with the gain
+  // fixed and no EQ (raw takes, 30 Dec 2026). Her 20 cm take is too close to
+  // the 10 cm one to ask about it, so she is only in Básico.
+  const womanDistanceLabels = {
+    'near': 'Cerca: a unos 10 cm',
+    'far': 'Lejos: a medio metro',
+  };
+  const womanExplain = {
+    'near':
+        'El micrófono está cerca, a unos 10 cm: la voz suena presente e íntima y tapa la sala. En las pausas el fondo queda muy por debajo de la voz.',
+    'far':
+        'El micrófono está a medio metro: la voz llega con más sala alrededor, y en las pausas se oyen más el fondo y la cola de las palabras. El volumen está igualado: la distancia se reconoce por el sonido, no por el nivel.',
+  };
+  final womanDistances = {
+    'near': phrases(rec('voz_mujer1_dji_10cm_noeq')),
+    'far': phrases(rec('voz_mujer1_dji_50cm_noeq')),
+  };
   // A clock is peakier than a voice: this drill sits 3 dB lower so no peak
   // reaches -1 dBFS (no limiter).
   const distanceLufs = -26.0;
@@ -386,6 +419,7 @@ void main() {
     required String path,
     required bool clock,
     required String material,
+    bool woman = false,
   }) {
     distanceIndex++;
     final ids = level == 1 ? ['near', 'far'] : ['near', 'mid', 'far'];
@@ -406,13 +440,19 @@ void main() {
           for (final id in ids)
             {
               'id': id,
-              'label': level == 1 && id == 'far'
+              'label': woman
+                  ? womanDistanceLabels[id]!
+                  : level == 1 && id == 'far'
                   ? 'Lejos: a un metro o más'
                   : distanceLabels[id]!,
             },
         ],
         correct: correct,
-        explanation: clock ? clockExplain[correct]! : voiceExplain[correct]!,
+        explanation: woman
+            ? womanExplain[correct]!
+            : clock
+            ? clockExplain[correct]!
+            : voiceExplain[correct]!,
         tip:
             'Escucha la cola de cada sonido y las pausas: cuanto más lejos, más sala y más fondo, y menos graves y detalle.',
         ordered: true,
@@ -426,6 +466,8 @@ void main() {
     for (final distance in ['near', 'mid', 'far']) {
       if (level == 1 && distance == 'mid') continue;
       for (final (k, phrase) in distanceVoices[distance]!.indexed) {
+        // Básico shares its phrases with the second voice.
+        if (level == 1 && k >= 2) break;
         distanceExercise(
           level: level,
           correct: distance,
@@ -440,6 +482,23 @@ void main() {
               'rec_voice_dji_${const {'near': 'close', 'mid': '30cm', 'far': '1m'}[distance]}_${k + 1}',
         );
       }
+    }
+  }
+  for (final distance in ['near', 'far']) {
+    for (final (k, phrase) in womanDistances[distance]!.take(3).indexed) {
+      distanceExercise(
+        level: 1,
+        correct: distance,
+        path: write(
+          'distance',
+          faded(copy(phrase), 0.05),
+          target: distanceLufs,
+          draw: false,
+        ),
+        clock: false,
+        woman: true,
+        material: 'voz_mujer1_${distance == 'near' ? '10cm' : '50cm'}_${k + 1}',
+      );
     }
   }
   for (final distance in ['near', 'far']) {
@@ -527,8 +586,9 @@ void main() {
     for (final (k, p) in condenser.indexed) ('voice', 'condenser_${k + 1}', p),
     for (final (k, p) in distanceVoices['near']!.indexed)
       ('voice', 'rec_voice_dji_close_${k + 1}', p),
-    for (final (k, p) in distanceVoices['mid']!.indexed)
-      ('voice', 'rec_voice_dji_30cm_${k + 1}', p),
+    // Her raw take: the equalized one is also slightly compressed.
+    for (final (k, p) in womanDistances['near']!.take(5).indexed)
+      ('voice', 'voz_mujer1_${k + 1}', p),
     for (var k = 1; k <= 3; k++)
       ('instrument', 'rec_piano_dyn_$k', rec('rec_piano_dyn_$k').channels),
     for (var k = 1; k <= 2; k++)
@@ -695,7 +755,8 @@ void main() {
     final String fourth;
     if (correct == 'mic' || correct == 'room') {
       fourth = correct;
-    } else if (material.startsWith('rec_voice_dji_')) {
+    } else if (material.startsWith('rec_voice_dji_') ||
+        material.startsWith('voz_mujer1_dji_')) {
       // A cut inside one room: the tempting answer is a change of room.
       fourth = 'room';
     } else {
@@ -933,9 +994,11 @@ void main() {
       bName: bName,
       bWav: rooms[bName]!,
       correct: 'room',
-      limit: 2,
+      limit: 1,
       guide: pauseGuide,
     );
+    // The hall inside one room is read by the second voice, below.
+    if (aName == 'rec_voice_dji_hall') continue;
     crossCuts(
       aName: aName,
       aWav: rooms[aName]!,
@@ -945,6 +1008,30 @@ void main() {
       limit: 1,
       explain: 'same_room',
       guide: pauseGuide,
+    );
+  }
+
+  // The same with the second voice. Her hall and her staircase ring almost
+  // alike, so every change goes to or from the close take.
+  final close = rec('voz_mujer1_dji_10cm');
+  final hall = rec('voz_mujer1_dji_hall');
+  final stairs = rec('voz_mujer1_dji_escalera');
+  for (final (aName, aWav, bName, bWav) in [
+    ('10cm', close, 'hall', hall),
+    ('hall', hall, '10cm', close),
+    ('escalera', stairs, '10cm', close),
+    ('hall', hall, 'hall', hall),
+  ]) {
+    final same = aName == bName;
+    crossCuts(
+      aName: 'voz_mujer1_dji_$aName',
+      aWav: aWav,
+      bName: 'voz_mujer1_dji_$bName',
+      bWav: bWav,
+      correct: same ? 'same' : 'room',
+      limit: 1,
+      explain: same ? 'same_room' : null,
+      guide: close,
     );
   }
 
@@ -988,7 +1075,7 @@ void main() {
 /// corte? opens ¿Cerca o lejos? Change it here and run either generator.
 const freeCompression = {
   'condenser_1',
-  'rec_voice_dji_close_2',
+  'voz_mujer1_1',
   'rec_piano_dyn_1',
   'rec_guitar_dyn_1',
   'rec_ticktock_close_1',
@@ -1016,6 +1103,21 @@ void markFreeSamples(List<Map<String, dynamic>> catalog) {
 }
 
 // ── Recordings ──────────────────────────────────────────────────────────
+
+/// 24 bits taken from the sound itself. A file whose audio changes gets a
+/// new name, so a browser that kept the old one (a week, web/.htaccess)
+/// never plays it with the new answer.
+int audioHash(List<Float64List> channels) {
+  var h = 0x811c9dc5;
+  for (final c in channels) {
+    for (final v in c) {
+      h = ((h ^ ((v * 8388607).round() & 0xffffff)) * 0x01000193) & 0xffffffff;
+    }
+  }
+  return (h ^ (h >> 24)) & 0xffffff;
+}
+
+String hex6(int value) => (value & 0xffffff).toRadixString(16).padLeft(6, '0');
 
 /// Deep copy, so processing one exercise never touches the source.
 List<Float64List> copy(List<Float64List> channels) => [

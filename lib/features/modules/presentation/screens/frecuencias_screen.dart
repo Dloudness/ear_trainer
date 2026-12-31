@@ -3,14 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../core/auth/account_prompt.dart';
-import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_motion.dart';
 import '../../../../core/widgets/glass_panel.dart';
 import '../../../../core/widgets/gradient_button.dart';
-import '../../../demo/models/demo_experience_args.dart';
-import '../../../onboarding/models/onboarding_option.dart';
 import '../../data/training_context.dart';
 import '../../models/eq_practice.dart';
 import '../../models/practice_path.dart';
@@ -18,6 +15,7 @@ import '../widgets/module_screen_layout.dart';
 import '../widgets/shaded_practice_card.dart';
 import '../widgets/training_context_dialog.dart';
 import 'eq_advanced_screen.dart';
+import 'eq_band_exercise_screen.dart';
 import 'tone_screen.dart';
 
 class FrecuenciasScreen extends StatefulWidget {
@@ -31,7 +29,7 @@ class _FrecuenciasScreenState extends State<FrecuenciasScreen> {
   static const _advancedDetail =
       'Ruido rosa, filtros, shelves, resonancias y problemas reales.';
 
-  /// Inicial: explanation, then straight into a random unlocked comparison.
+  /// Inicial: explanation, then straight into a random unlocked exercise.
   Future<void> _startInitial() async {
     if (!await ensureCanPractice(context) || !mounted) return;
     final started = await showTrainingContext(
@@ -42,20 +40,15 @@ class _FrecuenciasScreenState extends State<FrecuenciasScreen> {
     );
     if (!mounted || !started) return;
 
-    final index = EqInitialPractice.pickIndex();
-    if (index == null) {
+    final exercise = EqInitialPractice.pick();
+    if (exercise == null) {
       final registered = await promptRegister(context);
       if (registered && mounted) unawaited(_startInitial());
       return;
     }
-    await Navigator.pushNamed(
-      context,
-      AppRoutes.demo,
-      arguments: DemoExperienceArgs(
-        category: OnboardingOption.ecualizacionFrecuencias,
-        exerciseIndex: index,
-        practice: true,
-      ),
+    await _open(
+      EqBandExerciseScreen.initial(exercise: exercise),
+      '/module/frecuencias/inicial',
     );
     // Completing EQ Inicial opens Avanzado.
     if (mounted) setState(() {});
@@ -81,8 +74,7 @@ class _FrecuenciasScreenState extends State<FrecuenciasScreen> {
       children: [
         _LevelCard(
           title: 'Inicial',
-          detail:
-              'Graves, agudos y una guitarra fuera de balance, en lenguaje cotidiano.',
+          detail: 'Algo cambia a mitad del audio: ¿un corte o una resonancia?',
           onOpen: () => unawaited(_startInitial()),
         ),
         // Its first practice (ruido rosa) opens with EQ Inicial.

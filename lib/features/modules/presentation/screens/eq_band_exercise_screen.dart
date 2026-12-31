@@ -87,6 +87,18 @@ class EqBandExerciseScreen extends StatefulWidget {
     );
   }
 
+  /// EQ Inicial: something changes halfway through a single play.
+  factory EqBandExerciseScreen.initial({
+    Key? key,
+    required Exercise exercise,
+  }) => EqBandExerciseScreen(
+    key: key,
+    exercise: exercise,
+    pickNext: (avoidId, _) => EqInitialPractice.pick(avoidId: avoidId),
+    practice: Practice.eqInitial,
+    routeName: '/module/frecuencias/inicial',
+  );
+
   /// Pure-tone practice for one [drill].
   factory EqBandExerciseScreen.tones({
     Key? key,
@@ -296,11 +308,14 @@ class _EqBandExerciseScreenState extends State<EqBandExerciseScreen> {
                 title: pink ? 'Ruido rosa limpio' : 'Referencia',
               ),
             ]
-          : const [
+          : [
               OrbSource(
                 id: 'processed',
                 tab: 'Ejemplo',
-                title: 'Escucha el ejemplo',
+                title: active && (snap.isPlaying || snap.isPaused)
+                    ? exercise.changeLabelAt(snap.position) ??
+                          'Escucha el ejemplo'
+                    : 'Escucha el ejemplo',
               ),
             ],
       selectedId: slot,
@@ -523,14 +538,18 @@ class _ListenView extends StatelessWidget {
           hint: switch (exercise.type) {
             'tone_frequency' => 'Un solo tono, sin nada más.',
             'tone_compare' => 'El primer tono es la referencia.',
+            _ when exercise.tags['skill'] == 'change' =>
+              'Un solo cambio. Lo demás sigue igual.',
+            _ when exercise.tags['drill'] == 'mixed_octave' =>
+              'El nivel general es el mismo. Hay un solo ajuste.',
             _ when exercise.tags['skill'] == 'filter' =>
               'El nivel general es el mismo. Solo cambia el filtro.',
             _ when exercise.tags['skill'] == 'shelf' =>
               'El nivel general es el mismo. Solo cambia un shelf.',
             _ when exercise.tags['skill'] == 'resonance' =>
-              'El nivel general es el mismo. Hay un solo pico angosto.',
+              'El nivel general es el mismo. Hay un solo pico.',
             _ when exercise.tags['skill'] == 'problem' =>
-              'El nivel general es el mismo. La referencia es la toma limpia.',
+              'El nivel general es el mismo. Al final vuelve la toma limpia.',
             _ when exercise.tags['skill'] == 'ambience' =>
               'Solo el ambiente: no hay voz ni música.',
             _ when exercise.tags['skill'] == 'take' =>

@@ -3,6 +3,8 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'generate_eq_practice.dart' show Move, apply, resonanceWhere;
+
 /// Builds the EQ "Filtros" practice: high-pass and low-pass filters with
 /// Butterworth slopes of 6, 12, 18 and 24 dB per octave, on real music.
 ///
@@ -13,8 +15,8 @@ import 'dart:typed_data';
 ///    (third octaves, 24 dB/oct)
 ///
 /// Only ONE variable changes per exercise and the answer lives in the JSON.
-/// Every file (reference included) is the same fragment with the same fades,
-/// matched to -20 LUFS, so loudness never gives the answer away.
+/// Each file is heard in a single play (see [changeClip]): the original, the
+/// filter comes in, and the original again, with the loudness evened out.
 ///
 /// Masters go to audio_masters/eq/eq_filters/. Then run:
 ///   dart run tools/compress_audio.dart
@@ -28,12 +30,13 @@ const module = 'ecualizacionFrecuencias';
 const targetLufs = -23.0;
 
 class Source {
-  const Source(this.id, this.path, this.seconds, this.label);
+  const Source(this.id, this.path, this.seconds, this.label, {this.from = 0});
   final String id;
   final String path;
 
   /// Length of the fragment taken from the start (null: whole file).
   final double? seconds;
+  final double from;
   final String label;
 }
 
@@ -45,17 +48,93 @@ const sources = [
     'salsa',
   ),
   Source(
-    'music',
-    'audio_masters/music/music_attention_competing_01.wav',
-    null,
-    'música',
+    // music_attention_competing_01 was here: it grows 7 dB by itself just
+    // when the change comes in (30 Dec 2026). Every song needs an even level.
+    'strings_epic',
+    'audio_masters/music/music_epic_strings_01.wav',
+    10,
+    'cuerdas',
+    from: 4.75,
   ),
 ];
 
 enum Kind { hpf, lpf }
 
-const octaveHpf = [100, 200, 400, 800];
-const octaveLpf = [1000, 2000, 4000, 8000];
+/// Intermediate level of Filtros and Resonancias (30 Dec 2026): cuts and
+/// resonances share one question, and the options say the move and the
+/// frequency, an octave apart.
+const mixedFreqs = {
+  'hpf': [100, 200, 400, 800],
+  'lpf': [1000, 2000, 4000, 8000],
+  'bell': [125, 250, 500, 1000, 2000, 4000, 8000],
+};
+
+String moveLabel(String type, int freq) => switch (type) {
+  'hpf' => 'Corte de graves desde ${hz(freq)}',
+  'lpf' => 'Corte de agudos desde ${hz(freq)}',
+  _ => 'Resonancia en ${hz(freq)}',
+};
+
+/// Four options, two moves of the right type and two of another one, so
+/// neither the type nor the position gives the answer away. [seed] varies
+/// the wrong ones.
+List<(String, String)> mixedOptions(String type, int freq, int seed) {
+  List<int> pair(String t, int f, bool up) {
+    final all = mixedFreqs[t]!;
+    final i = all.indexOf(f);
+    final j = up ? i + 1 : i - 1;
+    return [f, all[j < 0 || j == all.length ? 2 * i - j : j]]..sort();
+  }
+
+  final others = [...mixedFreqs.keys]..remove(type);
+  final other = others[(seed ~/ 2) % 2];
+  final rival = mixedFreqs[other]![other == 'bell' ? 1 + seed % 4 : seed % 3];
+  final pairs = {
+    type: pair(type, freq, seed.isEven),
+    other: pair(other, rival, true),
+  };
+  return [
+    for (final t in mixedFreqs.keys)
+      for (final f in pairs[t] ?? const <int>[]) ('${t}_$f', moveLabel(t, f)),
+  ];
+}
+
+/// What the listener reads before a single-play EQ exercise.
+const changeIntro =
+    'Un solo play: el sonido empieza original, entra el ajuste y al final vuelve.';
+
+/// Where the change comes in and goes out, in seconds. In the salsa, on the
+/// first beat of a bar (2.5535 s each).
+(double, double) changeWindow(String material, double seconds) =>
+    material == 'salsa' ? (2.5535, 7.6605) : (seconds * 0.28, seconds * 0.74);
+
+/// One continuous sound: [clean], then [changed] between [window], then
+/// [clean] again, with 12 ms crossfades so the switch does not click.
+List<Float64List> changeClip(
+  List<Float64List> clean,
+  List<Float64List> changed,
+  int rate,
+  (double, double) window,
+) {
+  final half = 0.006 * rate;
+  final on = window.$1 * rate, off = window.$2 * rate;
+  double amount(int i) => min(
+    (i - on) / (2 * half) + 0.5,
+    (off - i) / (2 * half) + 0.5,
+  ).clamp(0.0, 1.0).toDouble();
+  return [
+    for (var c = 0; c < clean.length; c++)
+      Float64List.fromList([
+        for (var i = 0; i < clean[c].length; i++)
+          clean[c][i] + (changed[c][i] - clean[c][i]) * amount(i),
+      ]),
+  ];
+}
+
+/// The window as saved in tags.change, for the label under the player.
+String changeTag((double, double) window) =>
+    '${window.$1.toStringAsFixed(2)}-${window.$2.toStringAsFixed(2)}';
+
 const thirdHpf = [160, 200, 250, 315];
 const thirdLpf = [2000, 2500, 3150, 4000];
 const slopes = [6, 12, 18, 24];
@@ -71,14 +150,20 @@ void main() {
     final wav = readWav(source.path);
     var channels = wav.channels;
     if (source.seconds != null) {
-      final n = min((source.seconds! * wav.rate).round(), channels[0].length);
-      channels = [for (final c in channels) Float64List.sublistView(c, 0, n)];
+      final start = (source.from * wav.rate).round();
+      final n = min(
+        (source.seconds! * wav.rate).round(),
+        channels[0].length - start,
+      );
+      channels = [
+        for (final c in channels) Float64List.sublistView(c, start, start + n),
+      ];
     }
 
     String file(String name) => '${name}_${source.id}_01';
 
-    /// Writes one version and returns its app path (.m4a).
-    String render(String name, List<Float64List> audio) {
+    /// One version at the common loudness.
+    List<Float64List> level(String name, List<Float64List> audio) {
       final shaped = [
         for (final c in audio) fade(Float64List.fromList(c), wav.rate),
       ];
@@ -103,18 +188,43 @@ void main() {
         );
         exit(1);
       }
-      writeWav24('$outDir/${file(name)}.wav', shaped, wav.rate);
-      return '$appDir/${file(name)}.m4a';
+      return shaped;
     }
 
-    final reference = render('filter_reference', channels);
+    final window = changeWindow(source.id, channels[0].length / wav.rate);
+    final clean = level('filter_reference', channels);
     final rendered = <String, String>{};
     String filtered(Kind kind, int freq, int slope) {
-      final name = 'filter_${kind.name}_${freq}_${slope}db';
-      return rendered[name] ??= render(name, [
-        for (final c in channels)
-          butterworth(c, wav.rate, kind, freq, slope ~/ 6),
-      ]);
+      final name = 'change_${kind.name}_${freq}_${slope}db';
+      return rendered.putIfAbsent(name, () {
+        final changed = level(name, [
+          for (final c in channels)
+            butterworth(c, wav.rate, kind, freq, slope ~/ 6),
+        ]);
+        writeWav24(
+          '$outDir/${file(name)}.wav',
+          changeClip(clean, changed, wav.rate, window),
+          wav.rate,
+        );
+        return '$appDir/${file(name)}.m4a';
+      });
+    }
+
+    /// The +12 dB narrow peak that takes turns with the cuts.
+    String resonant(int freq) {
+      final name = 'change_bell_$freq';
+      return rendered.putIfAbsent(name, () {
+        final changed = level(name, [
+          for (final c in channels)
+            apply(c, wav.rate, Move('bell', freq, 12, 8)),
+        ]);
+        writeWav24(
+          '$outDir/${file(name)}.wav',
+          changeClip(clean, changed, wav.rate, window),
+          wav.rate,
+        );
+        return '$appDir/${file(name)}.m4a';
+      });
     }
 
     Map<String, dynamic> exercise({
@@ -133,9 +243,7 @@ void main() {
       'module': module,
       'type': 'eq_band',
       'audio': {'source': 'asset', 'path': path},
-      'reference': reference,
-      'intro':
-          'Compara el procesado con la referencia. El filtro ya está en el ejemplo.',
+      'intro': changeIntro,
       'question': question,
       'options': [
         for (final (optionId, label) in options)
@@ -156,6 +264,7 @@ void main() {
         'level': '$level',
         'drill': drill,
         'ordered': 'true',
+        'change': changeTag(window),
         ...tags,
       },
       'access': 'free',
@@ -180,8 +289,8 @@ void main() {
           path: filtered(kind, freq, 12),
           question: '¿Qué filtro escuchas?',
           options: const [
-            ('hpf', 'Pasa altos (recorta graves)'),
-            ('lpf', 'Pasa bajos (recorta agudos)'),
+            ('hpf', 'Corte de graves (pasa altos)'),
+            ('lpf', 'Corte de agudos (pasa bajos)'),
           ],
           correct: kind.name,
           explanation: kind == Kind.hpf
@@ -190,37 +299,50 @@ void main() {
               : 'Es un pasa bajos en ${hz(freq)}: recorta lo que está por encima. '
                     'El sonido pierde brillo y aire, pero conserva el cuerpo.',
           tip:
-              'Compara con la referencia y pregúntate qué se fue: '
+              'Compara con el original y pregúntate qué se fue: '
               '¿el piso (los graves) o el techo (los agudos)?',
           tags: {'kind': kind.name, 'frequency': '$freq', 'slope': '12'},
         ),
       );
     }
 
-    // Level 2: cutoff by octaves, 12 dB/oct.
-    for (final kind in Kind.values) {
-      final freqs = kind == Kind.hpf ? octaveHpf : octaveLpf;
-      for (final freq in freqs) {
-        exercises.add(
-          exercise(
-            id: 'EQ_FILT_L2_${kind.name.toUpperCase()}_${freq}_$src',
-            level: 2,
-            drill: 'cutoff_octave',
-            path: filtered(kind, freq, 12),
-            question:
-                '${kindName(kind)} de 12 dB por octava. ¿Dónde está el corte?',
-            options: [for (final f in freqs) ('f$f', hz(f))],
-            correct: 'f$freq',
-            explanation: cutoffExplanation(kind, freq),
-            tip: kind == Kind.hpf
-                ? 'Escucha el bajo y el bombo: cuanto más alto el corte, más se '
-                      'adelgazan, hasta que también se afinan las voces y la caja.'
-                : 'Escucha los platillos y las consonantes: cuanto más bajo el '
-                      'corte, antes se apagan, hasta que todo suena detrás de una pared.',
-            tags: {'kind': kind.name, 'frequency': '$freq', 'slope': '12'},
-          ),
-        );
-      }
+    // Level 2: a cut (12 dB/oct) or a resonance, and where.
+    final mixed = source.id == 'salsa'
+        ? const [
+            ('hpf', 100), ('hpf', 200), ('hpf', 400), //
+            ('lpf', 2000), ('lpf', 4000), ('lpf', 8000),
+            ('bell', 500), ('bell', 2000),
+          ]
+        : const [
+            ('hpf', 200), ('hpf', 400), ('hpf', 800), //
+            ('lpf', 1000), ('lpf', 2000), ('lpf', 4000),
+            ('bell', 1000), ('bell', 4000),
+          ];
+    for (final (i, (type, freq)) in mixed.indexed) {
+      final kind = type == 'hpf' ? Kind.hpf : Kind.lpf;
+      final cuts = type != 'bell';
+      exercises.add(
+        exercise(
+          id: 'EQ_FILT_L2_${type.toUpperCase()}_${freq}_$src',
+          level: 2,
+          drill: 'mixed_octave',
+          path: cuts ? filtered(kind, freq, 12) : resonant(freq),
+          question: '¿Qué cambió y en qué frecuencia?',
+          options: mixedOptions(type, freq, i + (source.id == 'salsa' ? 0 : 3)),
+          correct: '${type}_$freq',
+          explanation: cuts
+              ? cutoffExplanation(kind, freq)
+              : 'No era un corte: era una resonancia en ${hz(freq)}. ${resonanceWhere(freq)}',
+          tip:
+              'Primero decide si algo se fue (un corte) o si algo sobresale (una '
+              'resonancia). Después busca en qué zona.',
+          tags: {
+            'kind': type,
+            'frequency': '$freq',
+            if (cuts) 'slope': '12' else 'gain': '12',
+          },
+        ),
+      );
     }
 
     // Level 3: slope, cutoff fixed and stated.

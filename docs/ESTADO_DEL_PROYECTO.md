@@ -4,6 +4,15 @@
 
 ## >>> PARA ARRANCAR LA PRÓXIMA VEZ <<<
 
+**Sesión del 30 de diciembre (casa): un solo play en ecualización.**
+
+- **Pedido del dueño:** le gustó cómo se escucha el cambio en el video, en un solo play, sin versión A y B. Ahora EQ Inicial, Filtros, Shelves, Resonancias y Problemas suenan así: original, entra el ajuste, vuelve el original. Debajo del play se lee "Original" / "Con el cambio" (`tags.change`, `Exercise.changeLabelAt`).
+- **EQ Inicial nuevo** (`tools/generate_eq_initial.dart`, ids EQ_CHANGE_*, 20 ejercicios; antes 8): "¿Qué cambió?" con corte de graves, corte de agudos, resonancia en medios o resonancia en agudos. Diez sonidos, dos ejercicios cada uno. Gratis sin cuenta: 6; el resto con cuenta. El A/B viejo (EQ_01 a 05, EQ_INIT_*) sigue en el código, sin mostrarse.
+- **Opciones y niveles, pedidos por el dueño:** Básico nombra el ajuste y la zona; Intermedio de Filtros y Resonancias mezcla cortes y resonancias con su frecuencia ("Resonancia en 500 Hz", "Corte de agudos desde 4 kHz"); Profesional de Resonancias es sutil: +6, +3 y +2 dB (cuanto más suave, más ancha y con frecuencias más separadas). Profesional de Filtros, Shelves y Problemas no cambió.
+- **Música para EQ, requisito:** el fragmento debe tener nivel parejo. `music_attention_competing_01` se quitó de Filtros y Shelves porque sube 7 dB sola justo cuando entra el cambio; la reemplaza un fragmento de `music_epic_strings_01`. Las canciones nuevas del dueño se agregan en `sources` (generate_filters.dart) y en los materiales de generate_eq_practice.dart y generate_eq_initial.dart.
+- **Ruido rosa no cambió:** ya pasaba de limpio a ecualizado y vuelve en los niveles 1 y 2.
+- **Subido a GitHub y publicado en la web.** Falta que el dueño escuche, sobre todo las resonancias de +2 y +3 dB.
+
 **Sesión del 30 de diciembre (casa): voces en inglés y primer video.**
 
 - **App bilingüe: se espera** a tener más avanzadas las grabaciones y revisados los textos en español (unos 1.280 textos de ejercicios y 530 de menús). Después, versión en inglés del video.

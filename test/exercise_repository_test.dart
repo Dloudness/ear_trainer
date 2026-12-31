@@ -4,9 +4,8 @@ import 'dart:math';
 
 import 'package:ear_trainer/core/audio/listening_device.dart';
 import 'package:ear_trainer/core/session/mock_session.dart';
-import 'package:ear_trainer/features/demo/models/demo_experience_args.dart';
+import 'package:ear_trainer/core/widgets/orb_player.dart';
 import 'package:ear_trainer/features/demo/models/exercise_demo_mapper.dart';
-import 'package:ear_trainer/features/demo/presentation/screens/demo_experience_screen.dart';
 import 'package:ear_trainer/features/exercises/data/exercise_repository.dart';
 import 'package:ear_trainer/features/exercises/models/exercise.dart';
 import 'package:ear_trainer/features/modules/models/eq_practice.dart';
@@ -28,6 +27,23 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late List<Exercise> eqExercises;
+
+  /// One file with the original, the change and the original again: no
+  /// reference apart, and a label that follows it without the answer.
+  void expectSinglePlay(Exercise exercise) {
+    expect(exercise.referencePath, isNull, reason: exercise.id);
+    final window = exercise.tags['change']!
+        .split('-')
+        .map(double.parse)
+        .toList();
+    expect(window[0], greaterThan(1.5), reason: exercise.id);
+    expect(window[1] - window[0], greaterThan(2.5), reason: exercise.id);
+    String? at(double s) =>
+        exercise.changeLabelAt(Duration(milliseconds: (s * 1000).round()));
+    expect(at(0), 'Original');
+    expect(at((window[0] + window[1]) / 2), 'Con el cambio');
+    expect(at(window[1] + 0.1), 'Original otra vez');
+  }
 
   setUpAll(() async {
     await ExerciseRepository.instance.load();
@@ -266,7 +282,7 @@ void main() {
     for (final e in all.where(
       (e) => (e.tags['material'] ?? '').contains('voz_en_'),
     )) {
-      expect(e.id, matches(RegExp('^(EQ_RES_|EQ_PROB_|SD_COMP_)')));
+      expect(e.id, matches(RegExp('^(EQ_CHANGE_|EQ_RES_|EQ_PROB_|SD_COMP_)')));
     }
   });
 
@@ -363,8 +379,7 @@ void main() {
     for (final exercise in all) {
       expect(exercise.id, startsWith('EQ_FILT_'));
       expect(exercise.options.map((o) => o.id), contains(exercise.correct));
-      expect(exercise.referencePath, isNotNull);
-      expect(exercise.referencePath, isNot(exercise.audio.path));
+      expectSinglePlay(exercise);
       expect(exercise.access, 'free', reason: 'el nivel decide Premium');
       // The intro never gives the answer away.
       for (final option in exercise.options) {
@@ -412,18 +427,37 @@ void main() {
       for (final exercise in all) {
         expect(exercise.options.map((o) => o.id), contains(exercise.correct));
         expect(exercise.audio.path, endsWith('.m4a'));
-        expect(exercise.referencePath, isNotNull);
-        expect(exercise.referencePath, isNot(exercise.audio.path));
+        expectSinglePlay(exercise);
         expect(exercise.access, 'free', reason: 'el nivel decide Premium');
         for (final option in exercise.options) {
           expect(exercise.intro ?? '', isNot(contains(option.label)));
         }
       }
     }
-    // Resonances are always one narrow +12 dB peak.
+    // Resonances: +12 dB until the last level, which has the subtle ones.
     for (final exercise in EqPractice.of(EqSource.resonance)) {
-      expect(exercise.tags['type'], 'bell');
-      expect(exercise.tags['gain'], '12');
+      final level = exercise.tags['level'];
+      if (level != '2') expect(exercise.tags['type'], 'bell');
+      if (level == '1') expect(exercise.tags['gain'], '12');
+      if (level == '3') {
+        expect(['6', '3', '2'], contains(exercise.tags['gain']));
+      }
+    }
+    // Level 2 of Filtros and Resonancias mixes cuts and resonances: two
+    // options of each of two moves, and both practices use the three moves.
+    for (final source in [EqSource.filter, EqSource.resonance]) {
+      final list = EqPractice.of(source, level: 2);
+      String move(String id) => id.split('_').first;
+      expect(list.map((e) => move(e.correct)).toSet(), {'hpf', 'lpf', 'bell'});
+      for (final exercise in list) {
+        final moves = exercise.options.map((o) => move(o.id)).toList();
+        expect(moves, hasLength(4), reason: exercise.id);
+        expect(moves.toSet(), hasLength(2), reason: exercise.id);
+        for (final m in moves.toSet()) {
+          expect(moves.where((x) => x == m), hasLength(2));
+        }
+        expect(exercise.options.map((o) => o.label).toSet(), hasLength(4));
+      }
     }
     // Problems: level 1 offers two choices, level 2 four.
     for (final exercise in EqPractice.of(EqSource.problem, level: 1)) {
@@ -655,22 +689,7 @@ void main() {
     });
     await MockSession.load();
 
-    await tester.pumpWidget(
-      MaterialApp(
-        home: const FrecuenciasScreen(),
-        onGenerateRoute: (settings) {
-          final args = settings.arguments! as DemoExperienceArgs;
-          return MaterialPageRoute<void>(
-            settings: settings,
-            builder: (_) => DemoExperienceScreen(
-              category: args.category,
-              exerciseIndex: args.exerciseIndex,
-              practice: args.practice,
-            ),
-          );
-        },
-      ),
-    );
+    await tester.pumpWidget(MaterialApp(home: const FrecuenciasScreen()));
     await tester.pump();
 
     expect(find.text('Inicial'), findsOneWidget);
@@ -688,7 +707,9 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 800));
 
-    expect(find.text('Versión A'), findsOneWidget);
+    // One play for everything: no versions A and B.
+    expect(find.text('Versión A'), findsNothing);
+    expect(find.byType(OrbPlayer), findsOneWidget);
     expect(find.text('Tu respuesta'), findsOneWidget);
     expect(find.text('Quedan 3 escuchas'), findsOneWidget);
 
@@ -713,21 +734,46 @@ void main() {
     await MockSession.load();
   });
 
+  test('EQ inicial: one play, cuts and resonances, every answer comes out', () {
+    final all = eqExercises.where((e) => e.type == 'eq_change').toList();
+    expect(all, hasLength(20));
+    expect(all.where((e) => e.access == 'free'), hasLength(6));
+    expect(all.map((e) => e.question).toSet(), {'¿Qué cambió?'});
+    final bySound = <String, Set<String>>{};
+    for (final e in all) {
+      expectSinglePlay(e);
+      expect(e.assetPaths, hasLength(1), reason: e.id);
+      expect(ListeningDevice.needsFullRange(e), isFalse, reason: e.id);
+      bySound.putIfAbsent(e.tags['material']!, () => {}).add(e.correct);
+    }
+    // Every option is the right one somewhere; no sound gives it away.
+    expect(all.first.options.map((o) => o.label), [
+      'Corte de graves',
+      'Corte de agudos',
+      'Resonancia en medios',
+      'Resonancia en agudos',
+    ]);
+    for (final free in [true, false]) {
+      expect(
+        all
+            .where((e) => !free || e.access == 'free')
+            .map((e) => e.correct)
+            .toSet(),
+        all.first.options.map((o) => o.id).toSet(),
+      );
+    }
+    expect(bySound, hasLength(10));
+    expect(bySound.values.every((answers) => answers.length == 2), isTrue);
+  });
+
   test('EQ inicial does not repeat an exercise until all have come out', () {
     // Earlier tests may have drawn some already.
     NoRepeatPicker.reset();
     final ids = EqInitialPractice.unlocked().map((e) => e.id).toSet();
-    final module = ExerciseRepository.instance.byModule(
-      OnboardingOption.ecualizacionFrecuencias.name,
-    );
     final drawn = <String>{};
     String? last;
     for (var i = 0; i < ids.length; i++) {
-      final index = EqInitialPractice.pickIndex(
-        avoidId: last,
-        random: Random(i),
-      )!;
-      last = module[index].id;
+      last = EqInitialPractice.pick(avoidId: last, random: Random(i))!.id;
       expect(drawn.add(last), isTrue, reason: '$last salió dos veces');
     }
     expect(drawn, ids);

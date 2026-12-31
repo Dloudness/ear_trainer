@@ -147,7 +147,7 @@ class _DemoExperienceScreenState extends State<DemoExperienceScreen>
     if (second != null) ExerciseAudioPlayer.prefetch([second]);
     // Then, once this one had a head start, the next exercise (A and B).
     _prefetchTimer = Timer(const Duration(seconds: 2), () {
-      final index = EqInitialPractice.pickIndex(avoidId: _currentExerciseId);
+      final index = EqComparePractice.pickIndex(avoidId: _currentExerciseId);
       _upcomingIndex = index;
       if (index == null) return;
       final exercises = ExerciseRepository.instance.byModule(
@@ -587,7 +587,7 @@ class _DemoExperienceScreenState extends State<DemoExperienceScreen>
     // The one chosen ahead (its sounds are already downloading).
     final next =
         _upcomingIndex ??
-        EqInitialPractice.pickIndex(avoidId: _currentExerciseId);
+        EqComparePractice.pickIndex(avoidId: _currentExerciseId);
     if (next == null) {
       Navigator.maybePop(context);
       return;

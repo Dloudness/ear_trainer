@@ -66,9 +66,9 @@ abstract final class EqPractice {
         '¿En qué frecuencia está el shelf?',
       ],
       EqSource.resonance => const [
-        '¿Está en los graves, los medios o los agudos?',
-        '¿En qué frecuencia? Separadas por octavas.',
-        '¿En qué frecuencia? Por tercios de octava.',
+        '¿Resonancia en graves, en medios o en agudos?',
+        '¿Resonancia o corte? ¿Y en qué frecuencia?',
+        'Resonancias sutiles: +6, +3 y +2 dB.',
       ],
       EqSource.problem => const [
         '¿Cuál de los dos problemas tiene?',
@@ -76,8 +76,8 @@ abstract final class EqPractice {
         '¿En qué frecuencia está el exceso?',
       ],
       _ => const [
-        '¿Pasa altos o pasa bajos? Descubre qué se recorta.',
-        '¿Dónde está el corte? Frecuencias separadas por octavas.',
+        '¿Corte de graves o corte de agudos?',
+        '¿Corte o resonancia? ¿Y en qué frecuencia?',
         'La pendiente (6 a 24 dB/oct) y el corte por tercios de octava.',
       ],
     };
@@ -196,9 +196,32 @@ abstract final class TonePractice {
   }
 }
 
-/// Random practice for the beginner EQ level: the A/B comparisons the
-/// current user has unlocked, drawn without a list screen in between.
+/// EQ Inicial: one play in which something changes halfway and comes back
+/// (30 Dec 2026), among the exercises the current user has unlocked.
 abstract final class EqInitialPractice {
+  static List<Exercise> unlocked() => [
+    for (final exercise in ExerciseRepository.instance.byModule(
+      OnboardingOption.ecualizacionFrecuencias.name,
+    ))
+      if (exercise.type == 'eq_change' &&
+          ExerciseRepository.instance.isPlayable(exercise) &&
+          MockSession.allowsAccess(exercise.access))
+        exercise,
+  ];
+
+  /// None repeats until the rest have come out.
+  static Exercise? pick({String? avoidId, Random? random}) =>
+      NoRepeatPicker.pick(
+        'eq_change',
+        unlocked(),
+        avoidId: avoidId,
+        random: random,
+      );
+}
+
+/// The former EQ Inicial, "Versión A / Versión B". Retired from the app on
+/// 30 Dec 2026; its screen and exercises stay in the code, not shown.
+abstract final class EqComparePractice {
   static List<Exercise> _module() {
     return ExerciseRepository.instance.byModule(
       OnboardingOption.ecualizacionFrecuencias.name,

@@ -4,7 +4,22 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'generate_filters.dart'
-    show Wav, fade, hz, lufs, readWav, runSection, writeWav24;
+    show
+        Kind,
+        Wav,
+        butterworth,
+        cutoffExplanation,
+        mixedOptions,
+        changeClip,
+        changeIntro,
+        changeTag,
+        changeWindow,
+        fade,
+        hz,
+        lufs,
+        readWav,
+        runSection,
+        writeWav24;
 
 /// Builds three EQ Avanzado practices on real material (salsa, music,
 /// narration voice and acoustic guitar), all by code:
@@ -21,9 +36,9 @@ import 'generate_filters.dart'
 ///   1 Básico: which of two clear opposites?  2 Intermedio: which of four?
 ///   3 Profesional: where is the excess? (octaves, +6 or +9 dB)
 ///
-/// Only ONE variable changes per exercise; the clean fragment is the
-/// reference. Every file is the same fragment with the same fades, at
-/// -24 LUFS (a +9 dB high shelf at -23 peaked above -1 dBFS), so loudness
+/// Only ONE variable changes per exercise. Each file is heard in a single
+/// play (changeClip): the original, the move comes in, the original again.
+/// Every version is at -24 LUFS (a +9 dB high shelf at -23 peaked above -1 dBFS), so loudness
 /// never gives the answer away. Masters go to
 /// audio_masters/eq/eq_{shelves|resonances|problems}/. Then run:
 ///   dart run tools/compress_audio.dart
@@ -33,9 +48,9 @@ const targetLufs = -24.0;
 const idPrefixes = ['EQ_SHELF_', 'EQ_RES_', 'EQ_PROB_'];
 
 class Material {
-  const Material(this.id, this.path, this.seconds, this.label);
+  const Material(this.id, this.path, this.seconds, this.label, {this.from = 0});
   final String id, path, label;
-  final double seconds;
+  final double seconds, from;
 }
 
 const salsa = Material(
@@ -44,11 +59,14 @@ const salsa = Material(
   10,
   'la salsa',
 );
+
+/// An even fragment: a song that grows by itself hides the change.
 const music = Material(
-  'music',
-  'audio_masters/music/music_attention_competing_01.wav',
-  13,
-  'la música',
+  'strings_epic',
+  'audio_masters/music/music_epic_strings_01.wav',
+  10,
+  'las cuerdas',
+  from: 4.75,
 );
 const voice = Material(
   'voice',
@@ -99,6 +117,20 @@ const speakers = [
 /// fewest in this level (then in the practice) goes next, and nobody
 /// repeats an answer in the practice while someone else is available.
 class Casting {
+  Casting({this.narrow = false});
+
+  /// For resonances: skip whoever has little of that zone just while the
+  /// change sounds (measured), because there the peak would not be heard.
+  final bool narrow;
+  static const _weak = {
+    'voice': [(350, 550)],
+    'voz_mujer1': [(600, 1100), (1500, 5000)],
+    'voz_en_hombre1': [(600, 1700), (2400, 2600)],
+    'voz_en_mujer1': [(240, 260), (5500, 9000)],
+    'voz_en_hombre2': [(3000, 3700), (5500, 6500)],
+    'voz_en_mujer2': [(3000, 4500)],
+  };
+
   final _level = <String, int>{}, _total = <String, int>{};
   final _answers = <String>{};
 
@@ -106,6 +138,11 @@ class Casting {
     // Under 200 Hz a woman's voice has little to resonate, and the second
     // English woman has the least energy in the esses.
     bool suits(Material m) =>
+        !(narrow &&
+            move.type == 'bell' &&
+            (_weak[m.id] ?? const []).any(
+              (z) => move.freq >= z.$1 && move.freq <= z.$2,
+            )) &&
         !(move.type == 'bell' &&
             (move.freq < 200 && m.id.contains('mujer') ||
                 move.freq >= 6000 && m.id == 'voz_en_mujer2'));
@@ -130,7 +167,8 @@ const guitar = Material(
   'la guitarra',
 );
 
-/// One EQ move: [type] is bell, lowshelf or highshelf.
+/// One EQ move: [type] is bell, lowshelf, highshelf, or a 12 dB/oct cut
+/// (hpf, lpf).
 class Move {
   const Move(this.type, this.freq, this.gain, [this.q = 0.707]);
   final String type;
@@ -146,21 +184,29 @@ void main() {
   final exercises = <Map<String, dynamic>>[];
   final report = <String>[];
 
-  /// Renders [material] (optionally through [move]) into [dir]; returns the
-  /// app path (.m4a). Cached per file.
   final cache = <String, Wav>{};
+  final cleans = <String, List<Float64List>>{};
   final written = <String>{};
-  String render(String dir, Material material, Move? move) {
-    final name = '${move == null ? 'reference' : move.token}_${material.id}_01';
-    final appPath = 'assets/eq/$dir/$name.m4a';
-    if (!written.add(name + dir)) return appPath;
-    final wav = cache.putIfAbsent(material.id, () {
-      final w = readWav(material.path);
-      final n = min((material.seconds * w.rate).round(), w.channels[0].length);
-      return Wav(w.rate, [
-        for (final c in w.channels) Float64List.sublistView(c, 0, n),
-      ]);
-    });
+  Wav load(Material material) => cache.putIfAbsent(material.id, () {
+    final w = readWav(material.path);
+    final start = (material.from * w.rate).round();
+    final n = min(
+      (material.seconds * w.rate).round(),
+      w.channels[0].length - start,
+    );
+    return Wav(w.rate, [
+      for (final c in w.channels) Float64List.sublistView(c, start, start + n),
+    ]);
+  });
+  (double, double) window(Material material) {
+    final wav = load(material);
+    return changeWindow(material.id, wav.channels[0].length / wav.rate);
+  }
+
+  /// [material], through [move] if any, at the common loudness.
+  List<Float64List> level(Material material, Move? move) {
+    final wav = load(material);
+    final name = '${move?.token ?? 'reference'}_${material.id}';
     final shaped = [
       for (final c in wav.channels)
         fade(
@@ -178,13 +224,32 @@ void main() {
       }
     }
     final peakDb = 20 * log(peak) / ln10;
-    report.add('$dir/$name: pico ${peakDb.toStringAsFixed(1)} dBFS');
+    report.add('$name: pico ${peakDb.toStringAsFixed(1)} dBFS');
     if (peakDb > -1) {
-      stderr.writeln('$dir/$name supera -1 dBFS ($peakDb). Baja targetLufs.');
+      stderr.writeln('$name supera -1 dBFS ($peakDb). Baja targetLufs.');
       exit(1);
     }
+    return shaped;
+  }
+
+  /// Writes the single-play file of [move] on [material] into [dir] (once)
+  /// and returns the app path (.m4a).
+  String render(String dir, Material material, Move move) {
+    final name = 'change_${move.token}_${material.id}_01';
+    final appPath = 'assets/eq/$dir/$name.m4a';
+    if (!written.add(name + dir)) return appPath;
+    final rate = load(material).rate;
     Directory('audio_masters/eq/$dir').createSync(recursive: true);
-    writeWav24('audio_masters/eq/$dir/$name.wav', shaped, wav.rate);
+    writeWav24(
+      'audio_masters/eq/$dir/$name.wav',
+      changeClip(
+        cleans.putIfAbsent(material.id, () => level(material, null)),
+        level(material, move),
+        rate,
+        window(material),
+      ),
+      rate,
+    );
     return appPath;
   }
 
@@ -208,9 +273,7 @@ void main() {
     'module': module,
     'type': 'eq_band',
     'audio': {'source': 'asset', 'path': render(dir, material, move)},
-    'reference': render(dir, material, null),
-    'intro':
-        'Compara el ejemplo con la referencia limpia. El ajuste ya está en el ejemplo.',
+    'intro': changeIntro,
     'question': question,
     'options': [
       for (final (optionId, label) in options) {'id': optionId, 'label': label},
@@ -226,6 +289,7 @@ void main() {
       'level': '$level',
       'drill': drill,
       if (ordered) 'ordered': 'true',
+      'change': changeTag(window(material)),
       'type': move.type,
       'frequency': '${move.freq}',
       'gain': '${move.gain.round()}',
@@ -259,7 +323,7 @@ void main() {
             move: move,
             level: 1,
             drill: 'change',
-            question: '¿Qué cambió en el ejemplo?',
+            question: '¿Qué cambió?',
             options: [
               ('lowshelf_p', 'Más graves'),
               ('lowshelf_m', 'Menos graves'),
@@ -272,7 +336,7 @@ void main() {
                 'de ${gainLabel(gain)} desde ${hz(freq)}. Un shelf sube o baja todo lo que está '
                 '${type == 'lowshelf' ? 'por debajo' : 'por encima'} de esa frecuencia, como un escalón.',
             tip:
-                'Compara con la referencia: ¿cambió el peso (los graves) o el brillo (los agudos)? '
+                'Compara con el original: ¿cambió el peso (los graves) o el brillo (los agudos)? '
                 '¿Hay más o hay menos?',
           ),
         );
@@ -341,10 +405,6 @@ void main() {
   }
 
   // ---------------------------------------------------------- resonances
-  const octaves = [125, 250, 500, 1000, 2000, 4000, 8000];
-  const thirds = [
-    250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150, //
-  ];
   List<int> nearest(List<int> set, int f) {
     final i = set.indexOf(f);
     final start = (i - 1).clamp(0, set.length - 4);
@@ -353,7 +413,7 @@ void main() {
 
   for (final base in [voice, guitar]) {
     final src = base.id.toUpperCase();
-    final casting = Casting();
+    final casting = Casting(narrow: true);
     Map<String, dynamic> res(
       int level,
       String drill,
@@ -361,12 +421,15 @@ void main() {
       String question,
       List<(String, String)> options,
       String correct,
-      String explanation,
-    ) {
-      final move = Move('bell', freq, 12, 8);
+      String explanation, {
+      Move? as,
+    }) {
+      final move = as ?? Move('bell', freq, 12, 8);
       final m = base == voice ? casting.pick(level, correct, move) : base;
       return exercise(
-        id: 'EQ_RES_L${level}_${freq}_$src',
+        id:
+            'EQ_RES_L${level}_${move.type == 'bell' ? '' : '${move.type.toUpperCase()}_'}$freq'
+            '${level == 3 ? '_P${move.gain.round()}' : ''}_$src',
         source: 'resonance',
         dir: 'eq_resonances',
         material: m,
@@ -377,9 +440,11 @@ void main() {
         options: options,
         correct: correct,
         explanation: explanation,
-        tip:
-            'Una resonancia es una nota que "silba" o "zumba" por encima del resto. '
-            'Tararéala: si la puedes cantar, ya sabes en qué zona está.',
+        tip: level == 2
+            ? 'Primero decide si algo se fue (un corte) o si algo sobresale (una '
+                  'resonancia). Después busca en qué zona.'
+            : 'Una resonancia es una nota que "silba" o "zumba" por encima del resto. '
+                  'Tararéala: si la puedes cantar, ya sabes en qué zona está.',
       );
     }
 
@@ -399,9 +464,9 @@ void main() {
           freq,
           '¿Dónde está la resonancia?',
           const [
-            ('graves', 'Graves'),
-            ('medios', 'Medios'),
-            ('agudos', 'Agudos'),
+            ('graves', 'Resonancia en graves'),
+            ('medios', 'Resonancia en medios'),
+            ('agudos', 'Resonancia en agudos'),
           ],
           zone,
           'La resonancia está en ${hz(freq)}, en los $zone de ${base.label}: un pico angosto '
@@ -409,33 +474,77 @@ void main() {
         ),
       );
     }
-    // L2: octaves. L3: third octaves.
-    for (final freq in octaves) {
+    // L2: a resonance or a cut, and where, by octaves.
+    for (final (i, (type, freq))
+        in (base == voice
+                ? const [
+                    ('bell', 125), ('bell', 250), ('bell', 500), //
+                    ('bell', 2000), ('bell', 8000), ('hpf', 400), ('lpf', 4000),
+                  ]
+                : const [
+                    ('bell', 125), ('bell', 500), ('bell', 1000), //
+                    ('bell', 2000), ('bell', 4000), ('hpf', 400), ('lpf', 2000),
+                  ])
+            .indexed) {
+      final isPeak = type == 'bell';
       exercises.add(
         res(
           2,
-          'octave',
+          'mixed_octave',
           freq,
-          '¿En qué frecuencia está la resonancia?',
-          [for (final f in nearest(octaves, freq)) ('f$f', hz(f))],
-          'f$freq',
-          'La resonancia está en ${hz(freq)}. ${resonanceWhere(freq)}',
+          '¿Qué cambió y en qué frecuencia?',
+          mixedOptions(type, freq, i + (base == voice ? 0 : 1)),
+          '${type}_$freq',
+          isPeak
+              ? 'Es una resonancia en ${hz(freq)}. ${resonanceWhere(freq)}'
+              : 'No era una resonancia: era un corte. '
+                    '${cutoffExplanation(Kind.values.byName(type), freq)}',
+          as: isPeak ? null : Move(type, freq, 0),
         ),
       );
     }
-    for (final freq in thirds) {
-      exercises.add(
-        res(
-          3,
-          'third',
-          freq,
-          '¿En qué frecuencia está la resonancia? (tercios de octava)',
-          [for (final f in nearest(thirds, freq)) ('f$f', hz(f))],
-          'f$freq',
-          'La resonancia está en ${hz(freq)}. Entre tercios vecinos la diferencia es '
-              'pequeña: así se busca una resonancia real antes de recortarla con un EQ angosto.',
-        ),
-      );
+    // L3: subtle ones. The softer, the wider and the further apart.
+    for (final (gain, q, freqs, set, why) in const [
+      (
+        6.0,
+        4.0,
+        [400, 630, 1600, 2500],
+        [250, 400, 630, 1000, 1600, 2500, 4000],
+        'Con 6 dB ya no salta sola: hay que buscarla.',
+      ),
+      (
+        3.0,
+        2.0,
+        [500, 1000, 2000, 4000],
+        [250, 500, 1000, 2000, 4000, 8000],
+        'Con 3 dB es sutil: es el tamaño de los ajustes que se hacen al mezclar.',
+      ),
+      (
+        2.0,
+        1.4,
+        [500, 1000, 2000, 4000],
+        [250, 500, 1000, 2000, 4000, 8000],
+        'Con 2 dB está cerca del límite de lo que se nota: es oído fino.',
+      ),
+    ]) {
+      // The guitar has little of 400 Hz and 1.6 kHz in this fragment.
+      for (final freq
+          in gain == 6 && base == guitar
+              ? const [250, 630, 1000, 2500]
+              : freqs) {
+        exercises.add(
+          res(
+            3,
+            'subtle',
+            freq,
+            'Resonancia de +${gain.round()} dB. ¿En qué frecuencia está?',
+            [for (final f in nearest(set, freq)) ('f$f', hz(f))],
+            'f$freq',
+            'La resonancia está en ${hz(freq)}. $why',
+            as: Move('bell', freq, gain, q),
+          ),
+        );
+      }
     }
   }
 
@@ -547,13 +656,13 @@ void main() {
             move: p.move,
             level: level,
             drill: 'problem',
-            question: '¿Qué problema tiene ${m.label}?',
+            question: '¿Qué problema aparece en ${m.label}?',
             options: [for (final c in choices) (c.id, c.label)],
             correct: p.id,
             ordered: false,
             explanation: '$who está ${p.label.toLowerCase()}: ${p.why}.',
             tip:
-                'Compara con la referencia limpia y ponle nombre a lo que cambió: '
+                'Compara con el original y ponle nombre a lo que cambió: '
                 '¿sobra algo (embarrada, nasal, chillona…) o falta algo (apagada, delgada)?',
             tags: {'problem': p.id},
           ),
@@ -676,6 +785,9 @@ Float64List apply(Float64List x, int rate, Move move) {
   final w = 2 * pi * move.freq / rate;
   final c = cos(w), s = sin(w);
   final List<double> b, d;
+  if (move.type == 'hpf' || move.type == 'lpf') {
+    return butterworth(x, rate, Kind.values.byName(move.type), move.freq, 2);
+  }
   if (move.type == 'bell') {
     final alpha = s / (2 * move.q);
     b = [1 + alpha * a, -2 * c, 1 - alpha * a];

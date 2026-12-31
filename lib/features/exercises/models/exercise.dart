@@ -177,6 +177,18 @@ class Exercise {
     return List<ExerciseOption>.unmodifiable(selected);
   }
 
+  /// In a single play that changes halfway (tags.change, "from-to" in
+  /// seconds), what is sounding at [position]. Null in the other exercises.
+  String? changeLabelAt(Duration position) {
+    final window = tags['change']?.split('-').map(double.tryParse).toList();
+    if (window == null || window.length != 2 || window.contains(null)) {
+      return null;
+    }
+    final seconds = position.inMilliseconds / 1000;
+    if (seconds < window[0]!) return 'Original';
+    return seconds < window[1]! ? 'Con el cambio' : 'Original otra vez';
+  }
+
   /// Text of the option [id] (empty if there is none).
   String labelOf(String? id) {
     for (final option in options) {

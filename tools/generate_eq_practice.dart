@@ -57,13 +57,72 @@ const voice = Material(
   'la voz',
 );
 
-/// A second person (30 Dec 2026): takes turns with [voice].
-const woman = Material(
-  'voz_mujer1',
-  'audio_masters/recordings/voz_mujer1_dji_10cm.wav',
-  10,
-  'la voz',
-);
+/// Everyone who speaks in Resonancias and Problemas (30 Dec 2026): the
+/// exercises are shared among them. The English ones come from the VCTK
+/// corpus (CC BY 4.0, see recordings/voz_en_vctk.txt): only the sound is
+/// judged here, so the language does not matter.
+const speakers = [
+  voice,
+  Material(
+    'voz_mujer1',
+    'audio_masters/recordings/voz_mujer1_dji_10cm.wav',
+    10,
+    'la voz',
+  ),
+  Material(
+    'voz_en_hombre1',
+    'audio_masters/recordings/voz_en_hombre1_vctk.wav',
+    10,
+    'la voz',
+  ),
+  Material(
+    'voz_en_mujer1',
+    'audio_masters/recordings/voz_en_mujer1_vctk.wav',
+    10,
+    'la voz',
+  ),
+  Material(
+    'voz_en_hombre2',
+    'audio_masters/recordings/voz_en_hombre2_vctk.wav',
+    10,
+    'la voz',
+  ),
+  Material(
+    'voz_en_mujer2',
+    'audio_masters/recordings/voz_en_mujer2_vctk.wav',
+    10,
+    'la voz',
+  ),
+];
+
+/// Shares the exercises of one practice among [speakers]: the one with the
+/// fewest in this level (then in the practice) goes next, and nobody
+/// repeats an answer in the practice while someone else is available.
+class Casting {
+  final _level = <String, int>{}, _total = <String, int>{};
+  final _answers = <String>{};
+
+  Material pick(int level, String answer, Move move) {
+    // Under 200 Hz a woman's voice has little to resonate, and the second
+    // English woman has the least energy in the esses.
+    bool suits(Material m) =>
+        !(move.type == 'bell' &&
+            (move.freq < 200 && m.id.contains('mujer') ||
+                move.freq >= 6000 && m.id == 'voz_en_mujer2'));
+    int cost(Material m) =>
+        (_answers.contains('$answer/${m.id}') ? 10000 : 0) +
+        100 * (_level['$level/${m.id}'] ?? 0) +
+        (_total[m.id] ?? 0);
+    final chosen = speakers
+        .where(suits)
+        .reduce((a, b) => cost(b) < cost(a) ? b : a);
+    _level.update('$level/${chosen.id}', (n) => n + 1, ifAbsent: () => 1);
+    _total.update(chosen.id, (n) => n + 1, ifAbsent: () => 1);
+    _answers.add('$answer/${chosen.id}');
+    return chosen;
+  }
+}
+
 const guitar = Material(
   'guitar',
   'audio_masters/source/guitar_acoustic_01.wav',
@@ -294,7 +353,7 @@ void main() {
 
   for (final base in [voice, guitar]) {
     final src = base.id.toUpperCase();
-    var turn = 0;
+    final casting = Casting();
     Map<String, dynamic> res(
       int level,
       String drill,
@@ -305,9 +364,7 @@ void main() {
       String explanation,
     ) {
       final move = Move('bell', freq, 12, 8);
-      // The two voices share the exercises. Under 200 Hz a woman's voice has
-      // little to resonate: those stay with the other one.
-      final m = base == voice && freq >= 200 && (turn++).isEven ? woman : base;
+      final m = base == voice ? casting.pick(level, correct, move) : base;
       return exercise(
         id: 'EQ_RES_L${level}_${freq}_$src',
         source: 'resonance',
@@ -471,6 +528,7 @@ void main() {
     final m = entry.key, list = entry.value;
     final src = m.id.toUpperCase();
     final who = m == voice ? 'La voz' : 'La guitarra';
+    final casting = Casting();
     for (final p in list) {
       final other = list.firstWhere((o) => o.id == opposite[p.id]);
       final pair = [p, other]..shuffle(rng);
@@ -479,10 +537,7 @@ void main() {
         ..shuffle(rng);
       final four = [p, ...distractors.take(3)]..shuffle(rng);
       for (final (level, choices) in [(1, pair), (2, four)]) {
-        // Each problem is heard with both voices, one per level.
-        final spoken = m == voice && (list.indexOf(p) + level).isEven
-            ? woman
-            : m;
+        final spoken = m == voice ? casting.pick(level, p.id, p.move) : m;
         exercises.add(
           exercise(
             id: 'EQ_PROB_L${level}_${p.id.toUpperCase()}_$src',
@@ -512,10 +567,7 @@ void main() {
     for (final freq in freqs) {
       for (final gain in [6.0, 9.0]) {
         final move = Move('bell', freq, gain, 1.4);
-        final spoken =
-            m == voice && (freqs.indexOf(freq) + (gain > 6 ? 1 : 0)).isEven
-            ? woman
-            : m;
+        final spoken = m == voice ? casting.pick(3, 'f$freq', move) : m;
         exercises.add(
           exercise(
             id: 'EQ_PROB_L3_${freq}_P${gain.round()}_$src',

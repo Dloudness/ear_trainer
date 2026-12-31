@@ -19,6 +19,7 @@ import 'features/onboarding/models/onboarding_option.dart';
 import 'features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'features/splash/presentation/screens/splash_screen.dart';
 import 'features/subscription/presentation/screens/plans_screen.dart';
+import 'features/home/presentation/screens/credits_screen.dart';
 import 'features/welcome/presentation/screens/welcome_screen.dart';
 
 class EarTrainerApp extends StatelessWidget {
@@ -58,6 +59,7 @@ class EarTrainerApp extends StatelessWidget {
       AppRoutes.home => const HomeScreen(),
       AppRoutes.dailyChallenge => const DailyChallengeScreen(),
       AppRoutes.plans => const PlansScreen(),
+      AppRoutes.credits => const CreditsScreen(),
       AppRoutes.exercise => PlaceholderExerciseScreen(
           args: settings.arguments! as PlaceholderExerciseArgs,
         ),

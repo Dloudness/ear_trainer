@@ -1,8 +1,17 @@
 # Ear Trainer: estado del proyecto
 
-**Última sesión:** 30 de diciembre de 2026, en el estudio (ffmpeg instalado en los dos computadores).
+**Última sesión:** 30 de diciembre de 2026, en la casa (ffmpeg instalado en los dos computadores).
 
 ## >>> PARA ARRANCAR LA PRÓXIMA VEZ <<<
+
+**Sesión del 30 de diciembre (casa): voces en inglés y primer video.**
+
+- **App bilingüe: se espera** a tener más avanzadas las grabaciones y revisados los textos en español (unos 1.280 textos de ejercicios y 530 de menús). Después, versión en inglés del video.
+- **Voces en inglés descargadas** del corpus VCTK (CC BY 4.0, uso comercial con crédito): `voz_en_mujer1_vctk`, `voz_en_mujer2_vctk`, `voz_en_hombre1_vctk` y `voz_en_hombre2_vctk` en `audio_masters/recordings`. Textos, crédito obligatorio y para qué sirven: `voz_en_vctk.txt`. Se arman con `tools/build_vctk_voices.mjs`. **Ya integradas** (aprobado por el dueño) en Resonancias, Problemas de voz y ¿Natural o comprimida?: seis personas se reparten los mismos ejercicios (1.722 en total) y ninguna pasa del 17 % de una práctica. El crédito obligatorio está en la app: Home > Créditos (`credits_screen.dart`).
+- **Regla de idiomas (aprobada):** se mezclan para todos donde solo se juzga el sonido (esas tres prácticas); donde el diálogo importa (¿Qué ajustarías en esta toma?, ¿Se nota el corte?), la voz va en el idioma del usuario. Hay una prueba que lo vigila.
+- **Falta:** que el dueño escuche las voces nuevas en los ejercicios; subir a GitHub y publicar en la web.
+- **Ojo en la casa:** `audio_masters/sound_design/take` tiene maestros viejos (no van en git) y `compress_audio` los convierte de nuevo: borrar los `.m4a` sin usar que aparezcan en `assets/sound_design/take` antes del commit.
+- **Primer video vertical** (28 s): `marketing/video_01/lupa_sonora_01.mp4`; se rehace con `mix.mjs` y `render.mjs` de esa carpeta. Falta que el dueño lo escuche y confirme los derechos de la salsa en redes.
 
 **Sesión del 30 de diciembre (estudio): primera voz de mujer y regla contra la repetición.**
 

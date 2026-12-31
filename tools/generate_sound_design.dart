@@ -582,13 +582,25 @@ void main() {
   // 5.5 dB over the median) and only when the compressor takes away at
   // least 2.5 dB of it, so the answer is objective. The old narration is
   // left out: it already comes processed.
-  final dynamicSources = <(String, String, List<Float64List>)>[
-    for (final (k, p) in condenser.indexed) ('voice', 'condenser_${k + 1}', p),
-    for (final (k, p) in distanceVoices['near']!.indexed)
-      ('voice', 'rec_voice_dji_close_${k + 1}', p),
+  bool livelyEnough(List<Float64List> source) {
+    final before = spread(source);
+    return before >= 5.5 && before - spread(compress(copy(source))) >= 2.5;
+  }
+
+  // Six people, two phrases each (30 Dec 2026). The English ones come from
+  // the VCTK corpus (recordings/voz_en_vctk.txt): only the sound is judged.
+  final spoken = [
+    ('condenser', condenser),
     // Her raw take: the equalized one is also slightly compressed.
-    for (final (k, p) in womanDistances['near']!.take(5).indexed)
-      ('voice', 'voz_mujer1_${k + 1}', p),
+    ('voz_mujer1', womanDistances['near']!),
+    for (final id in ['mujer1', 'hombre1', 'mujer2', 'hombre2'])
+      ('voz_en_$id', phrases(rec('voz_en_${id}_vctk'))),
+  ];
+  final dynamicSources = <(String, String, List<Float64List>)>[
+    for (final (id, takes) in spoken)
+      for (final (k, p)
+          in takes.indexed.where((t) => livelyEnough(t.$2)).take(2))
+        ('voice', '${id}_${k + 1}', p),
     for (var k = 1; k <= 3; k++)
       ('instrument', 'rec_piano_dyn_$k', rec('rec_piano_dyn_$k').channels),
     for (var k = 1; k <= 2; k++)

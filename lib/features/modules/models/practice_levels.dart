@@ -136,8 +136,12 @@ abstract final class NoRepeatPicker {
   };
 
   static String _source(String material) {
+    // voz_mujer1_…, voz_en_mujer1_…: the person, whatever the take.
     if (material.startsWith('voz_')) {
-      return material.split('_').take(2).join('_');
+      return material
+          .split('_')
+          .take(material.startsWith('voz_en_') ? 3 : 2)
+          .join('_');
     }
     if (material.startsWith(RegExp('condenser|dji_|rec_voice_'))) {
       return 'voz_diego';

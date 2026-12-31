@@ -176,6 +176,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 label: 'Explorar todas las áreas',
                 onPressed: () => _go(AppRoutes.onboarding),
               ),
+              const SizedBox(height: 14),
+              Center(
+                child: TextButton(
+                  onPressed: () => _go(AppRoutes.credits),
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.textSecondary,
+                  ),
+                  child: const Text('Créditos'),
+                ),
+              ),
             ],
           ),
         ),

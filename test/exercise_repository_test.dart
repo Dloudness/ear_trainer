@@ -239,6 +239,37 @@ void main() {
     MockSession.hasPremium = false;
   });
 
+  test('voices: six people share the practices that only judge the sound', () {
+    final all = [
+      ...ExerciseRepository.instance.byModule('ecualizacionFrecuencias'),
+      ...ExerciseRepository.instance.byModule(SoundDesignPractice.module),
+    ];
+    for (final prefix in ['EQ_RES_', 'EQ_PROB_', 'SD_COMP_']) {
+      final practice = all.where((e) => e.id.startsWith(prefix)).toList();
+      final answers = <String, Set<String>>{};
+      final count = <String, int>{};
+      for (final e in practice) {
+        final voice = NoRepeatPicker.sourcesOf(e).first;
+        if (!voice.startsWith('voz_')) continue;
+        count.update(voice, (n) => n + 1, ifAbsent: () => 1);
+        answers.putIfAbsent(voice, () => {}).add(e.correct);
+      }
+      expect(count, hasLength(6), reason: prefix);
+      for (final voice in count.keys) {
+        // Nobody is heard in more than a quarter of the practice, nor
+        // always with the same answer.
+        expect(count[voice]! / practice.length, lessThan(0.25), reason: voice);
+        expect(answers[voice]!.length, greaterThan(1), reason: voice);
+      }
+    }
+    // English voices are only used where the words do not matter.
+    for (final e in all.where(
+      (e) => (e.tags['material'] ?? '').contains('voz_en_'),
+    )) {
+      expect(e.id, matches(RegExp('^(EQ_RES_|EQ_PROB_|SD_COMP_)')));
+    }
+  });
+
   test('variety: no voice gives an answer away, none comes twice in a row', () {
     MockSession.hasPremium = true;
     final takes = ExerciseRepository.instance

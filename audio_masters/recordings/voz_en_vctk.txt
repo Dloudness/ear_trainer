@@ -1,0 +1,35 @@
+Voces en inglés del corpus VCTK 0.92 (Universidad de Edimburgo). Licencia CC BY 4.0: se pueden usar en la app de pago dando crédito.
+CRÉDITO QUE DEBE APARECER EN LA APP (pantalla de créditos):
+  Voces en inglés: CSTR VCTK Corpus 0.92, Yamagishi, Veaux y MacDonald, University of Edinburgh. CC BY 4.0 (creativecommons.org/licenses/by/4.0). Modificadas.
+Fuente: https://doi.org/10.7488/ds/2645
+Micrófono: Sennheiser MKH 800, cámara semianecoica (casi sin sala), 48 kHz / 16 bits. Frases sueltas unidas con pausas de 0.6 s (tools/build_vctk_voices.mjs).
+Sirven para EQ de voz, voz con fondo y ¿Natural o comprimida?. No para distancia, sala, micrófono ni roce.
+Entre corchetes, el segundo donde empieza cada frase.
+
+voz_en_mujer1_vctk (p294): mujer, 33 años, San Francisco (EE. UU.)
+[0,6] When the sunlight strikes raindrops in the air, they act as a prism and form a rainbow.
+[6,2] The rainbow is a division of white light into many beautiful colors.
+[10,4] These take the shape of a long round arch, with its path high above, and its two ends apparently beyond the horizon.
+[18,3] There is, according to legend, a boiling pot of gold at one end.
+[22,5] People look, but no one ever finds it.
+[25,9] When a man looks for something beyond his reach, his friends say he is looking for the pot of gold at the end of the rainbow.
+
+voz_en_mujer2_vctk (p318): mujer, 32 años, Napa (EE. UU.)
+[0,6] Throughout the centuries people have explained the rainbow in various ways.
+[5,3] Some have accepted it as a miracle without physical explanation.
+[9,8] The Greeks used to imagine that it was a sign from the gods to foretell war or heavy rain.
+[15,2] The Norsemen considered the rainbow as a bridge over which the gods passed from the earth to their home in the sky.
+
+voz_en_hombre1_vctk (p345): hombre, 22 años, Florida (EE. UU.)
+[0,6] Please call Stella.
+[2,4] Ask her to bring these things with her from the store.
+[5,8] Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob.
+[13,8] We also need a small plastic snake and a big toy frog for the kids.
+[18,6] She can scoop these things into three red bags, and we will go meet her Wednesday at the train station.
+
+voz_en_hombre2_vctk (p374): hombre, 28 años, Australia
+[0,6] Others have tried to explain the phenomenon physically.
+[4,0] Aristotle thought that the rainbow was caused by reflection of the sun's rays by the rain.
+[10,2] Since then physicists have found that it is not reflection, but refraction by the raindrops which causes the rainbows.
+[17,7] Many complicated ideas about the rainbow have been formed.
+[22,4] This is a very common type of bow, one showing mainly red and yellow, with little or no green or blue.

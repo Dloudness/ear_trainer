@@ -1,0 +1,71 @@
+<!doctype html><html lang="es"><meta charset="utf-8">
+<style>
+@font-face{font-family:R;font-weight:300;src:url(fonts/Roboto-Light.ttf)}
+@font-face{font-family:R;font-weight:400;src:url(fonts/Roboto-Regular.ttf)}
+@font-face{font-family:R;font-weight:500;src:url(fonts/Roboto-Medium.ttf)}
+@font-face{font-family:R;font-weight:700;src:url(fonts/Roboto-Bold.ttf)}
+*{box-sizing:border-box;margin:0}
+body{width:1080px;height:1920px;overflow:hidden;background:#06080C;color:#F8FAFC;font-family:R;position:relative}
+canvas{position:absolute;inset:0}
+.s{position:absolute;inset:0;opacity:0}
+.c{position:absolute;left:100px;right:100px;text-align:center}
+h1{font-size:104px;font-weight:500;line-height:1.08;letter-spacing:-1px}
+h2{font-size:78px;font-weight:500;line-height:1.14;letter-spacing:-.5px}
+p{font-size:42px;line-height:1.35;color:#CBD5E1}
+.opts{position:absolute;top:1135px;left:120px;width:840px;display:flex;gap:24px}
+.o{flex:1;height:124px;border-radius:32px;border:2px solid rgba(255,255,255,.16);background:rgba(255,255,255,.055);display:flex;align-items:center;justify-content:center;gap:14px;font-size:42px;font-weight:500;position:relative}
+.o svg{width:40px;height:40px;display:none}
+.phone{position:absolute;left:50%;top:430px;width:500px;height:1075px;margin-left:-250px;border-radius:58px;border:9px solid #1B2230;overflow:hidden;box-shadow:0 0 0 2px #3A465C,0 50px 110px rgba(0,0,0,.75);background:#06080C}
+.phone img{width:100%;display:block}
+.cta{display:inline-block;padding:30px 62px;border-radius:70px;background:linear-gradient(90deg,#3B82F6,#7C3AED);font-size:46px;font-weight:500;box-shadow:0 18px 60px rgba(59,130,246,.4)}
+</style>
+<canvas id="cv" width="1080" height="1920"></canvas>
+<div class="s" id="hook"><div class="c" style="top:240px"><h1>¿Qué tan bueno es tu oído?</h1></div><div class="c" style="top:1150px"><h2 style="font-size:62px">3 pruebas en 20 segundos</h2><p style="margin-top:22px">Ponte audífonos</p></div></div>
+<div class="s" id="r1"><div class="c" style="top:285px"><h2>¿Qué le quitaron a esta canción?</h2></div><div class="opts"><div class="o">Graves</div><div class="o ok">Agudos</div><div class="o">Volumen</div></div><div class="c note" style="top:1300px"><p>Sin agudos todo suena tapado, como detrás de una pared.</p></div></div>
+<div class="s" id="r2"><div class="c" style="top:285px"><h2>Este acorde,<br>¿es mayor o menor?</h2></div><div class="opts"><div class="o">Mayor</div><div class="o ok">Menor</div></div><div class="c note" style="top:1300px"><p>Su tercera está medio tono más abajo: por eso suena más oscuro.</p></div></div>
+<div class="s" id="r3"><div class="c" style="top:285px"><h2>¿La segunda nota está afinada?</h2></div><div class="opts"><div class="o">Afinada</div><div class="o">Alta</div><div class="o">Baja</div></div><div class="c note" style="top:1300px"><h2 style="font-size:54px">Escribe tu respuesta<br>en los comentarios</h2></div></div>
+<div class="s" id="app"><div class="c" style="top:262px"><h2>El oído se entrena</h2></div><div class="phone" data-x="-1"><img src="screens/musical.png"></div><div class="phone" data-x="1"><img src="screens/diseno.png"></div><div class="phone" data-x="0"><img src="screens/home.png"></div></div>
+<div class="s" id="logo"><div class="c" style="top:300px"><h1 style="font-weight:300;letter-spacing:8px">Lupa Sonora</h1></div><div class="c" style="top:1130px"><p style="font-size:50px;color:#F8FAFC">Entrena tu oído como un profesional</p><div class="cta" style="margin-top:46px">Empieza gratis</div></div></div>
+<script type="module">
+import {T,FPS} from './timeline.mjs';
+const L=window.LEVELS??await(await fetch('out/levels.json')).json();
+const $=i=>document.getElementById(i),g=$('cv').getContext('2d');
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),out=x=>1-(1-cl(x))**4,mix=(a,b,k)=>a+(b-a)*k;
+document.querySelectorAll('.ok').forEach(o=>o.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.2 5.2L20 7"/></svg>'));
+const show=(id,t,a,b,first)=>{const i=first?1:out((t-a)/.4),o=b>=T.end?1:cl((b-t)/.14),e=$(id);e.style.opacity=t>=a&&t<b?Math.min(i,o):0;e.style.transform=`translateY(${(1-i)*46}px)`;return e};
+const reveal=(e,t,at)=>{const k=out((t-at)/.35);e.querySelectorAll('.o').forEach(o=>{const ok=o.classList.contains('ok'),on=t>=at;
+ if(ok){o.style.borderColor=on?'#4ADE80':'';o.style.color=on?'#4ADE80':'';o.style.background=on?'rgba(74,222,128,.14)':'';o.querySelector('svg').style.display=on?'block':'none';o.style.transform=`scale(${on?1+.09*Math.sin(Math.PI*cl((t-at)/.35)):1})`}
+ else o.style.opacity=mix(1,.35,on?k:0)});note(e,t,at+.12)};
+const note=(e,t,at)=>{const n=e.querySelector('.note'),k=out((t-at)/.4);n.style.opacity=t<at?0:k;n.style.transform=`translateY(${(1-k)*28}px)`};
+const glow=(x,y,r,c,a)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${c},${a})`);q.addColorStop(.5,`rgba(${c},${a*.35})`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.fillRect(0,0,1080,1920)};
+const smooth=(f)=>{const a=L.bands[Math.max(0,f-1)],b=L.bands[f];return b.map((v,i)=>Math.max(v,a[i]*.8))};
+const ear=(x,y,s,a)=>{g.save();g.globalAlpha=a;g.translate(x,y);g.scale(s,s);g.translate(-60,-58);g.lineCap=g.lineJoin='round';const q=g.createLinearGradient(0,4,0,112);q.addColorStop(0,'#fff');q.addColorStop(1,'#A5F3FC');g.strokeStyle=q;
+ g.lineWidth=6;g.stroke(new Path2D('M30 44C30 22 46 10 62 10C80 10 92 24 92 44C92 60 80 66 76 78C72 92 66 106 50 106C40 106 34 98 34 90'));g.lineWidth=5;g.stroke(new Path2D('M46 46C46 34 54 26 64 26C74 26 78 36 76 44C74 52 64 54 62 62C60 70 66 74 60 80'));g.restore()};
+const col=u=>{const c=[[103,232,249],[59,130,246],[147,51,234]],p=u*2,i=Math.min(1,Math.floor(p)),k=p-i;return c[i].map((v,j)=>Math.round(mix(v,c[i+1][j],k))).join()};
+window.render=f=>{const t=f/FPS,rms=L.rms[f]??0,lv=cl(rms*4.5);
+ g.fillStyle='#06080C';g.fillRect(0,0,1080,1920);
+ glow(980,520,900,'59,130,246',.17+.09*lv);glow(60,1000,820,'124,58,237',.17+.07*lv);glow(520,1900,900,'249,115,22',.07);
+ // Orb: the one element that never leaves; it steps back while the app is shown.
+ const inApp=out((t-T.outro)/.4)*(1-out((t-T.logo)/.45)),R=mix(205,150,inApp)*(1+.035*lv),x=540,y=780,A=1-inApp;
+ // The bars show the real spectrum, except while a question is open (it would give the answer away).
+ const open=(t>=T.r1&&t<T.reveal1)||(t>=T.r2&&t<T.outro),b=smooth(Math.min(f,L.bands.length-1)),n=80;
+ g.lineCap='round';g.lineWidth=8;for(let i=0;i<n;i++){const u=i<n/2?i/(n/2-1):(n-1-i)/(n/2-1),h=open?lv*(.45+.35*Math.sin(i*1.7+t*7)*Math.sin(i*.6-t*4)):b[Math.round(u*39)],an=Math.PI/2+(i+.5)/n*2*Math.PI,r0=R+42,r1=r0+6+h*105;
+  g.strokeStyle=`rgba(${col(open?.25+.2*u:u)},${(.35+.65*h)*A})`;g.beginPath();g.moveTo(x+Math.cos(an)*r0,y+Math.sin(an)*r0);g.lineTo(x+Math.cos(an)*r1,y+Math.sin(an)*r1);g.stroke()}
+ g.globalAlpha=A;const d=g.createRadialGradient(x-70,y-90,10,x,y,R);d.addColorStop(0,'rgba(255,255,255,.17)');d.addColorStop(1,'rgba(255,255,255,.03)');g.fillStyle='#0A0F18';g.beginPath();g.arc(x,y,R,0,7);g.fill();g.fillStyle=d;g.fill();
+ // Ring: time left to answer; a slow turn the rest of the time.
+ g.lineWidth=11;g.strokeStyle='rgba(255,255,255,.08)';g.beginPath();g.arc(x,y,R+16,0,7);g.stroke();
+ let q=g.createConicGradient(-Math.PI/2,x,y);[['#67E8F9',0],['#3B82F6',.45],['#9333EA',.85],['#67E8F9',1]].forEach(([c,p])=>q.addColorStop(p,c));g.strokeStyle=q;
+ const span=t>=T.r1&&t<T.reveal1?[T.r1,T.reveal1]:t>=T.r2&&t<T.reveal2?[T.r2,T.reveal2]:t>=T.r3&&t<T.outro?[T.r3,T.outro]:null;
+ g.beginPath();if(span){const k=1-(t-span[0])/(span[1]-span[0]);g.arc(x,y,R+16,-Math.PI/2,-Math.PI/2+2*Math.PI*k)}else g.arc(x,y,R+16,0,7);g.stroke();
+ // Inside: the ear, or which of the two notes is sounding.
+ const in3=t>=T.r3&&t<T.outro,nt=[T.notes,T.again].map(s=>t-s).filter(v=>v>=0&&v<3.2).pop();
+ if(in3){g.textAlign='center';g.textBaseline='middle';const w=nt===undefined?-1:nt<1.45?0:nt>=1.65?1:-1;[0,1].forEach(i=>{const on=w===i;g.font=`500 ${on?124:104}px R`;g.fillStyle=on?'#67E8F9':'rgba(248,250,252,.32)';g.fillText(i+1,x+(i?72:-72),y+6)});}
+ else ear(x,y,1.95*(1+.05*lv),A);g.globalAlpha=1;
+ // Which of the three tests we are in.
+ if(t>=T.r1&&t<T.outro){const r=t<T.r2?0:t<T.r3?1:2;for(let i=0;i<3;i++){g.lineWidth=9;g.strokeStyle=i<=r?'#22D3EE':'rgba(255,255,255,.18)';g.beginPath();g.moveTo(423+i*84,238);g.lineTo(477+i*84,238);g.stroke()}}
+ show('hook',t,0,T.r1,true);reveal(show('r1',t,T.r1,T.r2),t,T.reveal1);reveal(show('r2',t,T.r2,T.r3),t,T.reveal2);note(show('r3',t,T.r3,T.outro),t,T.again-.35);
+ const ap=show('app',t,T.outro,T.logo),k=out((t-T.outro-.25)/.7),up=out((t-T.outro)/.55);ap.querySelectorAll('.phone').forEach(p=>{const s=+p.dataset.x;p.style.transform=s?`translate(${s*235*k}px,${mix(500,70,up)}px) rotate(${s*7*k}deg) scale(.88)`:`translateY(${mix(500,0,up)}px)`;p.style.filter=s?'brightness(.62)':''});
+ show('logo',t,T.logo,T.end+1);
+};
+await Promise.all([...document.images].map(i=>i.decode()));await Promise.all([300,400,500,700].map(w=>document.fonts.load(`${w} 40px R`)));render(0);window.READY=1;
+</script></html>
